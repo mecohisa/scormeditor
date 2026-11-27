@@ -1027,6 +1027,8 @@ video.me-video, .me-audio { width: 100%; height: auto; aspect-ratio: auto; }
 .me-final-summary .me-result-hero { margin-top: 0; }
 .me-final-summary .me-result-hero:not(.is-ok):not(.is-error) { border: 1px solid var(--me-border); background: #f6f8fa; }
 .me-final-summary .me-result-hero strong { font-size: 1.25rem; }
+/* Remisión a la parte no superada: pantallas a repasar de las preguntas falladas. */
+.me-final-repaso ul { list-style: none; padding: 0; margin: .4rem 0 1rem; display: grid; gap: .4rem; justify-items: start; }
 
 /* Modal */
 .me-modal { position: fixed; inset: 0; background: rgba(0,0,0,.45); display: flex; align-items: center; justify-content: center; padding: 1rem; z-index: 50; }

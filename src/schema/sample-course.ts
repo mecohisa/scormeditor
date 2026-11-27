@@ -2904,7 +2904,8 @@ export const sampleCourse: Course = {
           },
           "points": 1,
           "learning_objective": "Reconocer los tipos de pantalla del editor y cuándo usar cada uno.",
-          "source_refs": []
+          "source_refs": [],
+          "review_screen": "s103"
         },
         {
           "id": "q2",
@@ -2934,7 +2935,8 @@ export const sampleCourse: Course = {
           },
           "points": 1,
           "learning_objective": "Reconocer las interacciones que presentan contenido sin evaluarlo.",
-          "source_refs": []
+          "source_refs": [],
+          "review_screen": "s201"
         },
         {
           "id": "q3",
@@ -2964,7 +2966,8 @@ export const sampleCourse: Course = {
           },
           "points": 1,
           "learning_objective": "Reconocer las interacciones que preguntan y corrigen automáticamente.",
-          "source_refs": []
+          "source_refs": [],
+          "review_screen": "s301"
         },
         {
           "id": "q4",
@@ -2989,7 +2992,8 @@ export const sampleCourse: Course = {
           },
           "points": 1,
           "learning_objective": "Reconocer las interacciones de manipulación: ordenar, emparejar y clasificar.",
-          "source_refs": []
+          "source_refs": [],
+          "review_screen": "s403"
         },
         {
           "id": "q5",
@@ -3019,7 +3023,8 @@ export const sampleCourse: Course = {
           },
           "points": 1,
           "learning_objective": "Reconocer los juegos didácticos autoevaluables y las piezas avanzadas.",
-          "source_refs": []
+          "source_refs": [],
+          "review_screen": "s506"
         }
       ],
       "pass_score": 60,

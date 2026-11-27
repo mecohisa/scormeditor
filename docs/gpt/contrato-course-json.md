@@ -1088,13 +1088,17 @@ preguntas.
         "feedback": { "correct": "Correcto.", "incorrect": "Revisa la definición.", "explanation": "..." },
         "points": 1,
         "learning_objective": "Definir el Plan de Apoyos Integrado.",
-        "source_refs": [ { "doc": "Curso PAI T.1-4.pdf", "locator": "p.8" } ]
+        "source_refs": [ { "doc": "Curso PAI T.1-4.pdf", "locator": "p.8" } ],
+        "review_screen": "s012"
       }
     ]
   }
 }
 ```
 
+- `review_screen` (opcional): id de la pantalla donde se explica lo que pregunta. Si el
+  alumno falla, el resultado le ofrece «Repasa: <título> →» (remisión a la parte no
+  superada). Vacío o ausente = sin remisión.
 - `unit_id` es **obligatorio**, también en `final_test` (el esquema del editor lo
   exige): el id de una unidad existente. Si el test abarca todo el curso, pon la
   primera unidad (p. ej. `"u1"`).

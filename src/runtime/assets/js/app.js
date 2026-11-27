@@ -1727,6 +1727,20 @@
     var verdicts = {}; // q.id → true/false tras corregir; se borra al re-responder
     var dirty = false;  // respuestas cambiadas desde la última comprobación
 
+    // Remisión a la parte no superada: pantallas a repasar de las preguntas
+    // falladas (sin repetir), para la vista de resultado.
+    function repasoHtml() {
+      var vistos = {}, items = '';
+      questions.forEach(function (q) {
+        if (verdicts[q.id] !== false || !q.review_screen || vistos[q.review_screen]) return;
+        var ri = SCREENS.findIndex(function (e) { return e.screen && e.screen.id === q.review_screen; });
+        if (ri < 0) return;
+        vistos[q.review_screen] = true;
+        items += '<li><button type="button" class="me-btn me-pr-goto" data-idx="' + ri + '">Repasa: ' + esc(SCREENS[ri].screen.title || '') + ' →</button></li>';
+      });
+      return items ? '<div class="me-final-repaso"><p><strong>Te conviene repasar:</strong></p><ul>' + items + '</ul></div>' : '';
+    }
+
     // Salta a la primera pregunta fallada (o a la 1ª si no consta ninguna).
     function goFirstWrong() {
       var fw = -1;
@@ -1815,11 +1829,13 @@
         '<p>Has acertado ' + aciertos + ' de ' + questions.length + ' preguntas.' +
         (showVerdict ? '' : ' La calificación del curso se muestra en «Resultados».') +
         (pct < 100 ? ' ' + attemptsMsg(remaining) : '') + '</p></div>' +
+        repasoHtml() +
         '<div class="me-final-nav">' +
         (mejorable ? '<button type="button" class="me-btn me-primary" id="me-final-retry">Repetir el test</button>' : '') +
         '<button type="button" class="me-btn" id="me-final-review">Revisar las respuestas</button>' +
         '</div>';
       box.hidden = false;
+      wireGotoButtons(box);
       var retry = document.getElementById('me-final-retry');
       if (retry) retry.addEventListener('click', goFirstWrong);
       document.getElementById('me-final-review').addEventListener('click', function () { showQ(0); });
@@ -1907,8 +1923,16 @@
           if (ok) got += q.points || 1;
           verdicts[q.id] = ok;
           box.className = 'me-feedback ' + (ok ? 'is-ok' : 'is-error');
+          // Remisión a la parte no superada: botón a la pantalla donde se trata
+          // lo que se pregunta (q.review_screen), solo si se ha fallado.
+          var repaso = '';
+          if (!ok && q.review_screen) {
+            var ri = SCREENS.findIndex(function (e) { return e.screen && e.screen.id === q.review_screen; });
+            if (ri >= 0) repaso = '<p><button type="button" class="me-btn me-pr-goto" data-idx="' + ri + '">Repasa: ' + esc(SCREENS[ri].screen.title || '') + ' →</button></p>';
+          }
           box.innerHTML = '<strong>' + (ok ? '✔ ' : '✖ ') + rich(ok ? q.feedback.correct : q.feedback.incorrect) + '</strong>' +
-            (q.feedback.explanation ? '<p class="me-expl">' + rich(q.feedback.explanation) + '</p>' : '');
+            (q.feedback.explanation ? '<p class="me-expl">' + rich(q.feedback.explanation) + '</p>' : '') + repaso;
+          if (repaso) wireGotoButtons(box);
           box.hidden = false;
         }
       });

@@ -8,6 +8,7 @@ import { RichTextArea } from './RichTextArea'
 import { Icon } from './Icon'
 import { TYPE_COLORS } from '../schema/labels'
 import { confirmDialog } from '../store/confirm'
+import { allScreens } from '../schema/traverse'
 
 function newId(prefix: string) {
   return `${prefix}-${Math.random().toString(36).slice(2, 7)}`
@@ -29,6 +30,7 @@ function blankQuestion(objective = ''): QuizQuestion {
     points: 1,
     learning_objective: objective,
     source_refs: [],
+    review_screen: '',
   }
 }
 
@@ -150,6 +152,14 @@ export function FinalTestEditor() {
 
             <label className="ed-field"><span>Objetivo vinculado</span>
               <ObjectiveSelect value={q.learning_objective} onChange={(v) => uq({ ...q, learning_objective: v })} /></label>
+
+            <label className="ed-field" title="Si el alumno falla la pregunta, el resultado le ofrece volver a esta pantalla («Repasa: …»). Es la remisión a la parte no superada que piden las autoevaluaciones de teleformación.">
+              <span>Pantalla para repasar si se falla</span>
+              <select value={q.review_screen || ''} onChange={(e) => uq({ ...q, review_screen: e.target.value })}>
+                <option value="">— Sin remisión —</option>
+                {allScreens(course).map((s) => <option key={s.id} value={s.id}>{s.title || s.id}</option>)}
+              </select>
+            </label>
 
             <ListEditor
               title="Opciones (marca la correcta)"

@@ -329,6 +329,10 @@ export const QuizQuestion = z.object({
   points: z.number().default(1),
   learning_objective: z.string().default(''),
   source_refs: z.array(SourceRef).default([]),
+  // Remisión a la parte no superada (autoevaluación de teleformación): id de la
+  // pantalla donde se trata lo que pregunta. Si el alumno falla, el resultado
+  // ofrece «Repasa: <título> →». Vacío = sin remisión.
+  review_screen: z.string().default('').describe('Id de la pantalla a repasar si se falla la pregunta'),
 })
 
 export type QuizQuestion = z.infer<typeof QuizQuestion>

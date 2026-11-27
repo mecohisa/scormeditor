@@ -176,6 +176,12 @@ Resultados (ver `arquitectura-runtime.md`). Añade:
   la vista de resultado muestra en su lugar la variante «Respuestas modificadas» con
   un botón **«Comprobar test»** (misma `comprobar()` que el submit del formulario).
   En modo clásico el banner inline incluye los intentos.
+  **Remisión a la parte no superada** (requisito de las autoevaluaciones de teleformación
+  del SEPE): cada pregunta puede llevar `review_screen` (id de la pantalla donde se trata).
+  Si se falla, su feedback añade «Repasa: <título> →» y la vista de resultado lista
+  «Te conviene repasar» con las pantallas de las preguntas falladas (sin repetir). Los
+  botones usan `wireGotoButtons` (`.me-pr-goto`): volver atrás siempre está permitido.
+  En el editor, «Pantalla para repasar si se falla» en cada pregunta del test.
   Además, `finalLeave` (puente consultado por `goRelative`, limpiado en `goTo` como
   `finalNav`) intercepta «Siguiente» al salir del test según el resultado vigente — salvo
   con `completion_mode: 'screens'`, donde nunca retiene (primera comprobación de la
