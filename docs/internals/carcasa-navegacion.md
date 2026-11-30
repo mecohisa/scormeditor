@@ -78,6 +78,12 @@
   desincronizarlos. Sin icono aquí (el índice ya es texto plano); el «Test final»
   agrupado bajo `.me-menu-final` no lo lleva (no es una `interaction` suya, es todo el
   test).
+- **Sin rótulos repetidos**: `menuScreenLabel(sc, heading)` recibe el título del módulo
+  (pantallas propias) o de la unidad (sus pantallas); si la pantalla se titula igual
+  (sin distinguir mayúsculas ni espacios), el índice pone «Portada» (`type: cover`) o
+  «Introducción» en vez de repetir el rótulo. Caso típico: SCORM organizado en temas
+  (módulos, con su portada) y puntos «1.1. …» (unidades) cuya primera pantalla lleva el
+  título del punto. Solo cambia el índice: la pantalla conserva su título.
 - **Bloques diferenciados**: cada tema/unidad (`.me-menu-unit`) lleva un fondo sutil
   (`color-mix` sobre `--me-bg`) y esquinas redondeadas — minimalista, sin bordes duros
   ni sombras. Materiales (`.me-menu-materials`) y Evaluación (`.me-menu-final`, ver

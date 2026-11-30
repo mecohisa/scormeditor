@@ -331,10 +331,16 @@
   // Etiqueta de una pantalla en el menú lateral: mismo criterio y prefijo
   // «Actividad: » que el título de la propia diapositiva (renderer.js, .me-screen-scored)
   // cuando su interacción puntúa y las actividades cuentan para la nota.
-  function menuScreenLabel(sc) {
+  // `heading` = rótulo del módulo o de la unidad bajo el que se lista la pantalla.
+  // Si la pantalla se titula igual (la portada de un tema, la pantalla de entrada
+  // de un punto «1.1. …»), el menú no repite el rótulo: muestra «Portada» o
+  // «Introducción». El título de la pantalla en sí no cambia.
+  function normTitle(t) { return String(t || '').toLowerCase().replace(/s+/g, ' ').trim(); }
+  function menuScreenLabel(sc, heading) {
     var showScored = (COURSE.scorm.rules || {}).score_source !== 'final_test';
     var scored = showScored && sc.interaction && sc.interaction.scored;
     var title = sc.title || sc.type;
+    if (heading && normTitle(title) === normTitle(heading)) return sc.type === 'cover' ? 'Portada' : 'Introducción';
     // Criterio editorial: toda actividad se titula «Actividad: …» (evaluable o
     // no); si el autor ya lo escribió, no se duplica.
     return (scored && !/^actividad\s*:/i.test(title) ? 'Actividad: ' : '') + title;
@@ -365,7 +371,7 @@
       if (mCount) {
         html += '<div class="me-menu-unit" data-start="' + idx + '" data-count="' + mCount + '"><ul>';
         (m.screens || []).forEach(function (sc) {
-          html += '<li><button class="me-menu-link" data-idx="' + idx + '">' + esc(menuScreenLabel(sc)) +
+          html += '<li><button class="me-menu-link" data-idx="' + idx + '">' + esc(menuScreenLabel(sc, m.title)) +
             '<span class="me-menu-check" aria-hidden="true"></span></button></li>';
           idx++;
         });
@@ -413,7 +419,7 @@
           '<span class="me-menu-count"></span></p>' +
           '<div class="me-menu-uprog" aria-hidden="true"><div class="me-menu-uprog-fill"></div></div><ul>';
         (u.screens || []).forEach(function (sc) {
-          html += '<li><button class="me-menu-link" data-idx="' + idx + '">' + esc(menuScreenLabel(sc)) +
+          html += '<li><button class="me-menu-link" data-idx="' + idx + '">' + esc(menuScreenLabel(sc, u.title)) +
             '<span class="me-menu-check" aria-hidden="true"></span></button></li>';
           idx++;
         });
