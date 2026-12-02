@@ -1,6 +1,6 @@
 /* print.css — Estilos de impresión de la pantalla actual */
 @media print {
-  .me-topbar, .me-menu, .me-menu-tab, .me-toolbar, .me-skip, .me-modal, .me-lightbox, .me-interaction .me-check, .me-author-toggle { display: none !important; }
+  .me-topbar, .me-menu, .me-menu-tab, .me-toolbar, .me-skip, .me-modal, .me-lightbox, .me-interaction .me-check, .me-author-toggle, .me-review-tool { display: none !important; }
   #me-app { display: block; height: auto; }
   .me-body { display: block; }
   .me-content { overflow: visible; padding: 0; display: block; }

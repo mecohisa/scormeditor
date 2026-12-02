@@ -678,6 +678,15 @@ const SECTIONS: Section[] = [
           mínimo por pantalla e interacciones obligatorias. El SCORM exportado nunca
           incluye este conmutador.
         </p>
+        <p>
+          Con el modo autor activado puedes revisar el curso leyéndolo como el alumno.
+          Arriba de cada pantalla aparece <strong>«Marcar como pendiente de
+          revisión»</strong>. Si la pantalla ya está marcada, verás su nota: púlsala
+          para editarla (Ctrl+Intro guarda y Esc cancela), o usa «Quitar la marca».
+          Los cambios se guardan en el proyecto igual que desde el editor, y se pueden
+          deshacer. Recuerda que las pantallas marcadas no se incluyen en el SCORM
+          exportado.
+        </p>
       </>
     ),
   },

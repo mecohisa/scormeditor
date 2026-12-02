@@ -188,7 +188,12 @@ lo usa el aviso de accesibilidad al exportar SCORM (`informes-validacion.md`).
   `goTo` (solo en previsualización, condicionado a `__AUTHOR_MODE__` — no al conmutador
   de modo autor —; excluye el test final `__final__` y la pantalla de resultados
   `__results__`); `StudentPreview` escucha y llama a `selectScreen(id)`. Al volver a
-  Editar, se sitúa donde quedaste.
+  Editar, se sitúa donde quedaste. La vista también emite `me-review-set`, el marcado de
+  revisión hecho desde la propia vista (ver `editor-pantallas.md`).
+- **Regeneración del iframe:** `srcDoc` se construye al montar y se regenera cuando cambian
+  el curso o las URLs de assets. Se reabre en la última pantalla que informó la vista
+  (`lastScreenRef`), no en la de arranque. Hay una excepción: el cambio que llega por
+  `me-review-set` ya está pintado en el iframe, así que no lo regenera.
 - **Conmutador de modo autor:** píldora `.me-author-toggle` anclada a `.me-body`, sobre
   la esquina superior derecha del área de contenido (`setupAuthorToggle` en app.js;
   persistente, no la afecta el re-render de las diapositivas ni el scroll) que activa o

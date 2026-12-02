@@ -411,6 +411,17 @@ debe competir por atención con lo primario. Checkbox `Pendiente de revisión`
 (`.ed-review-toggle`) + `<textarea>` de nota opcional, solo visible cuando está marcada.
 Sin marcar por defecto (`review: { flagged: false, note: '' }`, default del esquema).
 
+- **También desde la Vista estudiante**: con el modo autor activado, cada pantalla muestra
+  «⚑ Marcar como pendiente de revisión» o, si ya lo está, «Quitar la marca» y la nota
+  editable al pulsarla (textarea; Ctrl+Intro guarda, Esc cancela). Es lo cómodo para
+  quien revisa leyendo el curso. Lo pinta `Renderer.reviewBlock` con `ctx.reviewTools`
+  (solo si existe `__AUTHOR_MODE__`) y lo cablea `wireReviewTools` en `app.js`. Los
+  controles se ocultan por CSS sin `body.me-author-on`. El cambio se aplica en vivo en el
+  iframe y viaja al editor por `postMessage({type:'me-review-set'})`; `StudentPreview` lo
+  valida y lo guarda con `updateScreen`, así que entra en deshacer. Ese cambio no regenera
+  el iframe (`skipRebuildRef`), para no perder la posición ni el estado. El SCORM exportado
+  nunca tiene `__AUTHOR_MODE__`, de modo que no pinta los controles. Al quitar la marca, la
+  nota se conserva, igual que en el formulario.
 - **Distinto de `status`**: `status` (`ok`/`esqueleto_pendiente_desarrollo`/`borrador`)
   describe el **contenido**; `review.flagged` es un aviso de que alguien debe **repasarlo**,
   independiente de si el contenido está terminado — se pueden combinar.

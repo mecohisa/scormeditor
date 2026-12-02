@@ -527,6 +527,35 @@
   // Título de la pantalla que se está renderizando (title de los iframes de
   // vídeo sin pie ni alt, ver mediaBlock).
   var renderingTitle = '';
+  // Aviso «Pendiente de revisión» de una pantalla (ver render). Con `tools`
+  // (solo en la Vista estudiante del editor: ctx.reviewTools, que app.js activa
+  // únicamente si existe __AUTHOR_MODE__), lleva además los controles para
+  // marcar/desmarcar y editar la nota; app.js los cablea (wireReviewTools) y los
+  // muestra solo con el modo autor activado (clase .me-author-on en <body>). El
+  // SCORM exportado nunca tiene __AUTHOR_MODE__, así que nunca los pinta.
+  function reviewBlock(screen, tools) {
+    var flagged = !!(screen.review && screen.review.flagged);
+    var note = (screen.review && screen.review.note) || '';
+    if (!flagged) {
+      return tools
+        ? '<div class="me-review-add-wrap me-review-tool"><button type="button" class="me-review-add">' +
+          '⚑ Marcar como pendiente de revisión</button></div>'
+        : '';
+    }
+    if (!tools) {
+      return '<div class="me-review-banner" role="note"><strong>⚠ Pendiente de revisión</strong>' +
+        (note ? '<p class="me-review-text">' + esc(note) + '</p>' : '') +
+        '<p class="me-review-hint">No se incluirá en el paquete SCORM exportado.</p></div>';
+    }
+    return '<div class="me-review-banner" role="note">' +
+      '<div class="me-review-head"><strong>⚠ Pendiente de revisión</strong>' +
+      '<button type="button" class="me-review-unflag me-review-tool">Quitar la marca</button></div>' +
+      '<div class="me-review-note' + (note ? '' : ' is-empty') + '">' +
+      (note ? esc(note) : '<span class="me-review-tool">Añade una nota para quien revise…</span>') + '</div>' +
+      '<p class="me-review-hint">No se incluirá en el paquete SCORM exportado.' +
+      '<span class="me-review-tool"> Pulsa la nota para editarla.</span></p></div>';
+  }
+
   function render(container, screen, ctx) {
     var tpl = templates[screen.type] || templates.content;
     renderingTitle = (screen.title || '').trim();
@@ -542,11 +571,7 @@
     // llegan al paquete SCORM real (stripFlaggedForReview en schema/review.ts),
     // así que esto solo se ve aquí, en el visor del propio editor.
     var reviewFlagged = !!(screen.review && screen.review.flagged);
-    var reviewBanner = reviewFlagged
-      ? '<div class="me-review-banner" role="note"><strong>⚠ Pendiente de revisión</strong>' +
-        (screen.review.note ? '<p>' + esc(screen.review.note) + '</p>' : '') +
-        '<p class="me-review-hint">No se incluirá en el paquete SCORM exportado.</p></div>'
-      : '';
+    var reviewBanner = reviewBlock(screen, !!(ctx && ctx.reviewTools));
     // Miga de ubicación «Módulo › Unidad» sobre el título, para que el alumno
     // sepa siempre dónde está aunque el menú lateral esté plegado (o en móvil).
     // No se pinta en la portada (hero) ni si módulo y unidad repiten título.
@@ -612,5 +637,5 @@
     return { interaction: controller };
   }
 
-  global.Renderer = { render: render, mdToHtml: mdToHtml };
+  global.Renderer = { render: render, mdToHtml: mdToHtml, reviewBlock: reviewBlock };
 })(window);

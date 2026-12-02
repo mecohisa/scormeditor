@@ -563,6 +563,8 @@
     }
     btn.addEventListener('click', function () {
       AUTHOR = !AUTHOR;
+      document.body.classList.toggle('me-author-on', AUTHOR);
+      refreshReviewNoteAffordance();
       // Al pasar a modo real, el tiempo mínimo de la pantalla actual cuenta
       // desde ahora (si no, llevaría ya consumido el rato de edición previa).
       if (!AUTHOR) { screenEnter = Date.now(); startMinTimer(); }
@@ -573,7 +575,99 @@
         ? 'Modo autor activado: navegación libre.'
         : 'Modo autor desactivado: se aplican las reglas del curso.');
     });
+    document.body.classList.toggle('me-author-on', AUTHOR);
     reflect();
+  }
+
+  // ---- «Pendiente de revisión» desde la Vista estudiante (solo editor) -----
+  // Con el modo autor activado, la pantalla muestra «Marcar como pendiente de
+  // revisión» o, si ya lo está, «Quitar la marca» y la nota editable al pulsarla.
+  // El cambio se aplica aquí en vivo (sin recargar) y se envía al editor por
+  // postMessage (`me-review-set`), que lo guarda en el curso: StudentPreview no
+  // regenera el iframe por ese cambio. Todo depende de __AUTHOR_MODE__, que el
+  // SCORM exportado nunca define: allí reviewBlock no pinta controles y esto no
+  // hace nada.
+  function setReview(sc, flagged, note, silent) {
+    sc.review = { flagged: flagged, note: note };
+    if (!silent && global.parent && global.parent !== global) {
+      try { global.parent.postMessage({ type: 'me-review-set', screenId: sc.id, flagged: flagged, note: note }, '*'); } catch (e) {}
+    }
+    var content = document.getElementById('me-content');
+    var article = content && content.querySelector('.me-screen');
+    if (!article) return;
+    var old = article.querySelector(':scope > .me-review-banner, :scope > .me-review-add-wrap');
+    var tmp = document.createElement('div');
+    tmp.innerHTML = Renderer.reviewBlock(sc, true);
+    var fresh = tmp.firstElementChild;
+    if (old && fresh) old.replaceWith(fresh);
+    else if (fresh) article.insertBefore(fresh, article.firstChild);
+    else if (old) old.remove();
+    article.classList.toggle('me-screen-review', flagged);
+    wireReviewTools(content, sc);
+  }
+
+  function refreshReviewNoteAffordance() {
+    var n = document.querySelector('#me-content .me-review-note');
+    if (!n) return;
+    if (AUTHOR) {
+      n.setAttribute('role', 'button');
+      n.setAttribute('tabindex', '0');
+      n.setAttribute('title', 'Pulsa para editar la nota');
+    } else {
+      n.removeAttribute('role'); n.removeAttribute('tabindex'); n.removeAttribute('title');
+    }
+  }
+
+  function wireReviewTools(content, sc) {
+    if (!global.__AUTHOR_MODE__ || !content) return;
+    var add = content.querySelector('.me-review-add');
+    if (add) add.addEventListener('click', function () {
+      if (!AUTHOR) return;
+      setReview(sc, true, (sc.review && sc.review.note) || '');
+      openReviewNoteEditor(sc);
+      A11Y.announce('Pantalla marcada como pendiente de revisión.');
+    });
+    var unflag = content.querySelector('.me-review-unflag');
+    if (unflag) unflag.addEventListener('click', function () {
+      if (!AUTHOR) return;
+      // La nota se conserva (como en el editor): si se vuelve a marcar, reaparece.
+      setReview(sc, false, (sc.review && sc.review.note) || '');
+      A11Y.announce('Marca de revisión quitada.');
+    });
+    var note = content.querySelector('.me-review-note');
+    if (note) {
+      var open = function () { if (AUTHOR) openReviewNoteEditor(sc); };
+      note.addEventListener('click', open);
+      note.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(); }
+      });
+    }
+    refreshReviewNoteAffordance();
+  }
+
+  function openReviewNoteEditor(sc) {
+    var note = document.querySelector('#me-content .me-review-note');
+    if (!note || note.querySelector('textarea')) return;
+    var prev = (sc.review && sc.review.note) || '';
+    var box = document.createElement('div');
+    box.className = 'me-review-edit';
+    box.innerHTML = '<textarea class="me-review-textarea" rows="4" aria-label="Nota de revisión"></textarea>' +
+      '<div class="me-review-actions"><button type="button" class="me-btn me-review-save">Guardar nota</button>' +
+      '<button type="button" class="me-btn me-review-cancel">Cancelar</button>' +
+      '<span class="me-review-keys">Ctrl+Intro guarda · Esc cancela</span></div>';
+    note.replaceWith(box);
+    var ta = box.querySelector('textarea');
+    ta.value = prev;
+    ta.rows = Math.min(14, Math.max(4, prev.split('\n').length + 1));
+    ta.focus();
+    var save = function () { setReview(sc, true, ta.value.trim()); A11Y.announce('Nota guardada.'); };
+    var cancel = function () { setReview(sc, true, prev, true); }; // sin cambios: no se avisa al editor
+    box.querySelector('.me-review-save').addEventListener('click', save);
+    box.querySelector('.me-review-cancel').addEventListener('click', cancel);
+    ta.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); cancel(); }
+      else if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); save(); }
+    });
   }
 
   // Impresión: solo se imprime la pantalla actual (ver print/print.css). Las
@@ -891,9 +985,12 @@
         // Pantalla «Instrucciones de uso» (`type: 'guide'`): qué controles
         // tiene ESTE paquete, para que la guía solo explique lo que existe.
         guide: sc.type === 'guide' ? guideInfo() : null,
+        // Controles de «Pendiente de revisión» (solo Vista estudiante del editor).
+        reviewTools: !!global.__AUTHOR_MODE__,
       };
       var rendered = Renderer.render(content, sc, ctx);
       activeController = rendered.interaction;
+      wireReviewTools(content, sc);
       if (sc.type === 'guide') wireFolds(content); // desplegables del resumen de controles
       applyReveal(sc.id, content);
       // Captura el estado inicial. Las de exploración (accordion, tabs,

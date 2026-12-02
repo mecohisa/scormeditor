@@ -207,6 +207,30 @@ body {
 }
 .me-review-banner p { margin: .3rem 0 0; color: var(--me-text); }
 .me-review-banner .me-review-hint { color: var(--me-muted); font-size: .85rem; }
+/* Nota multilínea (p. ej. «FUENTES» con una línea por fuente): respeta los saltos. */
+.me-review-text, .me-review-note { white-space: pre-line; overflow-wrap: anywhere; }
+/* Controles de revisión de la Vista estudiante del editor (renderer.reviewBlock +
+   app.js wireReviewTools): solo con el modo autor activado (body.me-author-on). El
+   SCORM exportado no los pinta nunca (no hay __AUTHOR_MODE__). */
+.me-review-tool { display: none; }
+body.me-author-on .me-review-tool { display: revert; }
+body.me-author-on .me-review-add-wrap.me-review-tool { display: block; }
+.me-review-head { display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap; }
+.me-review-unflag, .me-review-add {
+  font: inherit; font-size: .85rem; padding: .3rem .75rem; border-radius: 99px; cursor: pointer;
+  border: 1px solid color-mix(in srgb, var(--me-error) 45%, white); background: var(--me-surface); color: var(--me-error);
+}
+.me-review-unflag:hover, .me-review-add:hover { background: color-mix(in srgb, var(--me-error) 10%, white); }
+.me-review-add-wrap { margin: -.75rem 0 1rem; }
+.me-review-note { margin: .35rem 0 0; color: var(--me-text); border-radius: 6px; }
+.me-review-note.is-empty { color: var(--me-muted); font-style: italic; }
+body.me-author-on .me-review-note[role="button"] { cursor: text; padding: .25rem .4rem; margin-left: -.4rem; }
+body.me-author-on .me-review-note[role="button"]:hover,
+body.me-author-on .me-review-note[role="button"]:focus-visible { background: color-mix(in srgb, var(--me-error) 7%, white); outline: 1px dashed color-mix(in srgb, var(--me-error) 50%, white); }
+.me-review-edit { margin-top: .4rem; }
+.me-review-textarea { width: 100%; box-sizing: border-box; font: inherit; font-size: .95rem; padding: .5rem .6rem; border: 1px solid var(--me-border); border-radius: 6px; color: var(--me-text); background: var(--me-surface); }
+.me-review-actions { display: flex; align-items: center; gap: .5rem; margin-top: .45rem; flex-wrap: wrap; }
+.me-review-keys { color: var(--me-muted); font-size: .8rem; }
 /* Etiqueta «Evaluable»: píldora dentro de la tarjeta amarilla del título (no ya
    flotando sobre toda la pantalla), alineada al lado opuesto del título. Azul
    de acción para que no se funda con el amarillo de la tarjeta. */
