@@ -94,7 +94,7 @@ adivinar el «objetivo cognitivo»:
 | Prosa de desarrollo | `content` con texto (+ imagen si el fuente la trae; máx. una) |
 | Serie de puntos, cada uno con su figura | una pantalla por punto: texto + su imagen (`visual_resource`), titulada con **su** punto |
 | Enumeración de apartados con título propio y párrafo de desarrollo (o imagen propia) | **pantalla índice** (lista de los apartados) + **una pantalla por apartado**, titulada con él |
-| Lista corta de rótulos o frases breves paralelas (1-3 frases por elemento) | `accordion`, o `tabs`/`flip_cards` si son ≤4 (alterna) |
+| Lista corta de rótulos o frases breves paralelas (1-3 frases por elemento) | `accordion` si son 5 o más; con 2-3 (o 4), `tabs` o `flip_cards` (alterna) |
 | 3+ ejemplos paralelos con correspondencia clara (dato→interpretación, observación→ajuste, valor→objetivo) | `flip_cards` (≤4) o `accordion` |
 | Proceso o secuencia de pasos | `timeline` (informativa); para comprobarlo, `scenario_steps` o `single_choice` (no `sort_steps`) |
 | Cronología / evolución histórica | `timeline` |
@@ -106,7 +106,7 @@ adivinar el «objetivo cognitivo»:
 | Dos o tres enfoques, modelos u opciones contrapuestos | `::: compare` en `student_text` |
 | Recomendaciones junto a errores que evitar | `::: dodont` en `student_text` |
 | Ejercicio/actividad propuesta en el fuente | pantalla propia `case_practice`/`reflection` |
-| Reflexión abierta sin respuesta única | pantalla propia con callout `reflect` y sus preguntas numeradas (sin rúbrica inventada) |
+| Reflexión abierta sin respuesta única | pantalla propia «Reflexiona: …» con las preguntas **visibles** en una lista numerada (sin rúbrica inventada; nunca dentro de un desplegable) |
 | Pares término→definición, concepto→ejemplo | `flip_cards` (≤4) o glosario |
 | Caja destacada del fuente | callout `::: tipo` dentro de la pantalla de su texto |
 | Enlace a vídeo de YouTube | pantalla con `visual_resource` `video_youtube` (ID en `src`), no enlace de texto |
@@ -200,6 +200,13 @@ poder diseñar apoyos realmente pers…"`, `title = "- Religión"`).
 - **Continuación**: si un apartado/subtema se parte en **varias pantallas**, todas
   **mantienen el mismo `title`** (la diapositiva es continuación de la anterior); no
   pongas de título el primer ítem de la lista que continúa.
+- **Pantallas muy largas, en dos** (lo hace siempre la revisora): una pantalla de
+  contenido de **más de ~200 palabras** se reparte en dos seguidas con el mismo
+  `title`, por el límite de párrafo más cercano a la mitad (el párrafo que presenta una
+  lista va con su lista). La imagen de debajo pasa a la **segunda** parte. La
+  presentación de la unidad o del tema, igual: la portada con su imagen y, aparte, el
+  texto de presentación (en dos pantallas si es largo). Criterio no estricto: si el
+  texto no admite un corte natural, se deja entero.
 - **Serie de tipos/formatos/casos: título específico.** El `title` repetido es solo
   para la *continuación de una misma idea*. Cuando cada pantalla de una serie explica
   un **elemento concreto con nombre propio** (un formato, un tipo, un caso:
@@ -219,10 +226,13 @@ poder diseñar apoyos realmente pers…"`, `title = "- Religión"`).
   numerada markdown `1. `, nunca con la letra o el número dentro del texto del ítem.
 - **Toda pantalla de actividad se titula «Actividad: …»** (`"Actividad: Detección de
   necesidades"`; mayúscula tras los dos puntos salvo palabra que deba ir en minúscula,
-  como iPhone o kg), sea evaluable o no: preguntas, clasificaciones, casos, prácticas de
-  varios pasos, `case_practice`, reflexiones con tarea y juegos de repaso. Nunca
-  «Caso:», «Comprueba:», «Reto:», «Practica:», «Completa:», «Repaso:» ni
-  «Checkpoint…». Las informativas (`accordion`/`tabs`/`flip_cards`/`timeline`) no son
+  como iPhone o kg), sea evaluable o no: preguntas, clasificaciones, casos con
+  decisiones, prácticas de varios pasos, `case_practice` y juegos de repaso. Nunca
+  «Comprueba:», «Reto:», «Practica:», «Completa:», «Repaso:» ni «Checkpoint…».
+  **Dos excepciones, según la pantalla** (no son interactivas): el **caso para leer**
+  dentro del marco «🧪 Caso práctico» se titula **«Caso: …»**, y la **reflexión
+  abierta** (marco «💭 Reflexiona») **«Reflexiona: …»**, en lugar del número del
+  epígrafe. Las informativas (`accordion`/`tabs`/`flip_cards`/`timeline`) no son
   actividad: llevan el título del contenido. La carcasa detecta el prefijo y en las
   evaluables solo añade su icono (no lo duplica).
 
@@ -251,7 +261,9 @@ Colocación de la imagen (detalle en el contrato §5):
   `"media_align": "center"`. Al extraer del PDF conoces `width`/`height`: úsalos para
   decidir el centrado.
 - **Portadas (`cover`)**: imagen arriba (`"layout": "top"`) a todo el ancho
-  (`"media_full": true`). Los vídeos de YouTube pueden ir arriba (`top`).
+  (`"media_full": true`). **Todas las portadas llevan imagen** (de unidad y de tema):
+  si no hay, déjalo anotado para que se genere. Los vídeos de YouTube pueden ir arriba
+  (`top`).
 
 **Regla estructural (imagen + texto + interacción):** si una pantalla ya lleva **imagen
 + texto de desarrollo**, NO añadas **ninguna** interacción en ella — **tampoco
@@ -286,7 +298,8 @@ del guion pide ~1 de cada 3-4 pantallas de desarrollo **cuando el contenido trae
 forma**; nunca a costa del corte de arriba. Cuándo:
 - **`accordion`**: lista de puntos breves paralelos (rótulo + 1-3 frases) → cada
   `item` = un punto con su texto original. Es la opción cuando hay **5 o más** ítems:
-  crece hacia abajo y siempre cabe.
+  crece hacia abajo y siempre cabe. Con **3 o menos**, mejor `tabs` o `flip_cards`
+  (por estética: un desplegable de dos o tres rótulos queda pobre); con 4, cualquiera.
 - **`tabs`**: **solo para 2-4** bloques paralelos y **cortos** (tipos, fases, enfoques)
   → una pestaña por bloque. Con **más de 4 ítems, NO uses tabs** (no caben en
   horizontal): usa `accordion`.
@@ -405,7 +418,13 @@ El ritmo se fija en el **guion** (ver arriba), no improvisando pantalla a pantal
   `classification`, `scenario_decision`, `scenario_steps`, `decision_tree`,
   `case_practice`, `calculator` si hay cálculo y, con moderación, `match_pairs`)
   sin repetir tipo dos veces seguidas — decidir/clasificar
-  antes que reconocer una opción. Las evaluables llevan **3 intentos**
+  antes que reconocer una opción. **Preferencia de la revisora** (criterio no estricto):
+  conserva casi siempre las de **aplicación** (`scenario_steps`, `scenario_decision`,
+  `decision_tree`, `classification`) y las de **repaso** (`flashcards`, rosco) y quita
+  la mayoría de las de **memoria pura** (`true_false`, `single_choice` de reconocer,
+  `fill_blanks`, `match_pairs`). No las elimines del repertorio: úsalas poco (como
+  mucho una por subtema) y nunca como la única actividad de un subtema que admite un
+  caso. Las evaluables llevan **3 intentos**
   (`"attempts": 3`). Ante la duda, genera un checkpoint **de más**: en
   SCORMEditor retocar o borrar es fácil; crear desde cero, no.
 - **Una sola interacción por pantalla** (contrato): el checkpoint es su propia
@@ -521,6 +540,14 @@ Pautas:
   que en el texto va **suelta** («Es importante recordar que…», «Ojo:…», «¿Sabías
   que…?») va en su **callout tipado** (`important`/`warn`/`fact`/`reflect`), no como
   párrafo más.
+- **Énfasis como lo pone la revisora**: la **matización o idea clave del cierre** de
+  una pantalla («Esto no significa que…», «Lo importante no es…, sino…», «Por eso,
+  detectar no significa…») va en `::: important`, con la parte esencial en negrita.
+  Los **nombres de las personas de los casos**, en negrita la primera vez
+  («**Isabel** tiene 82 años…»). Los objetivos o ejemplos que se citan, precedidos de
+  flecha y en cursiva («➜ *Facilitar que **Pilar** mantenga…*»). Los rótulos de una
+  lista de definiciones («**Recepción:** …») y los nombres de normas en una tabla, en
+  negrita. Sin pasarse: siguen valiendo las 1-3 negritas por párrafo.
 - **Nunca un callout vacío**: `::: fact` seguido de `:::` sin cuerpo es un error real
   observado; si no tienes el texto de la caja, no emitas la caja (el editor lo marca
   con el aviso `CALLOUT_EMPTY`).
@@ -620,8 +647,10 @@ contenido los pide, no por variar.
 Convierte «reflexiona sobre…» en algo accionable cuando el fuente lo permita:
 - ¿Hay una respuesta razonable y defendible? → `scenario_decision` con feedback.
 - ¿Es una reflexión abierta del original, sin respuesta única? → pantalla propia
-  («Actividad: …») con un callout `reflect` y sus **preguntas numeradas** (`1. `…),
-  tal cual: **no inventes rúbricas** ni la conviertas en `case_practice`.
+  **«Reflexiona: …»** con sus **preguntas visibles**: `***Reflexiona y responde:***` y
+  una lista numerada (`1. `…) en cursiva, con lo clave en negrita; tal cual, sin
+  esconderlas en un desplegable. **No inventes rúbricas** ni la conviertas en
+  `case_practice`.
 - ¿Es un debate o foro? → va en **Moodle**, fuera del SCORM: no generes pantalla
   `forum_prompt`; anota en `editor_notes` de la pantalla vecina qué foro proponía el
   fuente, para montarlo en Moodle.
@@ -739,8 +768,9 @@ que el equipo la desmarca.
   - **Partir una actividad/reflexión/caso** (`case_practice`, `reflection`,
     `forum_prompt`) en varias pantallas: la actividad completa (tareas + cómo
     realizarla + preguntas) es **una sola** pantalla, aunque sea larga.
-  - **Titular una actividad `"Caso:"`, `"Comprueba:"`, `"Reto:"`, `"Repaso:"`,
-    `"Checkpoint…"`**: toda actividad se titula «Actividad: …».
+  - **Titular una actividad `"Comprueba:"`, `"Reto:"`, `"Repaso:"`, `"Checkpoint…"`**:
+    toda actividad se titula «Actividad: …» («Caso:» y «Reflexiona:» solo para el caso
+    para leer y la reflexión abierta, que no son interactivas).
   - **Numeración de epígrafes inconsistente** en los `title` (unos con `3.1`, otros sin
     número): desde documento, todos los que salen de un epígrafe llevan su número.
   - **Cierre titulado «Mapa del tema»** o similar: es «Síntesis del tema» (o «Síntesis
