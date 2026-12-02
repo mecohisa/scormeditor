@@ -3,7 +3,7 @@ import type { Course } from '../schema/course.schema'
 import { generateManifest, generateLomMetadata } from '../scorm/manifest'
 import { getRuntimeFiles } from '../scorm/runtimeAssets'
 import { collectAssetPaths } from '../schema/assetRefs'
-import { stripFlaggedForReview } from '../schema/review'
+import { stripEditorialData, stripFlaggedForReview } from '../schema/review'
 import { allScreens } from '../schema/traverse'
 import { itemsKeyOf } from '../tts/buildTranscript'
 import { listNarrationAudioPaths } from '../tts/tts'
@@ -51,7 +51,10 @@ export async function buildScormZip(
   //    a la invariante «Vista estudiante = export», ver arquitectura-runtime.md
   //    y CLAUDE.md). A partir de aquí, `course` es ya la versión sin ellas
   //    (clon propio, independiente del store: se puede mutar sin más abajo).
-  const course = stripFlaggedForReview(courseWithDrafts)
+  //    También sin datos editoriales (notas, trazabilidad, objetivos, nota de
+  //    revisión): la carcasa no los usa y el paquete no debe revelarlos; viven
+  //    solo en el .scormproj (`stripEditorialData`).
+  const course = stripEditorialData(stripFlaggedForReview(courseWithDrafts))
 
   // 0.5) Audio de NARRACIÓN: se recomprime aquí si `narration.compressAudio`
   //    está activo — el `.scormproj` conserva siempre el original a su

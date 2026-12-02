@@ -21,7 +21,9 @@ es exactamente lo que se exporta.** Para cambiar el comportamiento del SCORM se 
 `stripFlaggedForReview` (`src/schema/review.ts`) las quita del `course.json` antes de
 generar cualquier paquete exportado (SCORM y `.elpx`) — es la propia carcasa (mismos
 `.js`/`.css`, sin ramas por entorno) la que recibe menos datos en el export, no un
-comportamiento distinto del runtime (ver `arquitectura-runtime.md`).
+comportamiento distinto del runtime (ver `arquitectura-runtime.md`). Por la misma vía,
+`stripEditorialData` vacía los datos que la carcasa no pinta (notas del editor,
+trazabilidad, objetivos, nota de revisión): viven solo en el `.scormproj`.
 
 ### Invariante de seguridad (anti-XSS en la carcasa)
 El runtime **escapa siempre** el texto del usuario y luego aplica un subconjunto

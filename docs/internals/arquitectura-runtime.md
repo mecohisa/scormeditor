@@ -27,6 +27,21 @@ carcasa exportada no necesita saber nada de `review`: el aviso visual
 entorno en el runtime. Detalle de la UI de marcado en `editor-pantallas.md` («Revisión
 pendiente»).
 
+### Datos editoriales: solo en el `.scormproj`
+Después de `stripFlaggedForReview`, el export (SCORM y `.elpx`) aplica `stripEditorialData`
+(`src/schema/review.ts`), que vacía en el `course.json` empaquetado los campos que la
+carcasa no lee: `editor_notes`, `source_refs` (en cualquier nivel: pantallas,
+interacciones, glosario, preguntas…), `review.note`, `objective`, `learning_objective`,
+`quality_checklist` y las huellas `*_hash`. Hay dos motivos:
+- el paquete se puede descomprimir y no debe revelar de qué cursos sale cada pantalla, qué
+  está redactado con IA ni los criterios de evaluación;
+- la acreditación y la trazabilidad (p. ej., ante el SEPE) se documentan con el `.scormproj`
+  y sus matrices, no con el ZIP.
+
+Las claves se vacían, no se borran, para que el `course.json` del paquete siga siendo
+válido para el esquema si se reabre como proyecto. Esto no cambia lo que se ve: ninguno de
+esos campos se pinta.
+
 ## Manifiesto y metadatos SCORM
 - **La lista de `<file>` del manifiesto se deriva de `getRuntimeFiles()`** (el mismo glob
   que alimenta el ZIP) + `data/course.json` + `imslrm.xml` + los assets referenciados:
@@ -128,8 +143,9 @@ Sintaxis soportada:
 
 Ninguna plantilla de `renderer.js` muestra `objective` como banner — tampoco la pantalla
 `objectives`: su `student_text` ya presenta los objetivos al alumno y pintarlo duplicaba
-el contenido. `objective` queda como **metadato de trazabilidad** (el validador sigue
-exigiéndolo salvo en `scorm_cover`/`cover`/`module_cover`/`summary`).
+el contenido. `objective` queda como **metadato de trazabilidad** del `.scormproj`: el
+validador lo sigue exigiendo salvo en `scorm_cover`/`cover`/`module_cover`/`summary`, y el
+export lo vacía (ver «Datos editoriales» arriba).
 
 ### Bloques destacados y paleta corporativa
 Los tipos viven en `CALLOUTS` (`renderer.js`) y su color en
