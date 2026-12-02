@@ -182,7 +182,7 @@ export const INTERACTION_RECIPES: InteractionRecipe[] = [
   {
     type: 'hotspots',
     icon: 'hotspot',
-    description: 'Pulsa zonas de una imagen para explorarla (puede puntuar).',
+    description: 'Zonas sobre una imagen: encontrar las correctas (puede puntuar) o explorar puntos con su ventana.',
     group: 'presentar',
     gradable: true,
     supportsAttempts: false,

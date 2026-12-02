@@ -90,6 +90,8 @@ informe de revisión.
 | `SLIDER_RANGE` | ⛔ | `slider` con `min` ≥ `max` o un `step` ≤ 0 o mayor que el rango | Corrige `min`/`max`/`step` | GPT |
 | `SLIDER_KEY_OUT` | ⛔ | `config.correct` del `slider` fuera de [`min`, `max`] | Ajusta el valor correcto o el rango | GPT |
 | `SLIDER_NO_KEY` | ⚠ | `slider` evaluable (`scored`) sin `config.correct`: es escala de opinión y no puntúa | Pon `scored:false` o añade el valor correcto | GPT |
+| `HS_NO_TEXT` | ⚠ | Zona de `hotspots` en modo explorar sin `text`: su ventana se abriría vacía | Escribe el texto de la zona | Editor |
+| `HS_EXPLORE_SCORED` | ⚠ | `hotspots` en modo explorar marcado `scored`: no hay acierto ni error | Pon `scored:false` o usa el modo pregunta | Editor |
 | `Q_NO_CORRECT` | ⛔ | Ninguna opción con `correct:true` (o, en `classification`/`match_pairs`, opciones sin `group`) | Marca la correcta; en clasificación, asigna a cada `option` su `group` | GPT |
 | `Q_NO_FEEDBACK` | ⛔ | `feedback.correct` e `incorrect` vacíos | Escribe ambos, pedagógicos: por qué es correcta / qué repasar. Nunca un «¡Bien!» vacío | GPT |
 | `FB_NO_BLANKS` | ⛔ | `fill_blanks` sin ningún hueco en `config.text` | Marca cada respuesta correcta entre dobles corchetes `[[respuesta]]` (en `mode:"type"`, alternativas válidas con `[[a\|b]]`) | GPT |

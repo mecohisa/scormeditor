@@ -22,6 +22,8 @@ export interface HotspotSpot {
   h: number
   correct?: boolean
   feedback?: string
+  /** Texto de la ventana de la zona (solo en modo explorar; markdown ligero). */
+  text?: string
   /** Audio de narración de la zona (suena al clicarla); se genera y gestiona
    *  desde InteractionConfigEditor, no desde este modal. */
   audio_src?: string
@@ -61,12 +63,15 @@ export function HotspotZonesModal({
   image,
   alt,
   initialSpots,
+  explore = false,
   onSave,
   onClose,
 }: {
   image: string
   alt?: string
   initialSpots: HotspotSpot[]
+  /** Modo explorar: rótulo visible + texto de la ventana (sin correcta/feedback). */
+  explore?: boolean
   onSave: (spots: HotspotSpot[]) => void
   onClose: () => void
 }) {
@@ -76,7 +81,8 @@ export function HotspotZonesModal({
   const stageRef = useRef<HTMLDivElement>(null)
   const dragRef = useRef<Drag | null>(null)
 
-  const isHttp = /^https?:\/\//i.test(image)
+  // URL externa o imagen incrustada (data:, como en el curso demo): se usa tal cual.
+  const isHttp = /^(https?:\/\/|data:image\/)/i.test(image)
   const blobUrl = useAssetUrl(isHttp ? undefined : assets[image])
   const src = isHttp ? image : blobUrl
 
@@ -222,11 +228,11 @@ export function HotspotZonesModal({
             <div
               key={s.id}
               data-zone-id={s.id}
-              className={`ed-hz-zone${s.correct ? ' is-correct' : ''}${s.id === selId ? ' is-sel' : ''}`}
+              className={`ed-hz-zone${s.correct && !explore ? ' is-correct' : ''}${s.id === selId ? ' is-sel' : ''}`}
               style={{ left: `${s.x}%`, top: `${s.y}%`, width: `${s.w}%`, height: `${s.h}%` }}
               tabIndex={0}
               role="button"
-              aria-label={`Zona ${i + 1}${s.label ? `: ${s.label}` : ''}${s.correct ? ' (correcta)' : ''}`}
+              aria-label={`Zona ${i + 1}${s.label ? `: ${s.label}` : ''}${s.correct && !explore ? ' (correcta)' : ''}`}
               onFocus={() => setSelId(s.id)}
               onKeyDown={(e) => onZoneKeyDown(e, s)}
             >
@@ -248,23 +254,37 @@ export function HotspotZonesModal({
                 >
                   <span className="ed-hz-num">{i + 1}</span>
                   <span className="ed-hz-item-label">{s.label || '(sin etiqueta)'}</span>
-                  {s.correct && <span className="ed-hz-ok" title="Zona correcta"><Icon name="check" size={13} /></span>}
+                  {s.correct && !explore && <span className="ed-hz-ok" title="Zona correcta"><Icon name="check" size={13} /></span>}
                 </button>
               ))}
             </div>
           )}
           {sel ? (
             <div className="ed-stack">
-              <label className="ed-field"><span>Etiqueta accesible de la zona</span>
-                <input value={sel.label} placeholder="P. ej. «Extintor de la pared»"
-                  onChange={(e) => updateSpot(sel.id, { label: e.target.value })} /></label>
-              <label className="ed-check">
-                <input type="checkbox" checked={!!sel.correct}
-                  onChange={(e) => updateSpot(sel.id, { correct: e.target.checked })} />
-                <span>Es la zona correcta</span>
-              </label>
-              <label className="ed-field"><span>Feedback al pulsar esta zona (opcional)</span>
-                <input value={sel.feedback || ''} onChange={(e) => updateSpot(sel.id, { feedback: e.target.value })} /></label>
+              {explore ? (
+                <>
+                  <label className="ed-field"><span>Rótulo visible (también es el título de la ventana)</span>
+                    <input value={sel.label} placeholder="P. ej. «Timbre de llamada»"
+                      onChange={(e) => updateSpot(sel.id, { label: e.target.value })} /></label>
+                  <label className="ed-field"><span>Texto de la ventana</span>
+                    <textarea rows={6} value={sel.text || ''}
+                      placeholder="Qué es y por qué importa. Admite **negrita** y listas con «- »."
+                      onChange={(e) => updateSpot(sel.id, { text: e.target.value })} /></label>
+                </>
+              ) : (
+                <>
+                  <label className="ed-field"><span>Etiqueta accesible de la zona</span>
+                    <input value={sel.label} placeholder="P. ej. «Extintor de la pared»"
+                      onChange={(e) => updateSpot(sel.id, { label: e.target.value })} /></label>
+                  <label className="ed-check">
+                    <input type="checkbox" checked={!!sel.correct}
+                      onChange={(e) => updateSpot(sel.id, { correct: e.target.checked })} />
+                    <span>Es la zona correcta</span>
+                  </label>
+                  <label className="ed-field"><span>Feedback al pulsar esta zona (opcional)</span>
+                    <input value={sel.feedback || ''} onChange={(e) => updateSpot(sel.id, { feedback: e.target.value })} /></label>
+                </>
+              )}
               <p className="ed-hint">x {sel.x} % · y {sel.y} % · ancho {sel.w} % · alto {sel.h} %</p>
               <button className="ed-hz-del" onClick={() => removeSpot(sel.id)}><Icon name="trash" size={14} /> Quitar esta zona</button>
             </div>
@@ -272,7 +292,9 @@ export function HotspotZonesModal({
             <p className="ed-hint">
               {spots.length === 0
                 ? 'Todavía no hay zonas: dibuja la primera arrastrando sobre la imagen.'
-                : 'Selecciona una zona (en la imagen o en la lista) para editar su etiqueta y su feedback.'}
+                : explore
+                  ? 'Selecciona una zona (en la imagen o en la lista) para editar su rótulo y su texto.'
+                  : 'Selecciona una zona (en la imagen o en la lista) para editar su etiqueta y su feedback.'}
             </p>
           )}
         </div>

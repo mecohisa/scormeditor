@@ -646,7 +646,13 @@ que el case `hotspots` de `InteractionConfigEditor` abre un **editor visual en m
   menor del 2 % se descarta como clic). Teclado: flechas mueven la zona con foco (con
   Mayús redimensionan), Supr la elimina.
 - Panel lateral: lista de zonas (selección) y, para la seleccionada, etiqueta accesible,
-  check «correcta», feedback y borrado. Verde = correcta, rojo = incorrecta.
+  check «correcta», feedback y borrado. Verde = correcta, rojo = incorrecta. En **modo
+  explorar** (prop `explore`, del selector «Modo» del formulario) el panel pide solo
+  «Rótulo visible» y «Texto de la ventana» (`text`) y no pinta correctas; cambiar a
+  explorar desmarca «Evaluable». Al cambiar de modo no se borra nada: `correct`/`feedback` y
+  `text` conviven en cada zona y cada modo lee los suyos.
+- La imagen se previsualiza desde el asset, una URL http o una imagen incrustada `data:`
+  (la usa el curso demo).
 - Trabaja sobre una **copia local** y solo llama a `setConfig({ spots })` al pulsar
   «Guardar zonas» → una única entrada en el historial; Cancelar/Esc descarta.
 - Las coordenadas se redondean a 1 decimal y son el mismo contrato que consume el runtime

@@ -487,8 +487,26 @@ export function InteractionConfigEditor({
     // ---- Hotspots ----------------------------------------------------------
     case 'hotspots': {
       const spots: any[] = cfg.spots || []
+      const explore = cfg.mode === 'explore'
       return (
         <>
+          <label className="ed-field"><span>Modo</span>
+            <select value={explore ? 'explore' : 'quiz'}
+              onChange={(e) => {
+                const next = e.target.value === 'explore'
+                // Explorar no puntúa (no hay acierto ni error): se desmarca «Evaluable».
+                onChange({ ...it, scored: next ? false : it.scored, config: { ...cfg, mode: next ? 'explore' : undefined } })
+              }}>
+              <option value="quiz">Pregunta: encontrar las zonas correctas</option>
+              <option value="explore">Explorar: cada zona abre su ventana con texto (novedad)</option>
+            </select>
+          </label>
+          {explore && (
+            <p className="ed-hint">
+              Cada zona muestra su rótulo sobre la imagen; al pulsarla se abre una ventana con su texto y flechas
+              para pasar al punto siguiente. No puntúa: se completa al ver todas las zonas.
+            </p>
+          )}
           <div className="ed-row">
             <label className="ed-field"><span>Imagen (assets/img/…)</span>
               <input value={cfg.image || ''} onChange={(e) => setConfig({ image: e.target.value })} /></label>
@@ -507,6 +525,7 @@ export function InteractionConfigEditor({
               image={cfg.image || ''}
               alt={cfg.alt || ''}
               initialSpots={spots as HotspotSpot[]}
+              explore={explore}
               onSave={(next) => setConfig({ spots: next })}
               onClose={() => setZonesOpen(false)}
             />
@@ -514,7 +533,9 @@ export function InteractionConfigEditor({
           {spots.length > 0 && (
             <p className="ed-hint">
               {spots.length === 1 ? '1 zona definida' : `${spots.length} zonas definidas`}
-              {spots.some((s) => s.correct) ? ` · correcta: «${spots.find((s) => s.correct)?.label || 'sin etiqueta'}»` : ' · ninguna marcada como correcta'}
+              {explore
+                ? ` · con texto: ${spots.filter((s) => String(s.text || '').trim()).length} de ${spots.length}`
+                : spots.some((s) => s.correct) ? ` · correcta: «${spots.find((s) => s.correct)?.label || 'sin etiqueta'}»` : ' · ninguna marcada como correcta'}
             </p>
           )}
           {spots.length > 0 && (

@@ -708,8 +708,9 @@ export function ScreenEditor() {
                 </>
               ) : (
                 <p className="ed-hint">
-                  En zonas interactivas el feedback de acierto/error se escribe por zona en el
-                  editor visual; aquí solo queda la explicación pedagógica común.
+                  {(it.config as Record<string, unknown>)?.mode === 'explore'
+                    ? 'En modo explorar no hay acierto ni error: el texto de cada punto se escribe en el editor visual de zonas.'
+                    : 'En zonas interactivas el feedback de acierto/error se escribe por zona en el editor visual; aquí solo queda la explicación pedagógica común.'}
                 </p>
               )}
               <div className="ed-field"><span>Explicación pedagógica</span>

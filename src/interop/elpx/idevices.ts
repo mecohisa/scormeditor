@@ -673,7 +673,8 @@ export function degradeToTextHtml(
     case 'hotspots': {
       const img = resolve(String(cfg.image || ''))
       if (img) body += `<p><img src="${esc(img)}" alt="${esc(stripInline(String(cfg.alt || '')))}"></p>`
-      body += `<ul>${((cfg.spots as Array<Record<string, unknown>>) || [])
+      if (cfg.mode === 'explore') body += titledItems('spots', 'label', 'text')
+      else body += `<ul>${((cfg.spots as Array<Record<string, unknown>>) || [])
         .map((s) => `<li>${rich(String(s.label || ''))}</li>`)
         .join('')}</ul>`
       break

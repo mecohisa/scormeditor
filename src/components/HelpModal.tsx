@@ -452,7 +452,10 @@ const SECTIONS: Section[] = [
           <li>
             <strong>Zonas interactivas (imagen)</strong> se definen con un editor visual
             en modal: arrastra sobre la imagen para dibujar cada zona, arrastra una zona
-            para moverla y usa su tirador para redimensionarla.
+            para moverla y usa su tirador para redimensionarla. Tienen dos modos:
+            <em>Pregunta</em> (el alumno busca las zonas correctas) y <em>Explorar</em>
+            (novedad): cada zona muestra su rótulo y abre una ventana con su texto, con
+            flechas para pasar de un punto a otro; no puntúa y se completa al verlas todas.
           </li>
           <li>
             <strong>HTML a medida (código)</strong> es la única pieza que admite código

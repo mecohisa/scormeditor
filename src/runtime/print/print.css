@@ -41,6 +41,8 @@
   .me-imgcard img { max-width: 45%; aspect-ratio: auto; }
   .me-imgcard .me-flip-tab { display: none; }
   .me-imgcard-print[hidden] { display: block !important; }
+  .me-hsx-print[hidden] { display: block !important; }
+  .me-hsx-tag { display: none !important; }
   /* Antes/después: en papel no hay deslizador — ambas imágenes con su etiqueta. */
   .me-ba { display: none; }
   .me-ba-print[hidden] { display: flex !important; gap: 4%; }

@@ -67,6 +67,23 @@ const ITEM_KEY: Partial<Record<InteractionType, 'items' | 'cards' | 'milestones'
   hotspots: 'spots',
 }
 
+/** `hotspots` en modo «explorar» (`config.mode === 'explore'`): informativa,
+ *  con rótulos visibles y un texto por zona que se abre al pulsarla. Se trata
+ *  como revelable (índice hablado de rótulos + audio por zona con su texto). */
+export function isExploreHotspots(it: Interaction | null | undefined): boolean {
+  return !!it && it.type === 'hotspots' && ((it.config || {}) as Record<string, unknown>).mode === 'explore'
+}
+
+/** Informativa por tipo o por modo (hotspots en modo explorar). */
+export function isInformativeInteraction(it: Interaction): boolean {
+  return INFORMATIVE.has(it.type) || isExploreHotspots(it)
+}
+
+/** Revelable por tipo o por modo (hotspots en modo explorar). */
+export function isRevealableInteraction(it: Interaction): boolean {
+  return REVEALABLE_TYPES.has(it.type) || isExploreHotspots(it)
+}
+
 export function itemsKeyOf(type: InteractionType): 'items' | 'cards' | 'milestones' | 'spots' | undefined {
   return ITEM_KEY[type]
 }
@@ -153,7 +170,7 @@ export function interactionPlain(it: Interaction): string {
   push(it.prompt)
   // Revelables: el enunciado + el título/etiqueta visible de cada ítem (un
   // «índice hablado»). El cuerpo oculto de cada ítem se narra aparte (itemsOf()).
-  if (REVEALABLE_TYPES.has(it.type)) {
+  if (isRevealableInteraction(it)) {
     for (const item of itemsOf(it)) if (item.label) parts.push(`${item.label}.`)
     return parts.join('\n')
   }
@@ -215,11 +232,12 @@ export function itemsOf(it: Interaction): NarratableItem[] {
         body = raw?.text || ''
         break
       case 'hotspots':
-        // Solo el nombre de la zona — nunca su feedback (correcto/incorrecto):
-        // es una evaluable, igual que no se narran las opciones de un
-        // single_choice. El audio suena al clicar, no antes (ver interactions.js).
+        // Modo pregunta: solo el nombre de la zona — nunca su feedback
+        // (correcto/incorrecto): es una evaluable, igual que no se narran las
+        // opciones de un single_choice. Modo explorar: rótulo + texto de la
+        // ventana (es informativa). El audio suena al clicar, no antes.
         label = raw?.label || ''
-        body = ''
+        body = isExploreHotspots(it) ? raw?.text || '' : ''
         break
       default: // accordion, tabs
         label = raw?.title || ''
@@ -268,7 +286,7 @@ export function buildTranscript(screen: Screen): string {
   const body = plainText(screen.student_text)
   if (body) parts.push(body)
   if (screen.interaction) {
-    if (INFORMATIVE.has(screen.interaction.type)) {
+    if (isInformativeInteraction(screen.interaction)) {
       const it = interactionPlain(screen.interaction)
       if (it) parts.push(it)
     } else {

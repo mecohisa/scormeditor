@@ -1,6 +1,6 @@
 import type { Course, Interaction, InteractionType, Screen } from '../schema/course.schema'
 import { screenContainers } from '../schema/traverse'
-import { INFORMATIVE, REVEALABLE_TYPES, interactionPlain, itemsOf, plainText, inlinePlain } from '../tts/buildTranscript'
+import { isInformativeInteraction, isRevealableInteraction, interactionPlain, itemsOf, plainText, inlinePlain } from '../tts/buildTranscript'
 import { extractYoutubeId } from '../media/youtube'
 
 /**
@@ -148,8 +148,8 @@ function interactionSeconds(it: Interaction): { seconds: number; filePath?: stri
     const v = videoInteractionSeconds(it)
     return { seconds: seconds + v.seconds, filePath: v.filePath }
   }
-  if (INFORMATIVE.has(it.type)) {
-    if (REVEALABLE_TYPES.has(it.type)) {
+  if (isInformativeInteraction(it)) {
+    if (isRevealableInteraction(it)) {
       // Revelable: el enunciado ya se contó arriba; el cuerpo de cada ítem
       // SOLO se lee al revelarlo (no entra en `interactionPlain`, a
       // propósito — ver buildTranscript.ts), así que se suma aparte con el

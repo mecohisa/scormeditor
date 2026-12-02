@@ -917,6 +917,15 @@ puntúa. `config.rubric` opcional pero muy recomendada (sin ella solo queda el e
 ```
 (`x,y,w,h` en % sobre la imagen.) El alumno debe encontrar **todas** las zonas con
 `correct: true`; las erróneas se marcan en rojo y no bloquean.
+**Modo explorar** (`config.mode: "explore"`): informativa, `scored: false`. Cada zona
+muestra su `label` como rótulo visible y al pulsarla abre una ventana con `label` de
+título y `text` (markdown ligero) de cuerpo, con ‹ › para pasar de un punto a otro; se
+completa al ver todas. No usa `correct` ni `feedback`:
+```json
+"config": { "mode": "explore", "image": "assets/img/habitacion.png", "alt": "...",
+  "spots": [ { "id": "z1", "x": 10, "y": 20, "w": 15, "h": 12, "label": "Timbre de llamada",
+               "text": "Debe quedar **al alcance** de la persona, también en la cama." } ] }
+```
 
 **`fill_blanks`** — completar huecos (evaluable). `config.text` con cada respuesta
 correcta entre dobles corchetes `[[...]]`; el runtime convierte cada hueco en un

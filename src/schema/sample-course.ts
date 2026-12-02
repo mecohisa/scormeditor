@@ -1415,6 +1415,106 @@ export const sampleCourse: Course = {
                 "flagged": false,
                 "note": ""
               }
+            },
+            {
+              "id": "s207b",
+              "type": "content",
+              "title": "Zonas para explorar (novedad)",
+              "objective": "Reconocer las interacciones que presentan contenido sin evaluarlo.",
+              "student_text": "::: tip\n**Novedad de diciembre de 2026.**\n:::\n\nLas zonas interactivas tienen ahora un **modo explorar**: cada zona muestra su rótulo sobre la imagen y, al pulsarla, abre una ventana con su explicación. Con las flechas **‹ ›** pasas de un punto a otro sin cerrarla. No hay acierto ni error: sirve para **presentar** las partes de algo (una habitación, un aparato, el cuerpo humano).",
+              "source_refs": [],
+              "visual_resource": {
+                "kind": "none",
+                "src": "",
+                "alt": "",
+                "tracks": [],
+                "has_voice": false,
+                "layout": "top",
+                "media_width": "50",
+                "media_align": "left",
+                "media_full": false,
+                "media_ratio": "16x9"
+              },
+              "interaction": {
+                "id": "s207b_i",
+                "type": "hotspots",
+                "prompt": "Recorre las partes del editor.",
+                "instructions": "Pulsa cada punto para ver qué hay en esa parte del editor; usa las flechas de la ventana para pasar al siguiente.",
+                "options": [],
+                "config": {
+                  "mode": "explore",
+                  "image": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI2NDAiIGhlaWdodD0iMzYwIiB2aWV3Qm94PSIwIDAgNjQwIDM2MCI+CiAgPHJlY3Qgd2lkdGg9IjY0MCIgaGVpZ2h0PSIzNjAiIHJ4PSIxMiIgZmlsbD0iI2VlZjFmNiIvPgogIDxyZWN0IHg9IjE2IiB5PSIxNiIgd2lkdGg9IjYwOCIgaGVpZ2h0PSI0OCIgcng9IjgiIGZpbGw9IiMyMDMwM2MiLz4KICA8cmVjdCB4PSIxNiIgeT0iNzgiIHdpZHRoPSIxNzAiIGhlaWdodD0iMjY2IiByeD0iOCIgZmlsbD0iIzUyNjVjNCIvPgogIDxyZWN0IHg9IjM0IiB5PSIxMzgiIHdpZHRoPSIxMzQiIGhlaWdodD0iMTQiIHJ4PSI0IiBmaWxsPSIjZmZmZmZmIiBvcGFjaXR5PSIuNTUiLz4KICA8cmVjdCB4PSI0NCIgeT0iMTY0IiB3aWR0aD0iMTI0IiBoZWlnaHQ9IjE0IiByeD0iNCIgZmlsbD0iI2ZmZmZmZiIgb3BhY2l0eT0iLjU1Ii8+CiAgPHJlY3QgeD0iNDQiIHk9IjE5MCIgd2lkdGg9IjEyNCIgaGVpZ2h0PSIxNCIgcng9IjQiIGZpbGw9IiNmZmZmZmYiIG9wYWNpdHk9Ii41NSIvPgogIDxyZWN0IHg9IjM0IiB5PSIyMTYiIHdpZHRoPSIxMzQiIGhlaWdodD0iMTQiIHJ4PSI0IiBmaWxsPSIjZmZmZmZmIiBvcGFjaXR5PSIuNTUiLz4KICA8cmVjdCB4PSIyMDAiIHk9Ijc4IiB3aWR0aD0iMjUwIiBoZWlnaHQ9IjI2NiIgcng9IjgiIGZpbGw9IiNmZmZmZmYiIHN0cm9rZT0iI2M5ZDFkYyIvPgogIDxyZWN0IHg9IjIyMCIgeT0iMTM4IiB3aWR0aD0iMjEwIiBoZWlnaHQ9IjIyIiByeD0iNCIgZmlsbD0iI2UzZThlZiIvPgogIDxyZWN0IHg9IjIyMCIgeT0iMTcyIiB3aWR0aD0iMjEwIiBoZWlnaHQ9IjcwIiByeD0iNCIgZmlsbD0iI2UzZThlZiIvPgogIDxyZWN0IHg9IjIyMCIgeT0iMjU0IiB3aWR0aD0iMTIwIiBoZWlnaHQ9IjIyIiByeD0iNCIgZmlsbD0iI2MyN2IwNiIvPgogIDxyZWN0IHg9IjQ2NCIgeT0iNzgiIHdpZHRoPSIxNjAiIGhlaWdodD0iMjY2IiByeD0iOCIgZmlsbD0iI2MyNDE3ZSIvPgogIDxjaXJjbGUgY3g9IjQ5MCIgY3k9IjE1MCIgcj0iNyIgZmlsbD0iI2ZmZmZmZiIvPjxyZWN0IHg9IjUwNCIgeT0iMTQ0IiB3aWR0aD0iMTAwIiBoZWlnaHQ9IjEyIiByeD0iNCIgZmlsbD0iI2ZmZmZmZiIgb3BhY2l0eT0iLjU1Ii8+CiAgPGNpcmNsZSBjeD0iNDkwIiBjeT0iMTc4IiByPSI3IiBmaWxsPSIjZmZmZmZmIi8+PHJlY3QgeD0iNTA0IiB5PSIxNzIiIHdpZHRoPSIxMDAiIGhlaWdodD0iMTIiIHJ4PSI0IiBmaWxsPSIjZmZmZmZmIiBvcGFjaXR5PSIuNTUiLz4KPC9zdmc+",
+                  "alt": "Esquema del editor: barra de herramientas arriba, árbol a la izquierda, formulario en el centro y validación a la derecha",
+                  "spots": [
+                    {
+                      "id": "zx1",
+                      "label": "Barra de herramientas",
+                      "x": 2.5,
+                      "y": 4.4,
+                      "w": 35.9,
+                      "h": 13.3,
+                      "text": "Arriba están **Archivo** (abrir, guardar, exportar), deshacer y rehacer, y las pestañas **Editor**, **Vista estudiante**, **Validación** e **Informe**."
+                    },
+                    {
+                      "id": "zx2",
+                      "label": "Árbol del curso",
+                      "x": 2.5,
+                      "y": 38.9,
+                      "w": 26.6,
+                      "h": 27.8,
+                      "text": "Muestra los módulos, temas y pantallas. Arrastra para **reordenar** y usa el menú de cada fila para duplicar, mover o borrar."
+                    },
+                    {
+                      "id": "zx3",
+                      "label": "Formulario de la pantalla",
+                      "x": 33.4,
+                      "y": 36.7,
+                      "w": 34.7,
+                      "h": 41.7,
+                      "text": "Aquí se escribe la pantalla seleccionada: título, texto, recurso visual y su **interacción**. Las secciones se pliegan para trabajar más cómodo."
+                    },
+                    {
+                      "id": "zx4",
+                      "label": "Validación",
+                      "x": 73.4,
+                      "y": 36.7,
+                      "w": 23.1,
+                      "h": 19.4,
+                      "text": "Lista los **errores** (impiden exportar) y los **avisos** (conviene revisarlos). Al pulsar uno, el editor salta a la pantalla afectada."
+                    }
+                  ]
+                },
+                "feedback": {
+                  "correct": "",
+                  "incorrect": "",
+                  "explanation": ""
+                },
+                "scored": false,
+                "points": 1,
+                "attempts": 1,
+                "retries": 0,
+                "source_refs": []
+              },
+              "interaction_layout": "bottom",
+              "required": true,
+              "min_time_seconds": 0,
+              "audio_src": "",
+              "transcript": "",
+              "transcript_hidden": false,
+              "accessibility": {
+                "alt_text_ok": true,
+                "keyboard_ok": true,
+                "contrast_ok": true
+              },
+              "scorm": {
+                "counts_for_completion": true
+              },
+              "editor_notes": [],
+              "status": "ok",
+              "review": {
+                "flagged": false,
+                "note": ""
+              }
             }
           ],
           "status": "ok"

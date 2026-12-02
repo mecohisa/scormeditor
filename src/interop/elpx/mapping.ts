@@ -65,7 +65,7 @@ const DEGRADE_REASON: Record<string, string> = {
   az_quiz: 'rosco A-Z → lista de definiciones',
   hidden_image: 'imagen oculta → imagen y preguntas',
   puzzle: 'puzle → imagen',
-  hotspots: 'zonas activas → imagen y etiquetas',
+  hotspots: 'zonas activas → imagen y etiquetas (en modo explorar, con el texto de cada punto)',
   case_practice: 'caso práctico → enunciado y rúbrica',
   video: 'vídeo interactivo → vídeo y preguntas',
   html_embed: 'HTML a medida → bloque HTML',

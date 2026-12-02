@@ -1831,10 +1831,126 @@
     return { result: function () { return { completed: true, scored: false }; } };
   });
 
+  // --- 11a. Hotspots en modo «explorar» (config.mode === 'explore') ----------
+  // Informativa: cada zona lleva su rótulo visible y al pulsarla se abre una
+  // ventana con su título y su texto (`spots[].text`, markdown ligero), con
+  // ‹ Anterior / Siguiente › para recorrer los puntos sin cerrarla y el avance
+  // «n de N». No hay acierto ni error: se completa al haber visto todas las
+  // zonas. El estado reutiliza el del modo pregunta (`found` = zonas vistas,
+  // `wrong` vacío), así el codec de suspend_data no cambia.
+  function exploreHotspots(el, data, ctx) {
+    var c = data.config || {};
+    var spots = c.spots || [];
+    var doc = el.ownerDocument;
+    var seen = {};
+    var st = ctx.state || {};
+    (st.found || []).forEach(function (id) { seen[id] = true; });
+    var names = spots.map(function (s, i) { return String(stripTags(s.label || '')).trim() || ('Punto ' + (i + 1)); });
+    var html = header(data) + '<div class="me-hotspot-wrap me-hsx-wrap"><img src="' + esc(assetUrl(c.image)) + '" alt="' + esc(c.alt || '') + '" class="me-hotspot-img">';
+    spots.forEach(function (s, i) {
+      html += '<button type="button" class="me-hotspot me-hsx' + (seen[s.id] ? ' is-seen' : '') + '" data-i="' + i + '" aria-haspopup="dialog" ' +
+        'aria-label="' + esc(names[i]) + (seen[s.id] ? ' (visto)' : '') + '" ' +
+        'style="left:' + s.x + '%;top:' + s.y + '%;width:' + (s.w || 8) + '%;height:' + (s.h || 8) + '%">' +
+        '<span class="me-hsx-tag" aria-hidden="true">' + esc(names[i]) + '</span>' +
+        itemAudioMarkup(s.audio_src) + '</button>';
+    });
+    // Versión impresa: la ventana no se imprime, así que los puntos salen en lista.
+    html += '</div><ol class="me-hsx-print" hidden>' + spots.map(function (s, i) {
+      return '<li><strong>' + esc(names[i]) + '</strong>' + (s.text ? block(s.text) : '') + '</li>';
+    }).join('') + '</ol>';
+    el.innerHTML = html;
+    var btns = [].slice.call(el.querySelectorAll('.me-hsx'));
+    var audios = btns.map(function (b) { return wireItemAudio(b); });
+    if (!Object.keys(seen).length) btns.forEach(function (b) { b.classList.add('me-pulse'); });
+
+    function markVisto(i) {
+      var s = spots[i];
+      if (seen[s.id]) return;
+      seen[s.id] = true;
+      btns[i].classList.add('is-seen');
+      btns[i].setAttribute('aria-label', names[i] + ' (visto)');
+      ctx.save({ found: spots.filter(function (x) { return seen[x.id]; }).map(function (x) { return x.id; }), wrong: [] });
+    }
+
+    var modal = null, cur = 0;
+    function render() {
+      var s = spots[cur];
+      var n = spots.length;
+      modal.querySelector('.me-hsx-count').textContent = (cur + 1) + ' de ' + n;
+      modal.querySelector('.me-hsx-title').textContent = names[cur];
+      modal.querySelector('.me-hsx-body').innerHTML = s.text ? block(s.text) : '';
+      modal.querySelector('.me-hsx-prev').disabled = cur === 0;
+      modal.querySelector('.me-hsx-next').disabled = cur === n - 1;
+      markVisto(cur);
+      revealItemAudio(ctx, audios[cur]);
+      ctx.announce(names[cur] + '. ' + (cur + 1) + ' de ' + n + '. ' + plainText(s.text || ''));
+    }
+    function close() {
+      if (!modal) return;
+      doc.removeEventListener('keydown', onKey, true);
+      stopItemAudio();
+      modal.remove();
+      modal = null;
+      if (canFocus(btns[cur])) btns[cur].focus(); else focusFallback(el);
+    }
+    function go(d) {
+      var next = cur + d;
+      if (next < 0 || next >= spots.length) return;
+      cur = next;
+      render();
+      // Si el botón pulsado se desactiva (extremo), el foco pasa al otro.
+      var b = modal.querySelector(d < 0 ? '.me-hsx-prev' : '.me-hsx-next');
+      if (b.disabled) modal.querySelector(d < 0 ? '.me-hsx-next' : '.me-hsx-prev').focus();
+    }
+    function onKey(e) {
+      if (!modal) return;
+      if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); close(); return; }
+      if ((e.key === 'ArrowRight' || e.key === 'ArrowLeft') && !/^(INPUT|TEXTAREA|SELECT)$/.test((doc.activeElement || {}).tagName || '')) {
+        e.preventDefault(); e.stopPropagation(); go(e.key === 'ArrowRight' ? 1 : -1); return;
+      }
+      if (e.key !== 'Tab') return;
+      var f = [].slice.call(modal.querySelectorAll('a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])'));
+      if (!f.length) return;
+      var firstF = f[0], lastF = f[f.length - 1], act = doc.activeElement;
+      if (e.shiftKey && (act === firstF || !modal.contains(act))) { e.preventDefault(); lastF.focus(); }
+      else if (!e.shiftKey && (act === lastF || !modal.contains(act))) { e.preventDefault(); firstF.focus(); }
+    }
+    function open(i) {
+      btns.forEach(function (b) { b.classList.remove('me-pulse'); });
+      cur = i;
+      if (!modal) {
+        var uid = 'me-hsx-' + (++fbSeq);
+        modal = doc.createElement('div');
+        modal.className = 'me-modal me-hsx-modal';
+        modal.innerHTML = '<div class="me-modal-card me-hsx-card" role="dialog" aria-modal="true" aria-labelledby="' + uid + '-t">' +
+          '<div class="me-hsx-head"><span class="me-hsx-count" aria-hidden="true"></span>' +
+          '<button type="button" class="me-hsx-close" aria-label="Cerrar">×</button></div>' +
+          '<h3 class="me-hsx-title" id="' + uid + '-t"></h3><div class="me-hsx-body"></div>' +
+          '<div class="me-hsx-foot"><button type="button" class="me-btn me-hsx-prev">‹ Anterior</button>' +
+          '<button type="button" class="me-btn me-hsx-next">Siguiente ›</button></div></div>';
+        modal.addEventListener('click', function (e) { if (e.target === modal) close(); });
+        modal.querySelector('.me-hsx-close').addEventListener('click', close);
+        modal.querySelector('.me-hsx-prev').addEventListener('click', function () { go(-1); });
+        modal.querySelector('.me-hsx-next').addEventListener('click', function () { go(1); });
+        doc.addEventListener('keydown', onKey, true);
+        doc.body.appendChild(modal);
+      }
+      render();
+      var nx = modal.querySelector('.me-hsx-next');
+      (nx.disabled ? modal.querySelector('.me-hsx-close') : nx).focus();
+    }
+    btns.forEach(function (b, i) { b.addEventListener('click', function () { open(i); }); });
+    return { result: function () {
+      return { completed: spots.every(function (s) { return !!seen[s.id]; }), scored: false };
+    } };
+  }
+
   // --- 11. Hotspots accesibles ----------------------------------------------
   register('hotspots', function (el, data, ctx) {
-    // config: { image, alt, spots:[{id,x,y,w,h,label,correct,feedback,audio_src}] }
+    // config: { image, alt, mode?, spots:[{id,x,y,w,h,label,correct,feedback,text,audio_src}] }
+    // mode 'explore' → informativa (ver exploreHotspots); sin mode → pregunta.
     var c = data.config || {};
+    if (c.mode === 'explore') return exploreHotspots(el, data, ctx);
     var html = header(data) + '<div class="me-hotspot-wrap"><img src="' + esc(assetUrl(c.image)) + '" alt="' + esc(c.alt || '') + '" class="me-hotspot-img">';
     // Nombre accesible de cada zona: su etiqueta, o «Zona N» si el autor la dejó
     // vacía (un botón sin nombre es inutilizable con lector de pantalla).

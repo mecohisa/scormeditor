@@ -224,7 +224,18 @@ muestra su feedback (con el avance «n de N» si hay varias correctas). Estado:
 restaurar (correcta → hallada, errónea → fallada). Codec en `state_codec.js`: dos máscaras
 de bits contra `spots`; el payload antiguo (índice base36, sin `:`) sigue leyéndose.
 Al clicar una zona el feedback sale en una **ventana modal** (ver «Feedback en ventana
-modal» abajo). Sus zonas se editan
+modal» abajo).
+**Modo explorar** (`config.mode === 'explore'`, `exploreHotspots()`): informativa. Cada
+zona lleva su rótulo visible (`.me-hsx-tag`, bajo la zona) y abre un diálogo propio
+(`.me-hsx-modal`: «n de N», título = `label`, cuerpo = `block(text)`, ‹ Anterior /
+Siguiente ›, ×; flechas ←/→ del teclado, Esc, trampa de foco y foco de vuelta a la zona
+mostrada). Navegar dentro del diálogo también marca la zona como vista (✓ verde) y hace
+sonar su audio. Completa cuando se han visto todas; `scored: false` siempre. **Reutiliza
+el estado del modo pregunta** (`found` = vistas, `wrong` vacío), así el codec no cambia.
+Para impresión lleva una lista `.me-hsx-print` (oculta en pantalla). En narración cuenta
+como revelable (`isRevealableInteraction` en `buildTranscript.ts`): rótulos en el índice
+hablado y `label + text` en el audio de cada zona; el validador avisa `HS_NO_TEXT` y
+`HS_EXPLORE_SCORED`. Sus zonas se editan
 visualmente en el editor (ver `editor-pantallas.md`). Es evaluable a efectos de narración
 (solo su `prompt` entra en la transcripción general, nunca las etiquetas de zona — eso
 desvelaría las opciones de la pregunta, ver `tts-narracion.md`), pero cada zona admite su

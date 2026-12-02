@@ -432,10 +432,17 @@ function checkScreenA11y(ctx: Ctx, s: Screen, add: (code: string, severity: Seve
   if (it.type === 'hotspots') {
     if (String(c.image || '').trim() && !String(c.alt || '').trim())
       add('IMG_NO_ALT', 'error', 'La imagen de los puntos calientes no tiene texto alternativo (alt) (WCAG 1.1.1).')
-    ;((c.spots || []) as { label?: string }[]).forEach((sp, i) => {
+    const explore = c.mode === 'explore'
+    ;((c.spots || []) as { label?: string; text?: string }[]).forEach((sp, i) => {
       if (!String(sp?.label || '').trim())
-        add('HS_NO_LABEL', 'error', `La zona ${i + 1} de los puntos calientes no tiene etiqueta: el lector de pantalla solo diría «Zona ${i + 1}» y no se sabría qué es (WCAG 4.1.2).`)
+        add('HS_NO_LABEL', 'error', explore
+          ? `La zona ${i + 1} no tiene rótulo: en modo explorar es el nombre visible del punto y el título de su ventana (WCAG 4.1.2).`
+          : `La zona ${i + 1} de los puntos calientes no tiene etiqueta: el lector de pantalla solo diría «Zona ${i + 1}» y no se sabría qué es (WCAG 4.1.2).`)
+      if (explore && !String(sp?.text || '').trim())
+        add('HS_NO_TEXT', 'warning', `La zona ${i + 1} («${String(sp?.label || '').trim() || 'sin rótulo'}») no tiene texto: en modo explorar su ventana se abriría vacía.`)
     })
+    if (explore && it.scored)
+      add('HS_EXPLORE_SCORED', 'warning', 'Las zonas en modo explorar no puntúan (no hay acierto ni error): desmarca «Evaluable» o cambia al modo pregunta.')
   }
 
   if (it.type === 'html_embed')
