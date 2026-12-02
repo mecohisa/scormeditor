@@ -84,6 +84,12 @@ informe de revisión.
 | Código | Sev | Causa raíz | Corrección canónica | Quién |
 |---|:-:|---|---|:-:|
 | `Q_NO_PROMPT` | ⛔ | Pregunta sin enunciado | Redáctalo a partir del contenido que evalúa | GPT |
+| `Q_FEW_OPTIONS` | ⛔ | `multiple_choice`/`image_choice` con menos de 2 opciones | Añade opciones hasta tener al menos 2 (con alguna incorrecta) | GPT |
+| `Q_ALL_CORRECT` | ⚠ | Varias respuestas con todas las opciones correctas (marcarlas todas siempre acierta) | Añade alguna opción incorrecta plausible | GPT |
+| `IMGCH_NO_IMAGE` | ⛔ | Opción de `image_choice` sin `image` | La imagen la sube el editor humano; si no hay imagen, cambia a `single_choice` | Editor |
+| `SLIDER_RANGE` | ⛔ | `slider` con `min` ≥ `max` o un `step` ≤ 0 o mayor que el rango | Corrige `min`/`max`/`step` | GPT |
+| `SLIDER_KEY_OUT` | ⛔ | `config.correct` del `slider` fuera de [`min`, `max`] | Ajusta el valor correcto o el rango | GPT |
+| `SLIDER_NO_KEY` | ⚠ | `slider` evaluable (`scored`) sin `config.correct`: es escala de opinión y no puntúa | Pon `scored:false` o añade el valor correcto | GPT |
 | `Q_NO_CORRECT` | ⛔ | Ninguna opción con `correct:true` (o, en `classification`/`match_pairs`, opciones sin `group`) | Marca la correcta; en clasificación, asigna a cada `option` su `group` | GPT |
 | `Q_NO_FEEDBACK` | ⛔ | `feedback.correct` e `incorrect` vacíos | Escribe ambos, pedagógicos: por qué es correcta / qué repasar. Nunca un «¡Bien!» vacío | GPT |
 | `FB_NO_BLANKS` | ⛔ | `fill_blanks` sin ningún hueco en `config.text` | Marca cada respuesta correcta entre dobles corchetes `[[respuesta]]` (en `mode:"type"`, alternativas válidas con `[[a\|b]]`) | GPT |

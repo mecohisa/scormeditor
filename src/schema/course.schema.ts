@@ -55,6 +55,9 @@ export const InteractionType = z.enum([
   'scenario_steps',
   'decision_tree',
   'calculator',
+  'multiple_choice',
+  'image_choice',
+  'slider',
 ])
 export type InteractionType = z.infer<typeof InteractionType>
 
@@ -166,6 +169,8 @@ export const InteractionOption = z.object({
   correct: z.boolean().optional(),
   group: z.string().optional().describe('Para clasificación / match pairs'),
   feedback: z.string().optional(),
+  image: z.string().optional().describe('Solo image_choice: ruta assets/… de la imagen de la opción'),
+  alt: z.string().optional().describe('Solo image_choice: texto alternativo de la imagen'),
 })
 export type InteractionOption = z.infer<typeof InteractionOption>
 

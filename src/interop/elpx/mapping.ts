@@ -49,6 +49,9 @@ export const NATIVE_IDEVICE: Record<string, string> = {
   scenario_steps: 'text',
   decision_tree: 'text',
   calculator: 'text',
+  multiple_choice: 'text',
+  image_choice: 'text',
+  slider: 'text',
 }
 
 /** Motivo legible de por qué un tipo degrada a `text` (para el resumen). */
@@ -69,6 +72,9 @@ const DEGRADE_REASON: Record<string, string> = {
   scenario_steps: 'caso por decisiones → decisiones con sus opciones',
   decision_tree: 'conversación ramificada → guion numerado de la conversación',
   calculator: 'reto numérico → datos y resultados con su solución',
+  multiple_choice: 'varias respuestas → lista de opciones con las correctas marcadas',
+  image_choice: 'opciones con imagen → imágenes con las correctas marcadas',
+  slider: 'deslizador → escala y valor correcto',
 }
 
 /**

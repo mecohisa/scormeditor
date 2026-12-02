@@ -658,7 +658,8 @@ Estructura común a TODAS:
   `scenario_decision`, `case_practice`, `hotspots`, `video`, `fill_blanks`,
   `timeline`, `flashcards`, `html_embed`, `image_cards`, `before_after`,
   `word_search`, `crossword`, `hidden_image`, `az_quiz`, `puzzle`,
-  `scenario_steps`, `decision_tree`, `calculator`.
+  `scenario_steps`, `decision_tree`, `calculator`, `multiple_choice`,
+  `image_choice`, `slider`.
   **`reflection` NO está en esta lista**: es un tipo de
   *pantalla* (§3), no de interacción. Una reflexión se modela como pantalla
   `type: "reflection"` con `interaction: null`, o —si tiene tarea con
@@ -748,6 +749,43 @@ desvelarlo. Ponla cuando el fuente explique el porqué de la secuencia:
   { "id": "p1", "text": "Primer paso", "order": 1, "explanation": "Va primero porque…" },
   { "id": "p2", "text": "Segundo paso", "order": 2 }
 ] }
+```
+
+**`multiple_choice`** — varias respuestas (evaluable, con Comprobar e intentos). Mismo
+`options` que `single_choice`, pero el alumno marca casillas y **acierta solo si marca
+todas las correctas y ninguna incorrecta**. Úsalo cuando haya **más de una** respuesta
+buena; con todas correctas no discrimina (`Q_ALL_CORRECT`). Al menos 2 opciones:
+```json
+"options": [
+  { "id": "a", "text": "Lavarse las manos antes de empezar.", "correct": true },
+  { "id": "b", "text": "Explicar a la persona lo que se va a hacer.", "correct": true },
+  { "id": "c", "text": "Empezar sin avisar para ir más rápido.", "correct": false }
+]
+```
+
+**`image_choice`** — opciones con imagen (evaluable). Cada opción lleva `image` (ruta
+`assets/…`) y `alt` (obligatorio); `text` es un rótulo opcional bajo la imagen.
+`config.multiple: true` la convierte en «marca todas las correctas» (como
+`multiple_choice`). **Las imágenes las sube el editor humano**: si el documento no trae
+las imágenes, no la uses (usa `single_choice`); si las trae, referencia su ruta:
+```json
+"config": { "multiple": false },
+"options": [
+  { "id": "a", "image": "assets/img/postura-fowler.jpg", "alt": "Persona en la cama incorporada a 45 grados", "text": "", "correct": true },
+  { "id": "b", "image": "assets/img/postura-prono.jpg", "alt": "Persona tumbada boca abajo", "text": "", "correct": false }
+]
+```
+
+**`slider`** — deslizador (evaluable o escala de opinión). `config`: `min`, `max`,
+`step`, `unit`, `label_min`, `label_max` (rótulos de los extremos), `start` (vacío =
+centro), `correct` y `tolerance` (margen ±). Con `correct` se corrige; **sin `correct`**
+(vacío) es una escala de valoración u opinión: el botón dice «Enviar», no puntúa
+(`scored: false`) y `feedback.correct` es el mensaje que verá al enviar. Útil para
+estimar un valor (temperatura, minutos, porcentaje) o valorar una situación (dolor,
+riesgo, grado de acuerdo):
+```json
+"config": { "min": 35, "max": 42, "step": 0.1, "unit": "°C", "label_min": "35", "label_max": "42",
+            "correct": 38, "tolerance": 0.2, "start": "" }
 ```
 
 **`scenario_decision`** — caso con decisión. `config.scenario` (texto) + `options`
@@ -1292,7 +1330,8 @@ def validate_course(course: dict) -> list:
                          "fill_blanks", "timeline", "flashcards", "html_embed",
                          "image_cards", "before_after", "word_search", "crossword",
                          "hidden_image", "az_quiz", "puzzle", "scenario_steps",
-                         "decision_tree", "calculator"}
+                         "decision_tree", "calculator", "multiple_choice",
+                         "image_choice", "slider"}
     # "status" tiene un enum DISTINTO por nivel — "borrador" existe solo en pantalla.
     # Confundirlos (p. ej. copiar el status de una pantalla a su unidad) pasaba
     # inadvertido aquí y solo se veía al abrir el .scormproj en el editor real
@@ -1484,7 +1523,8 @@ def validate_course(course: dict) -> list:
             # objective de su propia pantalla (§6).
             if it.get("scored") and key: evaluated.add(key)
             if it.get("type") in ("single_choice", "true_false", "classification",
-                                  "match_pairs", "scenario_decision"):
+                                  "match_pairs", "scenario_decision",
+                                  "multiple_choice", "image_choice"):
                 check_question(it.get("prompt"), it.get("options"), it.get("feedback"), w)
             if it.get("type") == "fill_blanks" and \
                     not re.findall(r"\[\[.+?\]\]", str((it.get("config") or {}).get("text", ""))):
@@ -1493,6 +1533,16 @@ def validate_course(course: dict) -> list:
             if it.get("type") == "scenario_steps": check_steps(cfg, w)
             if it.get("type") == "decision_tree": check_tree(cfg, it.get("scored"), w)
             if it.get("type") == "calculator": check_calc(cfg, it.get("scored"), w)
+            if it.get("type") == "image_choice":
+                for o in it.get("options") or []:
+                    if not str(o.get("alt", "")).strip():
+                        err(f"{w}: opción de image_choice sin alt (IMG_NO_ALT)")
+            if it.get("type") == "slider":
+                lo, hi = cfg.get("min", 0), cfg.get("max", 10)
+                if not (isinstance(lo, (int, float)) and isinstance(hi, (int, float)) and hi > lo):
+                    err(f"{w}: slider con min/max no numéricos o min >= max (SLIDER_RANGE)")
+                elif isinstance(cfg.get("correct"), (int, float)) and not lo <= cfg["correct"] <= hi:
+                    err(f"{w}: slider con correct fuera del rango (SLIDER_KEY_OUT)")
 
     for m in course.get("modules") or []:
         uid(m.get("id"), "módulo")

@@ -50,6 +50,9 @@ export const INTERACTION_TYPE_LABELS: Record<InteractionType, string> = {
   scenario_steps: 'Caso por decisiones',
   decision_tree: 'Conversación ramificada',
   calculator: 'Reto numérico',
+  multiple_choice: 'Varias respuestas',
+  image_choice: 'Opciones con imagen',
+  slider: 'Deslizador (escala)',
 }
 
 /** Icono compacto por tipo de pantalla (árbol del editor); nombres de `Icon`. */

@@ -173,6 +173,89 @@ export function InteractionConfigEditor({
         />
       )
 
+    // ---- Varias respuestas -------------------------------------------------
+    case 'multiple_choice':
+      return (
+        <ListEditor
+          title="Opciones (marca todas las correctas: el alumno acierta si marca exactamente esas)"
+          items={it.options}
+          onChange={(options) => setOptions(options as InteractionOption[])}
+          create={() => ({ id: rid('o'), text: '', correct: false })}
+          render={(o, update) => (
+            <>
+              <input value={o.text} placeholder="Texto de la opción" onChange={(e) => update({ ...o, text: e.target.value })} />
+              <label className="ed-check" title="El alumno tiene que marcar TODAS las correctas y ninguna incorrecta"><input type="checkbox" checked={!!o.correct} onChange={(e) => update({ ...o, correct: e.target.checked })} /><span>Correcta</span></label>
+            </>
+          )}
+        />
+      )
+
+    // ---- Opciones con imagen ----------------------------------------------
+    case 'image_choice':
+      return (
+        <>
+          <label className="ed-check" title="Con varias respuestas el alumno marca casillas y acierta si marca exactamente las correctas">
+            <input type="checkbox" checked={!!cfg.multiple} onChange={(e) => setConfig({ multiple: e.target.checked })} />
+            <span>Varias respuestas correctas</span>
+          </label>
+          <ListEditor
+            title="Opciones con imagen"
+            items={it.options}
+            onChange={(options) => setOptions(options as InteractionOption[])}
+            summary={(o) => (o.text || '').trim() || (o.alt || '').trim() || '(sin rótulo)'}
+            create={() => ({ id: rid('o'), text: '', image: '', alt: '', correct: false })}
+            render={(o, update) => (
+              <div className="ed-stack">
+                <div className="ed-row">
+                  <input value={o.image || ''} placeholder="Imagen (assets/img/…)"
+                    onChange={(e) => update({ ...o, image: e.target.value })} />
+                  <FileButton accept="image/*" label="Subir imagen…" currentPath={o.image || undefined}
+                    makePath={(ext) => `assets/img/${it.id}-${rid('o')}.${ext}`}
+                    onUploaded={(p) => update({ ...o, image: p })} />
+                </div>
+                <input value={o.alt || ''} placeholder="Texto alternativo de la imagen (obligatorio)"
+                  onChange={(e) => update({ ...o, alt: e.target.value })} />
+                <input value={o.text} placeholder="Rótulo bajo la imagen (opcional)"
+                  onChange={(e) => update({ ...o, text: e.target.value })} />
+                <label className="ed-check"><input type="checkbox" checked={!!o.correct} onChange={(e) => update({ ...o, correct: e.target.checked })} /><span>Correcta</span></label>
+              </div>
+            )}
+          />
+        </>
+      )
+
+    // ---- Deslizador ---------------------------------------------------------
+    case 'slider': {
+      const num = (v: string) => (v.trim() === '' ? '' : Number(v.replace(',', '.')))
+      const field = (key: string, label: string, title?: string) => (
+        <label className="ed-field" title={title}><span>{label}</span>
+          <input inputMode="decimal" value={cfg[key] ?? ''} onChange={(e) => setConfig({ [key]: num(e.target.value) })} /></label>
+      )
+      return (
+        <>
+          <div className="ed-row">
+            {field('min', 'Mínimo')}
+            {field('max', 'Máximo')}
+            {field('step', 'Paso')}
+            <label className="ed-field"><span>Unidad</span>
+              <input value={cfg.unit || ''} placeholder="kg, %, puntos…" onChange={(e) => setConfig({ unit: e.target.value })} /></label>
+          </div>
+          <div className="ed-row">
+            <label className="ed-field"><span>Rótulo del mínimo</span>
+              <input value={cfg.label_min || ''} placeholder="Nada de dolor" onChange={(e) => setConfig({ label_min: e.target.value })} /></label>
+            <label className="ed-field"><span>Rótulo del máximo</span>
+              <input value={cfg.label_max || ''} placeholder="Dolor insoportable" onChange={(e) => setConfig({ label_max: e.target.value })} /></label>
+          </div>
+          <div className="ed-row">
+            {field('correct', 'Valor correcto', 'Déjalo vacío para una escala de opinión o valoración: no se corrige y el botón pasa a «Enviar»')}
+            {field('tolerance', 'Margen (±)', 'Cuánto puede alejarse la respuesta del valor correcto y seguir contando como acierto')}
+            {field('start', 'Posición inicial', 'Vacío = en el centro de la escala')}
+          </div>
+          <p className="ed-hint">Sin valor correcto es una escala de opinión: no puntúa y muestra el feedback de acierto como respuesta.</p>
+        </>
+      )
+    }
+
     // ---- Escenario con decisión -------------------------------------------
     case 'scenario_decision':
       return (

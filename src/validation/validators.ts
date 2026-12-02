@@ -132,7 +132,7 @@ function checkScreen(ctx: Ctx, s: Screen, loc: string) {
           add('NARR_ITEM_NO_AUDIO', 'info', `Pendiente de narrar: el ítem ${i + 1} de la interacción no tiene audio propio.`)
       })
     }
-    const isQuestion = ['single_choice', 'true_false', 'classification', 'match_pairs', 'scenario_decision'].includes(it.type)
+    const isQuestion = ['single_choice', 'true_false', 'multiple_choice', 'image_choice', 'classification', 'match_pairs', 'scenario_decision'].includes(it.type)
     if (isQuestion) {
       const hasCorrect =
         (it.options || []).some((o) => o.correct) ||
@@ -176,6 +176,35 @@ function checkScreen(ctx: Ctx, s: Screen, loc: string) {
       const embedStateMax = typeof c.state_max === 'number' ? c.state_max : 100
       if (embedStateMax > 0 && !/(?:MeEmbed|ME)\s*\.\s*saveState\s*\(/.test(embedCode))
         add('EMBED_STATE_UNUSED', 'warning', 'Tiene reservado presupuesto para guardar estado, pero el código no llama a MeEmbed.saveState() (o a su alias ME.saveState()): no se está usando.')
+    }
+    if (it.type === 'multiple_choice' || it.type === 'image_choice') {
+      const opts = it.options || []
+      if (opts.length < 2) add('Q_FEW_OPTIONS', 'error', 'La pregunta necesita al menos 2 opciones.')
+      const multi = it.type === 'multiple_choice' || !!(it.config as any)?.multiple
+      // Con todas correctas no hay nada que discriminar: marcar todo siempre acierta.
+      if (multi && opts.length > 1 && opts.every((o) => o.correct))
+        add('Q_ALL_CORRECT', 'warning', 'Todas las opciones son correctas: basta con marcarlas todas para acertar. Añade alguna incorrecta.')
+    }
+    if (it.type === 'image_choice') {
+      ;(it.options || []).forEach((o, i) => {
+        if (!String(o.image || '').trim()) add('IMGCH_NO_IMAGE', 'error', `La opción ${i + 1} no tiene imagen.`)
+        else if (!String(o.alt || '').trim()) add('IMG_NO_ALT', 'error', `La imagen de la opción ${i + 1} no tiene texto alternativo (alt).`)
+      })
+    }
+    if (it.type === 'slider') {
+      const c = (it.config as any) || {}
+      const min = Number(c.min ?? 0), max = Number(c.max ?? 10), step = Number(c.step ?? 1)
+      if (!Number.isFinite(min) || !Number.isFinite(max) || max <= min)
+        add('SLIDER_RANGE', 'error', 'El deslizador necesita un mínimo menor que el máximo.')
+      else if (!(step > 0) || step > max - min)
+        add('SLIDER_RANGE', 'error', 'El paso del deslizador debe ser mayor que 0 y no superar el rango.')
+      const hasKey = c.correct !== '' && c.correct != null && Number.isFinite(Number(c.correct))
+      if (hasKey && Number.isFinite(min) && Number.isFinite(max) && (Number(c.correct) < min || Number(c.correct) > max))
+        add('SLIDER_KEY_OUT', 'error', 'El valor correcto queda fuera del rango del deslizador.')
+      if (!hasKey && it.scored)
+        add('SLIDER_NO_KEY', 'warning', 'Marcado como evaluable pero sin valor correcto: es una escala de opinión y no puntúa.')
+      if (!it.feedback.correct.trim() && !it.feedback.incorrect.trim())
+        add('Q_NO_FEEDBACK', 'error', hasKey ? 'Pregunta sin feedback de acierto/error.' : 'Escala sin mensaje de respuesta: escribe el texto que verá al enviar (feedback de acierto).')
     }
     if (it.type === 'image_cards') {
       const cards = (((it.config as any)?.cards || []) as { image?: string; alt?: string; title?: string }[])

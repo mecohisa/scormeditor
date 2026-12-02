@@ -5,7 +5,7 @@ import type { Course } from './course.schema'
  * arranque en frío). Autorreferencial a propósito: no trata de ningún tema
  * ajeno, sino del propio editor — cada pantalla demuestra en vivo el tipo de
  * pantalla o de interacción del que habla. Cubre los 10 tipos de pantalla y
- * las 26 interacciones. Generado con un script de validación (parseCourse +
+ * las 29 interacciones. Generado con un script de validación (parseCourse +
  * validateCourse reales) para garantizar que respeta el esquema; al editarlo
  * a mano, mantener esa cobertura completa.
  */
@@ -296,7 +296,7 @@ export const sampleCourse: Course = {
               "type": "objectives",
               "title": "Objetivos de la unidad",
               "objective": "Reconocer los tipos de pantalla del editor y cuándo usar cada uno.",
-              "student_text": "Al terminar este recorrido habrás visto, en la práctica:\n- Los **once tipos de pantalla** del editor y para qué sirve cada uno.\n- Las **26 interacciones** disponibles, agrupadas por lo que hace el alumno.\n- Las **cajas destacadas** y el **marco de color** para resaltar una idea o una pantalla entera.\n- Cómo se editan el **test final**, el **glosario** y la **bibliografía**.\n\nNo hace falta leer nada en otro sitio: cada pantalla explica su propio tipo mientras la recorres.",
+              "student_text": "Al terminar este recorrido habrás visto, en la práctica:\n- Los **once tipos de pantalla** del editor y para qué sirve cada uno.\n- Las **29 interacciones** disponibles, agrupadas por lo que hace el alumno.\n- Las **cajas destacadas** y el **marco de color** para resaltar una idea o una pantalla entera.\n- Cómo se editan el **test final**, el **glosario** y la **bibliografía**.\n\nNo hace falta leer nada en otro sitio: cada pantalla explica su propio tipo mientras la recorres.",
               "source_refs": [],
               "visual_resource": {
                 "kind": "none",
@@ -1461,7 +1461,7 @@ export const sampleCourse: Course = {
                 "options": [
                   {
                     "id": "opt-2",
-                    "text": "23",
+                    "text": "29",
                     "correct": true
                   },
                   {
@@ -1477,7 +1477,7 @@ export const sampleCourse: Course = {
                 ],
                 "config": {},
                 "feedback": {
-                  "correct": "Correcto: 23 interacciones, agrupadas en 6 familias.",
+                  "correct": "Correcto: 29 interacciones, agrupadas en 6 familias.",
                   "incorrect": "Repasa el recorrido: llevas varias interacciones vistas ya.",
                   "explanation": ""
                 },
@@ -1486,6 +1486,235 @@ export const sampleCourse: Course = {
                 "attempts": 2,
                 "retries": 0,
                 "source_refs": []
+              },
+              "interaction_layout": "bottom",
+              "required": true,
+              "min_time_seconds": 0,
+              "audio_src": "",
+              "transcript": "",
+              "transcript_hidden": false,
+              "accessibility": {
+                "alt_text_ok": true,
+                "keyboard_ok": true,
+                "contrast_ok": true
+              },
+              "scorm": {
+                "counts_for_completion": true
+              },
+              "editor_notes": [],
+              "status": "ok",
+              "review": {
+                "flagged": false,
+                "note": ""
+              }
+            },
+            {
+              "id": "s301a",
+              "type": "content",
+              "title": "Varias respuestas (novedad)",
+              "objective": "Reconocer las interacciones que preguntan y corrigen automáticamente.",
+              "student_text": "::: tip\n**Novedad de diciembre de 2026.**\n:::\n\n**Varias respuestas**: el alumno marca casillas y acierta solo si marca **todas** las correctas y **ninguna** incorrecta. Úsala cuando haya más de una respuesta buena y quieras comprobar que las reconoce todas.",
+              "source_refs": [],
+              "visual_resource": {
+                "kind": "none",
+                "src": "",
+                "alt": "",
+                "tracks": [],
+                "has_voice": false,
+                "layout": "top",
+                "media_width": "50",
+                "media_align": "left",
+                "media_full": false,
+                "media_ratio": "16x9"
+              },
+              "interaction": {
+                "id": "s301a_i",
+                "instructions": "Marca todas las opciones correctas y pulsa Comprobar.",
+                "options": [
+                  {
+                    "id": "mc-1",
+                    "text": "Paquete SCORM 1.2 (.zip) para cualquier plataforma",
+                    "correct": true
+                  },
+                  {
+                    "id": "mc-2",
+                    "text": "Proyecto de eXeLearning (.elpx)",
+                    "correct": true
+                  },
+                  {
+                    "id": "mc-3",
+                    "text": "Presentación de PowerPoint (.pptx)",
+                    "correct": false
+                  },
+                  {
+                    "id": "mc-4",
+                    "text": "Vídeo MP4 del curso completo",
+                    "correct": false
+                  }
+                ],
+                "config": {},
+                "feedback": {
+                  "correct": "Correcto: SCORM 1.2 y eXeLearning. El proyecto editable se guarda aparte, como .scormproj.",
+                  "incorrect": "Revisa tu selección: hay exactamente dos formatos de exportación.",
+                  "explanation": ""
+                },
+                "scored": true,
+                "points": 1,
+                "attempts": 2,
+                "retries": 0,
+                "source_refs": [],
+                "type": "multiple_choice",
+                "prompt": "¿En qué formatos puede exportar un curso SCORMEditor?"
+              },
+              "interaction_layout": "bottom",
+              "required": true,
+              "min_time_seconds": 0,
+              "audio_src": "",
+              "transcript": "",
+              "transcript_hidden": false,
+              "accessibility": {
+                "alt_text_ok": true,
+                "keyboard_ok": true,
+                "contrast_ok": true
+              },
+              "scorm": {
+                "counts_for_completion": true
+              },
+              "editor_notes": [],
+              "status": "ok",
+              "review": {
+                "flagged": false,
+                "note": ""
+              }
+            },
+            {
+              "id": "s301b",
+              "type": "content",
+              "title": "Opciones con imagen (novedad)",
+              "objective": "Reconocer las interacciones que preguntan y corrigen automáticamente.",
+              "student_text": "::: tip\n**Novedad de diciembre de 2026.**\n:::\n\n**Opciones con imagen**: las respuestas son imágenes. Sirve para reconocer algo viéndolo (una postura, un material, un producto de apoyo). Admite una respuesta o, si lo activas, varias.",
+              "source_refs": [],
+              "visual_resource": {
+                "kind": "none",
+                "src": "",
+                "alt": "",
+                "tracks": [],
+                "has_voice": false,
+                "layout": "top",
+                "media_width": "50",
+                "media_align": "left",
+                "media_full": false,
+                "media_ratio": "16x9"
+              },
+              "interaction": {
+                "id": "s301b_i",
+                "instructions": "Toca la imagen correcta y pulsa Comprobar.",
+                "options": [
+                  {
+                    "id": "ic-1",
+                    "text": "",
+                    "image": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIzMjAiIGhlaWdodD0iMjQwIiB2aWV3Qm94PSIwIDAgMzIwIDI0MCI+PHJlY3Qgd2lkdGg9IjMyMCIgaGVpZ2h0PSIyNDAiIHJ4PSIyNCIgZmlsbD0iIzUyNjVjNCIvPjxyZWN0IHg9IjcwIiB5PSI1MCIgd2lkdGg9IjQwIiBoZWlnaHQ9IjQwIiByeD0iNiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZmZmZmIiBzdHJva2Utd2lkdGg9IjEyIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz48cGF0aCBkPSJNODAgNzBsMTAgMTAgMTYtMTgiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2ZmZmZmZiIgc3Ryb2tlLXdpZHRoPSIxMiIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+PHBhdGggZD0iTTEzNSA3MGgxMTAiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2ZmZmZmZiIgc3Ryb2tlLXdpZHRoPSIxMiIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+PHJlY3QgeD0iNzAiIHk9IjE0MCIgd2lkdGg9IjQwIiBoZWlnaHQ9IjQwIiByeD0iNiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZmZmZmIiBzdHJva2Utd2lkdGg9IjEyIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz48cGF0aCBkPSJNMTM1IDE2MGgxMTAiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2ZmZmZmZiIgc3Ryb2tlLXdpZHRoPSIxMiIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+PC9zdmc+",
+                    "alt": "Dos casillas, una marcada, con líneas de texto al lado",
+                    "correct": false
+                  },
+                  {
+                    "id": "ic-2",
+                    "text": "",
+                    "image": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIzMjAiIGhlaWdodD0iMjQwIiB2aWV3Qm94PSIwIDAgMzIwIDI0MCI+PHJlY3Qgd2lkdGg9IjMyMCIgaGVpZ2h0PSIyNDAiIHJ4PSIyNCIgZmlsbD0iIzBmNzY2ZSIvPjxwYXRoIGQ9Ik01MCAxMjBoMjIwIiBmaWxsPSJub25lIiBzdHJva2U9IiNmZmZmZmYiIHN0cm9rZS13aWR0aD0iMTIiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPjxjaXJjbGUgY3g9IjE5MCIgY3k9IjEyMCIgcj0iMjYiIGZpbGw9IiNmZmZmZmYiLz48cGF0aCBkPSJNNzAgMTcwdjE2TTE2MCAxNzB2MTZNMjUwIDE3MHYxNiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZmZmZmIiBzdHJva2Utd2lkdGg9IjEyIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz48L3N2Zz4=",
+                    "alt": "Una línea horizontal con un tirador redondo y marcas de escala debajo",
+                    "correct": true
+                  },
+                  {
+                    "id": "ic-3",
+                    "text": "",
+                    "image": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIzMjAiIGhlaWdodD0iMjQwIiB2aWV3Qm94PSIwIDAgMzIwIDI0MCI+PHJlY3Qgd2lkdGg9IjMyMCIgaGVpZ2h0PSIyNDAiIHJ4PSIyNCIgZmlsbD0iI2MyNDE3ZSIvPjxwYXRoIGQ9Ik0xNjAgNDAgTDE4MiAxMDAgTDI0NiAxMDAgTDE5NSAxMzcgTDIxNCAxOTggTDE2MCAxNjEgTDEwNiAxOTggTDEyNSAxMzcgTDc0IDEwMCBMMTM4IDEwMCBaIiBmaWxsPSIjZmZmZmZmIi8+PC9zdmc+",
+                    "alt": "Una estrella blanca",
+                    "correct": false
+                  }
+                ],
+                "config": {
+                  "multiple": false
+                },
+                "feedback": {
+                  "correct": "Correcto: una pista con su tirador, que se arrastra a lo largo de una escala.",
+                  "incorrect": "No es esa. Busca una línea con un tirador que se pueda arrastrar.",
+                  "explanation": ""
+                },
+                "scored": true,
+                "points": 1,
+                "attempts": 2,
+                "retries": 0,
+                "source_refs": [],
+                "type": "image_choice",
+                "prompt": "¿Qué imagen representa un deslizador?"
+              },
+              "interaction_layout": "bottom",
+              "required": true,
+              "min_time_seconds": 0,
+              "audio_src": "",
+              "transcript": "",
+              "transcript_hidden": false,
+              "accessibility": {
+                "alt_text_ok": true,
+                "keyboard_ok": true,
+                "contrast_ok": true
+              },
+              "scorm": {
+                "counts_for_completion": true
+              },
+              "editor_notes": [],
+              "status": "ok",
+              "review": {
+                "flagged": false,
+                "note": ""
+              }
+            },
+            {
+              "id": "s301c",
+              "type": "content",
+              "title": "Deslizador (novedad)",
+              "objective": "Reconocer las interacciones que preguntan y corrigen automáticamente.",
+              "student_text": "::: tip\n**Novedad de diciembre de 2026.**\n:::\n\n**Deslizador**: el alumno responde moviendo un tirador por una escala. Con un **valor correcto** (y un margen) se corrige; **sin valor correcto** es una escala de opinión o de valoración (dolor, riesgo, grado de acuerdo) que no puntúa.",
+              "source_refs": [],
+              "visual_resource": {
+                "kind": "none",
+                "src": "",
+                "alt": "",
+                "tracks": [],
+                "has_voice": false,
+                "layout": "top",
+                "media_width": "50",
+                "media_align": "left",
+                "media_full": false,
+                "media_ratio": "16x9"
+              },
+              "interaction": {
+                "id": "s301c_i",
+                "instructions": "Mueve el deslizador hasta el valor que elijas y pulsa Comprobar.",
+                "options": [],
+                "config": {
+                  "min": 20,
+                  "max": 35,
+                  "step": 1,
+                  "unit": "",
+                  "label_min": "20",
+                  "label_max": "35",
+                  "correct": 29,
+                  "tolerance": 0,
+                  "start": ""
+                },
+                "feedback": {
+                  "correct": "¡Exacto! 29 interacciones: las 26 de antes y estas tres nuevas.",
+                  "incorrect": "No es esa cifra. Eran 26 y esta versión añade tres.",
+                  "explanation": ""
+                },
+                "scored": true,
+                "points": 1,
+                "attempts": 2,
+                "retries": 0,
+                "source_refs": [],
+                "type": "slider",
+                "prompt": "Con las novedades de esta versión, ¿cuántas interacciones tiene el editor?"
               },
               "interaction_layout": "bottom",
               "required": true,

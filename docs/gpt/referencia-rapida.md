@@ -194,6 +194,10 @@ Cada tema es SCO independiente: indícalo solo en campos internos (`subtitle`,
   final `good` si puntúa) y `calculator` (solo si el procedimiento ya trae un cálculo;
   en `challenge` todos los datos con `value`, fórmulas con la gramática del contrato
   §6 comprobadas en Python; `tool` con `scored: false`);
+  **varias respuestas** con `multiple_choice` (acierta solo si marca todas las correctas; al
+  menos una incorrecta), `slider` para estimar un valor (`correct` + `tolerance`) o valorar
+  en una escala (sin `correct`, `scored: false`) e `image_choice` solo si el fuente trae
+  las imágenes (cada opción con `image` y `alt`);
   bibliografía **solo** en
   `bibliography[]` (la carcasa la muestra sola; sin pantalla «Referencias»), una
   entrada por referencia con **formato homogéneo** (`Autor/Entidad (año). Título.

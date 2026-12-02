@@ -491,14 +491,32 @@
   });
 
   // --- 6. Single choice / 7. True-false (comparten lógica) -------------------
+  // Elección: single_choice y true_false (una respuesta; si el autor marca varias
+  // correctas, cualquiera cuenta), multiple_choice (casillas: acierto = marcar
+  // TODAS las correctas y ninguna incorrecta) e image_choice (opciones con imagen;
+  // una respuesta o, con config.multiple, varias como multiple_choice).
+  function isMultiChoice(data) {
+    return data.type === 'multiple_choice' || (data.type === 'image_choice' && !!(data.config || {}).multiple);
+  }
   function choiceFactory(el, data, ctx) {
     // Opciones barajadas (determinista por id); Verdadero/Falso conserva su orden.
     var opts = data.type === 'true_false' ? (data.options || []) : shuffle(data.options || [], data.id);
     var name = 'opt-' + data.id;
+    var multi = isMultiChoice(data);
+    var images = data.type === 'image_choice';
     var maxAtt = attemptsOf(data); // 0 = ilimitados
-    var html = header(data) + '<fieldset class="me-choices"><legend class="sr-only">' + esc(plainText(data.prompt)) + '</legend>';
+    var html = header(data) +
+      (multi ? '<p class="me-choice-hint">Puede haber varias respuestas correctas: marca todas las que lo sean.</p>' : '') +
+      '<fieldset class="me-choices' + (images ? ' me-choices--img' : '') + '"><legend class="sr-only">' + esc(plainText(data.prompt)) + '</legend>';
     opts.forEach(function (o) {
-      html += '<label class="me-choice"><input type="radio" name="' + name + '" value="' + esc(o.id) + '"> <span>' + rich(o.text) + '</span></label>';
+      var input = '<input type="' + (multi ? 'checkbox' : 'radio') + '" name="' + name + '" value="' + esc(o.id) + '">';
+      if (images) {
+        html += '<label class="me-choice me-choice-img">' + input +
+          (o.image ? '<img src="' + esc(assetUrl(o.image)) + '" alt="' + esc(o.alt || '') + '" loading="lazy">' : '') +
+          (o.text ? '<span>' + rich(o.text) + '</span>' : '') + '</label>';
+      } else {
+        html += '<label class="me-choice">' + input + ' <span>' + rich(o.text) + '</span></label>';
+      }
     });
     // .me-attempts sin aria-live: su texto ya va en el ctx.announce de check().
     html += '</fieldset><button class="me-btn me-check">Comprobar</button><span class="me-attempts"></span>' + feedbackBox(data);
@@ -513,16 +531,36 @@
       var cb = el.querySelector('.me-check'); if (cb) cb.disabled = true;
     }
 
-    // Marca visual (color + icono) de la opción elegida al comprobar.
+    // Marca visual (color + icono) de la opción elegida al comprobar. En las de
+    // varias respuestas se marca cada casilla marcada según sea correcta o no.
     function markChoice(input, ok) {
       el.querySelectorAll('.me-choice').forEach(function (l) { l.classList.remove('is-right', 'is-wrong'); setMarkSr(l, ''); });
+      if (multi) {
+        el.querySelectorAll('input[name="' + name + '"]:checked').forEach(function (i) {
+          var o = opts.filter(function (x) { return x.id === i.value; })[0];
+          var good = !!(o && o.correct), lbl = i.closest('.me-choice');
+          lbl.classList.add(good ? 'is-right' : 'is-wrong'); setMarkSr(lbl, good ? 'correcta' : 'incorrecta'); replay(lbl);
+        });
+        return;
+      }
       var lbl = input && input.closest('.me-choice');
       if (lbl) { lbl.classList.add(ok ? 'is-right' : 'is-wrong'); setMarkSr(lbl, ok ? 'correcta' : 'incorrecta'); replay(lbl); }
     }
+    function selectedIds() {
+      return [].slice.call(el.querySelectorAll('input[name="' + name + '"]:checked')).map(function (i) { return i.value; });
+    }
+    // Varias respuestas: acierto = el conjunto marcado coincide con el de correctas.
+    function multiCorrect(ids) {
+      var good = opts.filter(function (o) { return o.correct; }).map(function (o) { return o.id; });
+      return ids.length === good.length && ids.every(function (id) { return good.indexOf(id) >= 0; });
+    }
 
-    if (ctx.state && ctx.state.value) {
-      var pre = el.querySelector('input[value="' + ctx.state.value + '"]');
-      if (pre) pre.checked = true;
+    if (ctx.state && ctx.state.value != null && ctx.state.value !== '') {
+      [].concat(ctx.state.value).forEach(function (v) {
+        var i = el.querySelector('input[value="' + String(v).replace(/"/g, '') + '"]');
+        if (i) i.checked = true;
+      });
+      var pre = el.querySelector('input[name="' + name + '"]:checked');
       attempts = ctx.state.attempts || 0;
       if (typeof ctx.state.correct === 'boolean') {
         correct = ctx.state.correct;
@@ -538,16 +576,23 @@
     function check() {
       if (done) return { resolved: true, correct: correct };
       var sel = el.querySelector('input[name="' + name + '"]:checked');
-      if (!sel) { ctx.announce('Selecciona una opción.'); return { resolved: false, correct: false }; }
+      if (!sel) { ctx.announce(multi ? 'Marca al menos una opción.' : 'Selecciona una opción.'); return { resolved: false, correct: false }; }
       attempts++;
-      var opt = opts.filter(function (o) { return o.id === sel.value; })[0];
-      correct = !!(opt && opt.correct);
+      var value;
+      if (multi) {
+        value = selectedIds();
+        correct = multiCorrect(value);
+      } else {
+        var opt = opts.filter(function (o) { return o.id === sel.value; })[0];
+        correct = !!(opt && opt.correct);
+        value = sel.value;
+      }
       showFeedbackModal(el, correct, data, el.querySelector('.me-check'));
       markChoice(sel, correct);
       done = correct || (maxAtt > 0 && attempts >= maxAtt);
       if (done) lock();
       var left = updateAttempts(attempts, correct);
-      ctx.save({ value: sel.value, correct: correct, attempts: attempts });
+      ctx.save({ value: value, correct: correct, attempts: attempts });
       ctx.announce(correct ? 'Respuesta correcta.' : (done ? 'Respuesta incorrecta. Sin más intentos.' : 'Respuesta incorrecta. Inténtalo de nuevo.' + attemptsTail(left)));
       return { resolved: done, correct: correct };
     }
@@ -563,6 +608,96 @@
   }
   register('single_choice', choiceFactory);
   register('true_false', choiceFactory);
+  register('multiple_choice', choiceFactory);
+  register('image_choice', choiceFactory);
+
+  // --- Deslizador (slider) ----------------------------------------------------
+  // config: { min, max, step, unit, label_min, label_max, start, correct?, tolerance }
+  // Con `correct` numérico es evaluable (acierto si |valor − correct| ≤ tolerance,
+  // con Comprobar e intentos). Sin `correct` es una escala de opinión o
+  // valoración: «Enviar» la da por respondida y muestra el feedback.correct.
+  function sliderCfg(data) {
+    var c = data.config || {};
+    var min = isFinite(+c.min) ? +c.min : 0, max = isFinite(+c.max) ? +c.max : 10;
+    if (max <= min) max = min + 1;
+    var step = +c.step > 0 ? +c.step : 1;
+    var hasKey = c.correct !== '' && c.correct != null && isFinite(+c.correct);
+    return { min: min, max: max, step: step, unit: c.unit || '', lmin: c.label_min || '', lmax: c.label_max || '',
+      start: isFinite(+c.start) && c.start !== '' && c.start != null ? +c.start : min + Math.round((max - min) / step / 2) * step,
+      key: hasKey ? +c.correct : null, tol: Math.abs(+c.tolerance || 0) };
+  }
+  register('slider', function (el, data, ctx) {
+    var c = sliderCfg(data);
+    var maxAtt = c.key == null ? 0 : attemptsOf(data);
+    var uid = 'me-sl-' + String(data.id || '').replace(/[^A-Za-z0-9_-]/g, '_');
+    var fmt = function (v) { return String(Math.round(v * 1000) / 1000).replace('.', ',') + (c.unit ? ' ' + c.unit : ''); };
+    var html = header(data) +
+      '<div class="me-slider">' +
+      '<output class="me-slider-value" for="' + uid + '" aria-hidden="true">' + esc(fmt(c.start)) + '</output>' +
+      '<input type="range" id="' + uid + '" min="' + c.min + '" max="' + c.max + '" step="' + c.step + '" value="' + c.start + '"' +
+      ' aria-label="' + esc(plainText(data.prompt) || 'Valor') + '" aria-valuetext="' + esc(fmt(c.start)) + '">' +
+      '<div class="me-slider-scale" aria-hidden="true"><span>' + esc(c.lmin || fmt(c.min)) + '</span><span>' + esc(c.lmax || fmt(c.max)) + '</span></div>' +
+      '</div>' +
+      '<button class="me-btn me-check">' + (c.key == null ? 'Enviar' : 'Comprobar') + '</button><span class="me-attempts"></span>' + feedbackBox(data);
+    el.innerHTML = html;
+    var range = el.querySelector('input[type=range]'), out = el.querySelector('.me-slider-value');
+    var attempts = 0, done = false, correct = false, moved = false;
+    var updateAttempts = attemptsHint(el, maxAtt);
+    var refreshCheck = wireCheck(el, function () { return moved; });
+    function paint() {
+      var v = +range.value;
+      out.textContent = fmt(v);
+      range.setAttribute('aria-valuetext', fmt(v));
+      range.style.setProperty('--me-slider-pct', ((v - c.min) / (c.max - c.min) * 100) + '%');
+    }
+    function lock() { range.disabled = true; var cb = el.querySelector('.me-check'); if (cb) cb.disabled = true; }
+    function mark(ok) {
+      var box = el.querySelector('.me-slider');
+      box.classList.remove('is-right', 'is-wrong');
+      if (c.key != null) { box.classList.add(ok ? 'is-right' : 'is-wrong'); setMarkSr(box, ok ? 'correcta' : 'incorrecta'); replay(box); }
+    }
+    range.addEventListener('input', function () { moved = true; paint(); if (!done) refreshCheck(true); });
+    if (ctx.state && typeof ctx.state.value === 'number') {
+      range.value = ctx.state.value; moved = true;
+      attempts = ctx.state.attempts || 0;
+      if (typeof ctx.state.correct === 'boolean') {
+        correct = ctx.state.correct;
+        showFeedback(el, correct, data);
+        mark(correct);
+        if (c.key == null || correct || (maxAtt > 0 && attempts >= maxAtt)) { done = true; lock(); }
+      }
+    }
+    paint();
+    updateAttempts(attempts, correct);
+    if (!done && moved) refreshCheck(false);
+    function check() {
+      if (done) return { resolved: true, correct: correct };
+      var v = +range.value;
+      attempts++;
+      // Sin clave (opinión): cualquier respuesta vale y se da por resuelta.
+      correct = c.key == null ? true : Math.abs(v - c.key) <= c.tol + 1e-9;
+      showFeedbackModal(el, correct, data, el.querySelector('.me-check'));
+      mark(correct);
+      done = c.key == null || correct || (maxAtt > 0 && attempts >= maxAtt);
+      if (done) lock();
+      var left = updateAttempts(attempts, correct);
+      // Escala de opinión: sin intentos en el estado, para que cmi.interactions
+      // la registre como «neutral» y no como acierto (ver ixAfterSave en app.js).
+      ctx.save(c.key == null ? { value: v, correct: true } : { value: v, correct: correct, attempts: attempts });
+      ctx.announce(c.key == null ? 'Respuesta enviada.' : correct ? 'Respuesta correcta.' : (done ? 'Respuesta incorrecta. Sin más intentos.' : 'Respuesta incorrecta. Inténtalo de nuevo.' + attemptsTail(left)));
+      return { resolved: done, correct: correct };
+    }
+    el.querySelector('.me-check').addEventListener('click', check);
+    return {
+      result: function () {
+        // Sin clave no puntúa (no hay respuesta correcta): cuenta como completada.
+        var pts = c.key == null ? 0 : (data.points || 1);
+        return { completed: done, scored: !!data.scored && c.key != null, correct: correct, score: correct ? pts : 0, maxScore: pts };
+      },
+      check: check,
+      hasAnswer: function () { return moved; },
+    };
+  });
 
   // --- 5. Sort steps (ordenar) ----------------------------------------------
   // Arrastrar y soltar (ratón) + botones ▲▼ y flechas de teclado (accesible).

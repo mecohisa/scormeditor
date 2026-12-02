@@ -61,6 +61,12 @@ function readingSeconds(text: string): number {
 const EVALUABLE: Partial<Record<InteractionType, { base: number; perUnit: number; unit: (it: Interaction) => number }>> = {
   single_choice: { base: 5, perUnit: 6, unit: (it) => (it.options || []).length },
   true_false: { base: 5, perUnit: 6, unit: (it) => (it.options || []).length },
+  // Varias respuestas: hay que valorar cada opción por separado (más que elegir una).
+  multiple_choice: { base: 6, perUnit: 8, unit: (it) => (it.options || []).length },
+  // Opciones con imagen: mirar cada imagen cuesta algo más que leer una opción.
+  image_choice: { base: 6, perUnit: 7, unit: (it) => (it.options || []).length },
+  // Deslizador: leer la escala, decidir y ajustar el valor.
+  slider: { base: 15, perUnit: 0, unit: () => 0 },
   fill_blanks: {
     base: 8, perUnit: 10,
     unit: (it) => (String((it.config as Record<string, unknown>)?.text || '').match(/\[\[(.+?)\]\]/g) || []).length,

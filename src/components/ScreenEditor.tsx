@@ -692,7 +692,8 @@ export function ScreenEditor() {
 
             {/* 4. Feedback, plegado (resumen: personalizado / por defecto). */}
             <Fold key={`fb-${id}-${it.type}`} summary={`Feedback — ${fbCustom ? 'personalizado' : 'por defecto'}`}>
-              {(itRecipe!.family === 'options' || itRecipe!.family === 'questions') && (
+              {(itRecipe!.family === 'options' || itRecipe!.family === 'questions') &&
+                it.type !== 'multiple_choice' && it.type !== 'image_choice' && (
                 <p className="ed-hint">
                   Cada opción puede llevar su propio feedback (se escribe en la propia opción);
                   estos textos son el respaldo general cuando la opción no tiene el suyo.

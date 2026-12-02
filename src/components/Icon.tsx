@@ -374,6 +374,32 @@ const PATHS = {
   chat: (
     <path d="M4 5.5A1.5 1.5 0 0 1 5.5 4h9A1.5 1.5 0 0 1 16 5.5v5a1.5 1.5 0 0 1-1.5 1.5H9l-3 2.5V12h-.5A1.5 1.5 0 0 1 4 10.5zM18.5 9h.2A1.3 1.3 0 0 1 20 10.3v4.4a1.3 1.3 0 0 1-1.3 1.3H18v2.5L15 16h-3.7a1.3 1.3 0 0 1-1.3-1.3V14.5" />
   ),
+  // Varias respuestas: dos casillas marcadas y una vacía
+  'check-multi': (
+    <>
+      <rect x="4" y="4" width="5" height="5" rx="1" />
+      <path d="M5.2 6.6l1.2 1.2 2.2-2.4M12 6.5h8" />
+      <rect x="4" y="10" width="5" height="5" rx="1" />
+      <path d="M5.2 12.6l1.2 1.2 2.2-2.4M12 12.5h8" />
+      <rect x="4" y="16" width="5" height="5" rx="1" />
+      <path d="M12 18.5h8" />
+    </>
+  ),
+  // Opciones con imagen: dos imágenes, una marcada
+  'image-choice': (
+    <>
+      <rect x="3" y="5" width="8" height="10" rx="1.5" />
+      <rect x="13" y="5" width="8" height="10" rx="1.5" />
+      <path d="M3.5 12.5l2.5-2.5 2.5 2.5M13.5 12.5l2.5-2.5 2.5 2.5M15 19l1.5 1.5 3-3" />
+    </>
+  ),
+  // Deslizador: pista con tirador
+  slider: (
+    <>
+      <path d="M3 12h18M5 16v2M12 16v2M19 16v2" />
+      <circle cx="14" cy="12" r="2.6" />
+    </>
+  ),
   calculator: (
     <>
       <rect x="5" y="3" width="14" height="18" rx="2" />

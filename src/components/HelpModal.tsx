@@ -508,6 +508,23 @@ const SECTIONS: Section[] = [
             «Calculadora» no hay nada que corregir: el alumno escribe sus propios datos y
             ve los resultados, útil como herramienta de consulta.
           </li>
+          <li>
+            <strong>Varias respuestas</strong> muestra casillas: el alumno acierta solo si marca
+            todas las correctas y ninguna incorrecta (en <strong>Opción única</strong>, en
+            cambio, basta con elegir una cualquiera de las marcadas como correctas).
+          </li>
+          <li>
+            <strong>Opciones con imagen</strong> presenta las respuestas como imágenes en
+            rejilla, con rótulo opcional. Cada imagen necesita su texto alternativo. La casilla
+            «Varias respuestas correctas» la convierte en una pregunta de marcar casillas.
+          </li>
+          <li>
+            <strong>Deslizador</strong> pide un valor moviendo un tirador entre un mínimo y un
+            máximo, con su paso, unidad y rótulos en los extremos. Con <em>valor correcto</em> y
+            margen se corrige; si dejas el valor correcto vacío es una escala de opinión o de
+            valoración: el botón dice «Enviar», no puntúa y muestra el mensaje de acierto como
+            respuesta.
+          </li>
         </ul>
       </>
     ),

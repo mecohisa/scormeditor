@@ -596,9 +596,29 @@ export function degradeToTextHtml(
     case 'single_choice':
     case 'true_false':
     case 'scenario_decision':
+    case 'multiple_choice':
       if (cfg.scenario) body += mdToHtml(String(cfg.scenario), resolve)
       body += optionsList(it.options || [])
       break
+    case 'image_choice':
+      body += (it.options || [])
+        .map((o) => {
+          const img = resolve(String(o.image || ''))
+          const alt = esc(stripInline(String(o.alt || '')))
+          const t = stripInline(String(o.text || ''))
+          return `<p>${img ? `<img src="${esc(img)}" alt="${alt}"><br>` : ''}${o.correct ? '✔ <strong>' : ''}${esc(t || alt)}${o.correct ? '</strong>' : ''}</p>`
+        })
+        .join('')
+      break
+    case 'slider': {
+      const unit = cfg.unit ? ' ' + String(cfg.unit) : ''
+      const range = `De ${cfg.min ?? 0}${unit} (${esc(String(cfg.label_min || 'mínimo'))}) a ${cfg.max ?? 10}${unit} (${esc(String(cfg.label_max || 'máximo'))}).`
+      const key = cfg.correct !== '' && cfg.correct != null
+        ? `<p>✔ <strong>Valor correcto: ${esc(String(cfg.correct))}${esc(unit)}${Number(cfg.tolerance) ? ` (± ${esc(String(cfg.tolerance))})` : ''}</strong></p>`
+        : ''
+      body += `<p>${range}</p>${key}`
+      break
+    }
     case 'classification': {
       // Categorías (label) en `config.groups`; cada opción lleva el id en `group`.
       const defs = (cfg.groups as Array<{ id?: string; label?: string }>) || []

@@ -116,7 +116,7 @@ function fakeEl(): AnyRec {
     addEventListener: () => {}, removeEventListener: () => {},
     querySelector: () => fakeEl(), querySelectorAll: () => [],
     classList: { add: () => {}, remove: () => {}, contains: () => false, toggle: () => {} },
-    style: {}, dataset: {}, setAttribute: () => {}, getAttribute: () => null, disabled: false,
+    style: {}, dataset: {}, setAttribute: () => {}, getAttribute: () => null, removeAttribute: () => {}, disabled: false,
   }
   let html = ''
   Object.defineProperty(e, 'innerHTML', { get: () => html, set: (v) => { html = v } })
@@ -226,6 +226,12 @@ function synthDetail(type: string, it: AnyRec): AnyRec | null {
     case 'single_choice':
     case 'true_false':
       return opts.length ? { value: opts[0].id, attempts: 1 } : null
+    case 'multiple_choice':
+      return opts.length >= 2 ? { value: [opts[0].id, opts[1].id], attempts: 1 } : null
+    case 'image_choice':
+      return opts.length ? (cfg.multiple ? { value: [opts[0].id], attempts: 1 } : { value: opts[1 % opts.length].id, attempts: 1 }) : null
+    case 'slider':
+      return { value: Number(cfg.max ?? 10), attempts: 1 }
     case 'scenario_decision':
       return opts.length ? { choice: opts[0].id } : null
     case 'hotspots': {
@@ -361,6 +367,25 @@ interactions.forEach((it, i) => {
       break
     case 'scenario_decision':
       ok(d.choice === it.interaction.options[0].id, `round-trip [${it.type}]: choice no coincide`)
+      break
+    case 'multiple_choice': {
+      const o = it.interaction.options
+      ok(Array.isArray(d.value) && d.value.length === 2 && d.value[0] === o[0].id && d.value[1] === o[1].id && d.attempts === 1,
+        `round-trip [${it.type}]: la lista de marcadas o los intentos no coinciden`)
+      ok(typeof d.correct === 'boolean', `round-trip [${it.type}]: correct debería reconstruirse como booleano`)
+      break
+    }
+    case 'image_choice': {
+      const o = it.interaction.options
+      const multi = !!(it.interaction.config || {}).multiple
+      ok(multi ? (Array.isArray(d.value) && d.value[0] === o[0].id) : d.value === o[1 % o.length].id,
+        `round-trip [${it.type}]: la opción elegida no coincide`)
+      ok(d.attempts === 1 && typeof d.correct === 'boolean', `round-trip [${it.type}]: intentos/correct no coinciden`)
+      break
+    }
+    case 'slider':
+      ok(d.value === Number((it.interaction.config || {}).max ?? 10) && d.attempts === 1, `round-trip [${it.type}]: valor/intentos no coinciden`)
+      ok(typeof d.correct === 'boolean', `round-trip [${it.type}]: correct debería reconstruirse como booleano`)
       break
     case 'hotspots':
       ok(Array.isArray(d.found) && d.found[0] === it.interaction.config.spots[0].id, `round-trip [${it.type}]: found no coincide`)

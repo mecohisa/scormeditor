@@ -576,6 +576,42 @@ la respuesta (`buildTranscript` los trata como evaluables). Los tres degradan a 
     (nombre no válido, reservado o repetido), `CALC_NO_VALUE` (reto con dato sin valor),
     `CALC_FORMULA`.
 
+### Elección ampliada (`multiple_choice`, `image_choice`) y `slider`
+Inspiradas en los componentes MCQ, GMCQ y Slider de Adapt Learning, que usa un proveedor
+de contenidos. Las tres llevan Comprobar, `attempts` y marcas ✔/✖.
+- **`multiple_choice`** y **`image_choice`** comparten `choiceFactory` con `single_choice`.
+  - `isMultiChoice(data)` decide entre casillas y radio: es múltiple `multiple_choice` siempre
+    e `image_choice` con `config.multiple: true`.
+  - **Varias respuestas**: se acierta solo si el conjunto marcado es **exactamente** el de
+    correctas. Es distinto de `single_choice`, donde, si el autor marca varias correctas,
+    cualquiera vale.
+  - Al comprobar, cada casilla marcada queda ✔ o ✖ según sea correcta. Las correctas sin
+    marcar no se señalan, para no regalar la respuesta mientras quedan intentos.
+  - Debajo del enunciado sale un aviso fijo: «Puede haber varias respuestas correctas…».
+  - Estado: `{ value: id | [ids], correct, attempts }`.
+- **`image_choice`**: cada opción lleva `image` (ruta `assets/…` o `data:`) y `alt`, campos
+  opcionales de `InteractionOption` que solo usa este tipo. El `text` es un rótulo opcional
+  bajo la imagen. Se pinta en rejilla de tarjetas (`.me-choices--img`) con la casilla arriba a
+  la izquierda.
+- **`slider`**: `config { min, max, step, unit, label_min, label_max, start, correct, tolerance }`.
+  - Con `correct` numérico se corrige: acierto si |valor − correct| ≤ tolerance.
+  - **Sin `correct`** es una escala de opinión o valoración: el botón dice «Enviar»,
+    cualquier valor la resuelve, `result()` no puntúa (`maxScore` 0) y se muestra
+    `feedback.correct` como respuesta. En el estado no se guardan intentos, para que
+    `cmi.interactions` la registre como «neutral».
+  - Comprobar se activa al mover el tirador.
+  - El valor se anuncia con `aria-valuetext` (número + unidad) y la escala se maneja con
+    las flechas del teclado (input range nativo).
+  - Estado: `{ value: número, correct, attempts? }`.
+- **Validadores**:
+  - `Q_FEW_OPTIONS` (menos de 2 opciones);
+  - `Q_ALL_CORRECT` (aviso: todas correctas en una de varias respuestas);
+  - `IMGCH_NO_IMAGE` e `IMG_NO_ALT` por opción;
+  - `SLIDER_RANGE`, `SLIDER_KEY_OUT`, `SLIDER_NO_KEY` (aviso: evaluable sin clave);
+  - `Q_NO_FEEDBACK`.
+- **En `.elpx`** se degradan a texto (lista o imágenes con las correctas marcadas; escala
+  con su valor correcto).
+
 > El desglose de actividades con su estado, puntos y peso en la nota **no es una
 > interacción**: es el informe de la pantalla de resultados (`renderResults` en
 > `app.js`), ver `evaluacion-finalizacion.md`.

@@ -102,6 +102,9 @@ adivinar el «objetivo cognitivo»:
 | Caso aplicado con varias decisiones encadenadas (qué haces primero, y después…) | `scenario_steps` (checkpoint) |
 | Diálogo con un familiar, persona usuaria o compañero en el que la respuesta tiene consecuencias | `decision_tree` (checkpoint) |
 | Procedimiento con cálculo (dosis, costes, ratios, tiempos, consumos) | `calculator` `challenge` (checkpoint) o `tool` (informativa) |
+| Varias respuestas buenas a la vez (qué medidas, qué signos, qué materiales) | `multiple_choice` (acierta si marca todas las correctas) |
+| Reconocer algo viéndolo (postura, material, producto de apoyo), con las imágenes del fuente | `image_choice` (solo si el fuente trae las imágenes) |
+| Estimar un valor (temperatura, tiempo, porcentaje) o valorar en una escala (dolor, riesgo, acuerdo) | `slider` (con `correct` y margen; sin `correct` = escala de opinión, no puntúa) |
 | Cifras o porcentajes que el fuente destaca | `::: stats` en `student_text` |
 | Dos o tres enfoques, modelos u opciones contrapuestos | `::: compare` en `student_text` |
 | Recomendaciones junto a errores que evitar | `::: dodont` en `student_text` |
@@ -579,6 +582,9 @@ rápido para elegir el tipo:
 | Aplicar a un caso con varias decisiones seguidas | `scenario_steps` | Sí (parcial) |
 | Practicar una conversación difícil | `decision_tree` | Sí |
 | Aplicar un cálculo del procedimiento | `calculator` (`challenge`; `tool` = calculadora sin nota) | Sí / No |
+| Reconocer todas las respuestas válidas de un conjunto | `multiple_choice` | Sí |
+| Identificar algo por su aspecto | `image_choice` | Sí |
+| Estimar un valor / valorar una situación | `slider` | Sí / No (escala) |
 | Explorar información densa | `accordion`, `tabs`, `flip_cards` | No |
 | Repasar al cierre del tema | `flashcards` o `az_quiz` (rosco) | No |
 | Fijar vocabulario técnico concreto | `word_search` o `crossword` (pocas veces, ver «Juegos») | No |

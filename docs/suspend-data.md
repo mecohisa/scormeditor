@@ -182,6 +182,10 @@ ASCII; sobrestimaba el peor caso real varias veces):
   el texto (primer trozo `!` + `1`/`0` por hueco; `!` no es dígito base36, así
   que no se confunde con el formato de desplegables, y si el autor cambia de
   modo el detalle del otro se descarta).
+- **`multiple_choice` / `image_choice`**: un bit por opción (orden de autor) +
+  intentos; `value` vuelve como lista (varias respuestas) o id (una), y `correct`
+  se recalcula con la config actual. **`slider`**: el valor como número de pasos
+  desde `min` (base36) + intentos; `correct` se recalcula con clave y margen.
 - **`calculator`** (reto): cada valor escrito ya llega saneado a `[0-9.,+-]`
   y recortado a 16 caracteres — peor caso, 16 por resultado. La calculadora
   libre solo guarda `{used: true}`.

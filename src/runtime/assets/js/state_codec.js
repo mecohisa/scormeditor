@@ -317,6 +317,65 @@
   TYPE_CODECS.single_choice = choiceCodec;
   TYPE_CODECS.true_false = choiceCodec;
 
+  // multiple_choice / image_choice: detalle = { value, correct, attempts }, con
+  // `value` = id (una respuesta) o lista de ids (varias). Se guarda como bits sobre
+  // `interaction.options` (orden de autor) + intentos; `correct` se recalcula con
+  // la config actual (como choiceCodec, choiceFactory lo lee al restaurar).
+  function isMultiIt(it) { return it.type === 'multiple_choice' || !!(it.config || {}).multiple; }
+  function multiChoiceCorrect(opts, ids) {
+    var good = opts.filter(function (o) { return o.correct; }).map(function (o) { return o.id; });
+    return ids.length === good.length && ids.every(function (id) { return good.indexOf(id) >= 0; });
+  }
+  var multiChoiceCodec = {
+    encode: function (detail, it) {
+      if (!detail || detail.value == null) return null;
+      var opts = it.options || [], ids = [].concat(detail.value);
+      var bits = opts.map(function (o) { return ids.indexOf(o.id) >= 0 ? 1 : 0; });
+      if (!bits.some(Boolean)) return null;
+      return packChunks([packBits(bits), b36(detail.attempts || 0)]);
+    },
+    decode: function (payload, it) {
+      var p = unpackChunks(payload);
+      if (!p || p.length !== 2) return null;
+      var opts = it.options || [], bits = unpackBits(p[0]);
+      var ids = opts.filter(function (o, i) { return !!bits[i]; }).map(function (o) { return o.id; });
+      if (!ids.length) return null;
+      if (isMultiIt(it)) return { value: ids, attempts: fromB36(p[1]), correct: multiChoiceCorrect(opts, ids) };
+      var opt = opts.filter(function (o) { return o.id === ids[0]; })[0];
+      return { value: ids[0], attempts: fromB36(p[1]), correct: !!(opt && opt.correct) };
+    },
+  };
+  TYPE_CODECS.multiple_choice = multiChoiceCodec;
+  TYPE_CODECS.image_choice = multiChoiceCodec;
+
+  // slider: detalle = { value, correct, attempts }. El valor se guarda como número
+  // de pasos desde `min` (entero en base 36); `correct` se recalcula con la clave y
+  // la tolerancia actuales (sin clave = escala de opinión: siempre «correcto»).
+  function sliderMeta(it) {
+    var c = it.config || {};
+    var min = isFinite(+c.min) ? +c.min : 0, max = isFinite(+c.max) ? +c.max : 10;
+    if (max <= min) max = min + 1;
+    var hasKey = c.correct !== '' && c.correct != null && isFinite(+c.correct);
+    return { min: min, max: max, step: +c.step > 0 ? +c.step : 1, key: hasKey ? +c.correct : null, tol: Math.abs(+c.tolerance || 0) };
+  }
+  TYPE_CODECS.slider = {
+    encode: function (detail, it) {
+      if (!detail || typeof detail.value !== 'number') return null;
+      var m = sliderMeta(it);
+      var n = Math.round((detail.value - m.min) / m.step);
+      if (n < 0) return null;
+      return packChunks([b36(n), b36(detail.attempts || 0)]);
+    },
+    decode: function (payload, it) {
+      var p = unpackChunks(payload);
+      if (!p || p.length !== 2) return null;
+      var m = sliderMeta(it);
+      var v = Math.min(m.max, m.min + fromB36(p[0]) * m.step);
+      v = Math.round(v * 1e6) / 1e6;
+      return { value: v, attempts: fromB36(p[1]), correct: m.key == null ? true : Math.abs(v - m.key) <= m.tol + 1e-9 };
+    },
+  };
+
   // scenario_decision: detalle = { choice, correct }. La propia interacción
   // recalcula `correct` desde `choice` al restaurar, así que basta con la
   // elección — no hace falta guardar ni derivar `correct` aquí.
@@ -1235,6 +1294,12 @@
       }
       case 'single_choice': case 'true_false':
         return opts.length ? { value: opts[0].id, attempts: 999 } : null;
+      case 'multiple_choice': case 'image_choice':
+        return opts.length ? { value: opts.map(function (o) { return o.id; }), attempts: 999 } : null;
+      case 'slider': {
+        var sm = sliderMeta(it);
+        return { value: sm.max, attempts: 999 };
+      }
       case 'scenario_decision':
         return opts.length ? { choice: opts[0].id } : null;
       case 'hotspots': {
@@ -1372,6 +1437,10 @@
         return 'flashcards: ' + ((cfg.cards || []).length) + ' tarjetas';
       case 'single_choice': case 'true_false': case 'scenario_decision':
         return type + ': una opción elegida';
+      case 'multiple_choice': case 'image_choice':
+        return type + ': ' + ((it.interaction.options || []).length) + ' opciones marcables';
+      case 'slider':
+        return 'slider: un valor de la escala';
       case 'hotspots':
         return 'hotspots: zonas encontradas y falladas';
       case 'sort_steps':
