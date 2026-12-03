@@ -1851,7 +1851,9 @@
       html += '<button type="button" class="me-hotspot me-hsx' + (seen[s.id] ? ' is-seen' : '') + '" data-i="' + i + '" aria-haspopup="dialog" ' +
         'aria-label="' + esc(names[i]) + (seen[s.id] ? ' (visto)' : '') + '" ' +
         'style="left:' + s.x + '%;top:' + s.y + '%;width:' + (s.w || 8) + '%;height:' + (s.h || 8) + '%">' +
-        '<span class="me-hsx-tag" aria-hidden="true">' + esc(names[i]) + '</span>' +
+        // rótulo: centrado bajo la zona; pegado al borde de la zona si esta cae junto al borde de la imagen
+        '<span class="me-hsx-tag' + (s.x + (s.w || 8) / 2 > 82 ? ' is-r' : s.x + (s.w || 8) / 2 < 18 ? ' is-l' : '') +
+        '" aria-hidden="true">' + esc(names[i]) + '</span>' +
         itemAudioMarkup(s.audio_src) + '</button>';
     });
     // Versión impresa: la ventana no se imprime, así que los puntos salen en lista.
@@ -1861,6 +1863,20 @@
     el.innerHTML = html;
     var btns = [].slice.call(el.querySelectorAll('.me-hsx'));
     var audios = btns.map(function (b) { return wireItemAudio(b); });
+    // Los rótulos dependen del ancho real de la imagen (no del de la ventana): compactos en una columna estrecha y
+    // ocultos si no caben sin pisarse (quedan el «+», el aria-label y el título de la ventana).
+    var wrap = el.querySelector('.me-hsx-wrap');
+    function fitTags() {
+      var w = wrap.clientWidth;
+      if (!w) return;
+      wrap.classList.toggle('is-compact', w < 860);
+      wrap.classList.toggle('is-narrow', w < 640);
+    }
+    fitTags();
+    if (window.ResizeObserver) new ResizeObserver(fitTags).observe(wrap);
+    else window.addEventListener('resize', fitTags);
+    var hsxImg = wrap.querySelector('img');
+    if (hsxImg && !hsxImg.complete) hsxImg.addEventListener('load', fitTags);
     if (!Object.keys(seen).length) btns.forEach(function (b) { b.classList.add('me-pulse'); });
 
     function markVisto(i) {

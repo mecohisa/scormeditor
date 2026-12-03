@@ -995,9 +995,15 @@ video.me-video, .me-audio { width: 100%; height: auto; aspect-ratio: auto; }
   100% { box-shadow: 0 0 0 2px rgba(255,255,255,.75), 0 0 0 0 transparent; }
 }
 /* Modo «explorar»: rótulo visible bajo cada zona; ✓ al verla; ventana con ‹ › entre puntos. */
-.me-hsx-tag { position: absolute; top: calc(100% + 6px); left: 50%; transform: translateX(-50%); white-space: nowrap; max-width: 14rem; overflow: hidden; text-overflow: ellipsis; background: var(--me-primary); color: #fff; font-size: .8rem; font-weight: 600; line-height: 1.2; padding: .2rem .55rem; border-radius: 999px; box-shadow: var(--me-shadow-1); pointer-events: none; }
+.me-hsx-tag { position: absolute; top: calc(100% + 6px); left: 50%; transform: translateX(-50%); width: max-content; max-width: 18rem; z-index: 3; white-space: normal; text-align: center; text-wrap: balance; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; background: var(--me-primary); color: #fff; font-size: .8rem; font-weight: 600; line-height: 1.2; padding: .2rem .55rem; border-radius: .7rem; box-shadow: var(--me-shadow-1); pointer-events: none; }
+/* rótulos largos: hasta dos líneas, por encima de las otras zonas (el nombre completo sale además de título en la ventana);
+   junto al borde, alineados con la zona. Según el ancho real de la imagen (exploreHotspots: is-compact / is-narrow), más pequeños u ocultos. */
+.me-hsx-tag.is-r { left: auto; right: 0; transform: none; }
+.me-hsx-tag.is-l { left: 0; transform: none; }
 .me-hsx-wrap { margin-bottom: 1.6rem; } /* el rótulo de una zona pegada al borde inferior cae bajo la imagen */
-@media (max-width: 600px) { .me-hsx-tag { font-size: .7rem; max-width: 9rem; padding: .15rem .45rem; } }
+.me-hsx-wrap.is-compact .me-hsx-tag { font-size: .68rem; padding: .12rem .4rem; max-width: 12rem; }
+.me-hsx-wrap.is-narrow .me-hsx-tag { display: none; }
+.me-hsx-wrap.is-narrow { margin-bottom: 0; }
 .me-hsx.is-seen::after { content: '✓'; color: var(--me-ok); }
 .me-hsx.is-seen .me-hsx-tag { background: var(--me-ok); }
 .me-hsx-card { max-width: 560px; padding: 1rem 1.25rem 1.1rem; animation: me-pop .18s ease-out; }

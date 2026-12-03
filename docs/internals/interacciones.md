@@ -226,7 +226,7 @@ de bits contra `spots`; el payload antiguo (índice base36, sin `:`) sigue leyé
 Al clicar una zona el feedback sale en una **ventana modal** (ver «Feedback en ventana
 modal» abajo).
 **Modo explorar** (`config.mode === 'explore'`, `exploreHotspots()`): informativa. Cada
-zona lleva su rótulo visible (`.me-hsx-tag`, bajo la zona) y abre un diálogo propio
+zona lleva su rótulo visible (`.me-hsx-tag`, bajo la zona; hasta dos líneas y por encima de las demás zonas; junto al borde de la imagen se alinea con la zona, `is-r`/`is-l`; según el ancho real de la imagen, medido con ResizeObserver, el contenedor pasa a `is-compact` (< 860 px, rótulo más pequeño) o `is-narrow` (< 640 px, rótulos ocultos: no caben sin pisarse; quedan el «+», el `aria-label` y el título de la ventana)) y abre un diálogo propio
 (`.me-hsx-modal`: «n de N», título = `label`, cuerpo = `block(text)`, ‹ Anterior /
 Siguiente ›, ×; flechas ←/→ del teclado, Esc, trampa de foco y foco de vuelta a la zona
 mostrada). Navegar dentro del diálogo también marca la zona como vista (✓ verde) y hace
