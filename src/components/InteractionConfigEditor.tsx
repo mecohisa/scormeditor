@@ -351,7 +351,7 @@ export function InteractionConfigEditor({
             title={it.type === 'tabs' ? 'Pestañas' : 'Apartados del acordeón'}
             items={items}
             onChange={(next) => setConfig({ items: next })}
-            summary={(item) => item.title.trim() || '(sin título)'}
+            summary={(item) => (item.title || '').trim() || '(sin título)'}
             create={() => ({ id: rid('it'), title: '', body: '' })}
             render={(item, update) => (
               <div className="ed-stack">
@@ -639,16 +639,16 @@ export function InteractionConfigEditor({
             title="Hitos de la línea de tiempo (en orden)"
             items={milestones}
             onChange={(next) => setConfig({ milestones: next })}
-            summary={(mi) => [mi.label.trim(), mi.title.trim()].filter(Boolean).join(' · ') || '(sin hito)'}
+            summary={(mi) => [(mi.label || '').trim(), (mi.title || '').trim()].filter(Boolean).join(' · ') || '(sin hito)'}
             create={() => ({ id: rid('ms'), label: '', title: '', body: '' })}
             render={(mi, update) => (
               <div className="ed-stack">
                 <div className="ed-row">
-                  <input style={{ maxWidth: 160 }} value={mi.label} placeholder="Fecha / fase (p. ej. 1995)"
+                  <input style={{ maxWidth: 160 }} value={mi.label ?? ''} placeholder="Fecha / fase (p. ej. 1995)"
                     onChange={(e) => update({ ...mi, label: e.target.value })} />
-                  <input value={mi.title} placeholder="Título del hito" onChange={(e) => update({ ...mi, title: e.target.value })} />
+                  <input value={mi.title ?? ''} placeholder="Título del hito" onChange={(e) => update({ ...mi, title: e.target.value })} />
                 </div>
-                <RichTextArea rows={2} value={mi.body} onChange={(v) => update({ ...mi, body: v })} />
+                <RichTextArea rows={2} value={mi.body ?? ''} onChange={(v) => update({ ...mi, body: v })} />
                 <ItemAudioButton
                   screenId={screenId}
                   interactionId={it.id}
@@ -715,7 +715,7 @@ export function InteractionConfigEditor({
             title="Tarjetas con imagen (clic → ventana con texto a la izquierda e imagen a la derecha)"
             items={cards}
             onChange={(next) => setConfig({ cards: next })}
-            summary={(c) => c.title.trim() || c.alt.trim() || '(sin título)'}
+            summary={(c) => (c.title || '').trim() || (c.alt || '').trim() || '(sin título)'}
             create={() => ({ id: rid('cd'), image: '', alt: '', title: '', text: '' })}
             render={(c, update) => (
               <div className="ed-stack">
@@ -859,7 +859,7 @@ export function InteractionConfigEditor({
             title="Definiciones del rosco (la letra es la inicial de la respuesta)"
             items={azItems}
             onChange={(next) => setConfig({ items: next })}
-            summary={(q) => `${letterOf(q.answer)} · ${q.clue.trim() || '(sin pista)'}`}
+            summary={(q) => `${letterOf(q.answer)} · ${(q.clue || '').trim() || '(sin pista)'}`}
             create={() => ({ clue: '', answer: '' })}
             render={(q, update) => (
               <>
@@ -1239,7 +1239,7 @@ function QuestionListEditor({
       items={questions}
       onChange={onChange}
       addLabel="+ Añadir pregunta"
-      summary={(q) => (withTime ? `${q.time ?? 0} s · ` : '') + (q.prompt.trim() || '(sin enunciado)')}
+      summary={(q) => (withTime ? `${q.time ?? 0} s · ` : '') + ((q.prompt || '').trim() || '(sin enunciado)')}
       create={(): QItem => ({
         ...(withTime ? { time: 0 } : {}),
         prompt: '',

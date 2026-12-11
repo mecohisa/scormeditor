@@ -16,6 +16,19 @@ import { Icon } from './Icon'
  * - `confirmRemove` devuelve el mensaje de confirmación para borrar un ítem
  *   (null/undefined = borrar sin preguntar; deshacer siempre disponible).
  */
+
+/** Resumen de la fila plegada a prueba de datos incompletos: un `.scormproj`
+ *  generado fuera del editor puede traer ítems sin algún campo (p. ej. hitos
+ *  sin `label`), y una excepción aquí desmontaría el editor entero (pantalla
+ *  en blanco). Ante cualquier fallo, la fila muestra «(vacío)». */
+function safeSummary<T>(summary: (item: T, i: number) => string, item: T, i: number): string {
+  try {
+    return String(summary(item, i) ?? '').trim() || '(vacío)'
+  } catch {
+    return '(vacío)'
+  }
+}
+
 export function ListEditor<T>({
   title,
   items,
@@ -137,7 +150,7 @@ export function ListEditor<T>({
               title="Desplegar para editar"
               onClick={() => mutOpen((s) => s.add(i))}
             >
-              {summary!(item, i).trim() || '(vacío)'}
+              {safeSummary(summary!, item, i)}
             </button>
           )}
           <span className="ed-config-tools">
