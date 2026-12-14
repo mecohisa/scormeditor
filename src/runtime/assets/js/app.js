@@ -904,7 +904,7 @@
     // llegar a un extremo, ver refreshNavState): en los extremos se explica.
     if (t < 0) { A11Y.announce('Ya estás en la primera pantalla.'); return; }
     if (t >= SCREENS.length) { A11Y.announce('Esta es la última pantalla.'); return; }
-    if (delta > 0 && !AUTHOR && !screenSatisfied(current)) { A11Y.announce(blockReason(current)); return; }
+    if (delta > 0 && !AUTHOR && !screenSatisfied(current)) { remindBlocked(); return; }
     if (!canNavigateTo(t)) { A11Y.announce('Pantalla no disponible todavía.'); return; }
     goTo(t, false, true);
   }
@@ -916,6 +916,7 @@
     var act = document.activeElement;
     var keepFocus = !!(act && act.closest && act.closest('.me-toolbar'));
     saveTime();
+    hideBlockNote();
     if (activeController) activeController = null;
     // Corta cualquier audio de ítem (accordion/tabs/…) que siguiera sonando de
     // la pantalla anterior: el DOM de la interacción se destruye al re-renderizar,
@@ -1112,6 +1113,38 @@
     return 'Pantalla no disponible.';
   }
 
+  // Intento de avanzar con la pantalla sin satisfacer: además de anunciar el
+  // motivo al lector de pantalla, lo muestra en un globo sobre «Siguiente» y
+  // vuelve a hacer latir lo que falta de la actividad (Interactions.remind),
+  // desplazándolo a la vista. Con la espera mínima pendiente no hace falta
+  // globo: la cuenta atrás ya está a la vista en el mismo sitio.
+  var blockNoteTimer = null;
+  function remindBlocked() {
+    var msg = blockReason(current);
+    A11Y.announce(msg);
+    if (waitRemaining() > 0) return;
+    showBlockNote(msg);
+    if (interactionOk(current) || !global.Interactions || !global.Interactions.remind) return;
+    var first = global.Interactions.remind(document.querySelector('#me-content .me-interaction'));
+    if (first && first.scrollIntoView) {
+      var still = global.matchMedia && global.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      first.scrollIntoView({ block: 'center', behavior: still ? 'auto' : 'smooth' });
+    }
+  }
+  function showBlockNote(msg) {
+    var el = document.getElementById('me-next-block');
+    if (!el) return;
+    el.textContent = msg;
+    el.hidden = false;
+    clearTimeout(blockNoteTimer);
+    blockNoteTimer = setTimeout(hideBlockNote, 5000);
+  }
+  function hideBlockNote() {
+    clearTimeout(blockNoteTimer);
+    var el = document.getElementById('me-next-block');
+    if (el) { el.hidden = true; el.textContent = ''; }
+  }
+
   function markVisited(idx) {
     var e = SCREENS[idx];
     STATE.visited[e.screen.id] = true;
@@ -1197,7 +1230,7 @@
       var t = preview, blocked = commit && wanted > t && t === current;
       if (commit && t >= 0 && t !== current) scrubTo(t);
       else updateProgress();
-      if (blocked) A11Y.announce(blockReason(current));
+      if (blocked) remindBlocked();
       preview = wanted = -1;
     }
     el.addEventListener('pointerdown', function (e) {

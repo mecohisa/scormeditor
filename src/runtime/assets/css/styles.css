@@ -528,6 +528,11 @@ video.me-video, .me-audio { width: 100%; height: auto; aspect-ratio: auto; }
   padding: .2rem .55rem; border-radius: 99px; background: var(--me-surface); border: 1px solid var(--me-border);
   box-shadow: var(--me-shadow-1); color: var(--me-text); font-size: .8rem; font-weight: 600; pointer-events: none; }
 .me-next-wait[hidden] { display: none; }
+/* Aviso al pulsar «Siguiente» con la actividad sin completar (showBlockNote en
+   app.js): mismo globo que la cuenta atrás, pero el texto puede partirse en dos
+   líneas en pantallas estrechas. */
+.me-next-block { white-space: normal; width: max-content; max-width: min(20rem, calc(100vw - 2rem)); text-align: center;
+  border-color: color-mix(in srgb, var(--me-primary) 45%, var(--me-border)); }
 /* Imprimir/Ayuda/Cerrar: al final del bloque de audio en el HTML; en escritorio
    salen del flujo (position:absolute, ancla en .me-toolbar) y quedan pegados al
    borde derecho de toda la barra — así no compiten por espacio con el centrado.
@@ -723,7 +728,7 @@ video.me-video, .me-audio { width: 100%; height: auto; aspect-ratio: auto; }
 .me-tabs [role=tab]:hover { color: var(--me-text); }
 .me-tabs [role=tab][aria-selected=true] { background: var(--me-surface); border-bottom-color: var(--me-surface); color: var(--me-text); font-weight: 600; box-shadow: inset 0 2px 0 var(--me-accent); }
 .me-tabs [role=tab].is-seen .me-seen-check { opacity: 1; }
-.me-tabs [role=tab].me-pulse { animation: me-pulse-glow 1.6s ease-out 3; }
+.me-tabs [role=tab].me-pulse { animation: me-pulse-glow 1.6s ease-out infinite; }
 [role=tabpanel] { padding: .75rem .8rem; animation: me-reveal .2s ease-out; }
 /* Flip cards con volteo 3D real: el contenedor .me-card da la perspectiva,
    .me-flip-inner rota y las dos caras (apiladas en la misma celda de grid para
@@ -770,10 +775,12 @@ video.me-video, .me-audio { width: 100%; height: auto; aspect-ratio: auto; }
   70% { box-shadow: 0 0 0 9px transparent; }
   100% { box-shadow: 0 0 0 0 transparent; }
 }
-/* 3 ciclos y se para (2.2.2: nada se mueve más de 5 s sin poder pararlo). */
+/* Late sin parar hasta el primer clic (decisión del autor: con 3 ciclos el
+   alumnado ya no lo veía al ir a avanzar). Se apaga al pulsar el elemento, y
+   con «reducir movimiento» se cambia por un contorno fijo (ver más abajo). */
 .me-acc-head.me-pulse,
 .me-check.me-pulse,
-.me-card.me-pulse .me-card-front { animation: me-pulse-glow 1.6s ease-out 3; }
+.me-card.me-pulse .me-card-front { animation: me-pulse-glow 1.6s ease-out infinite; }
 .me-sort-hint { color: var(--me-muted); font-size: .9rem; margin: .25rem 0 .6rem; }
 .me-sort { list-style: none; padding: 0; display: grid; gap: .4rem; }
 .me-sort-item { display: flex; align-items: center; gap: .5rem; padding: .5rem .6rem; border: 1px solid var(--me-border); border-radius: 6px; background: var(--me-surface); cursor: grab; }
@@ -987,8 +994,8 @@ video.me-video, .me-audio { width: 100%; height: auto; aspect-ratio: auto; }
 .me-hotspot.is-right::after { content: '✔'; color: var(--me-ok); }
 .me-hotspot.is-wrong { border-color: var(--me-error); background: color-mix(in srgb, var(--me-error) 28%, transparent); }
 .me-hotspot.is-wrong::after { content: '✖'; color: var(--me-error); }
-/* Pulsos de invitación limitados a 3 ciclos (WCAG 2.2.2: nada se mueve >5 s). */
-.me-hotspot.me-pulse { animation: me-hotspot-pulse 1.6s ease-out 3; }
+/* Pulso de invitación: late hasta el primer intento (como .me-pulse en general). */
+.me-hotspot.me-pulse { animation: me-hotspot-pulse 1.6s ease-out infinite; }
 @keyframes me-hotspot-pulse {
   0% { box-shadow: 0 0 0 2px rgba(255,255,255,.75), 0 0 0 0 color-mix(in srgb, var(--me-primary) 60%, transparent); }
   70% { box-shadow: 0 0 0 2px rgba(255,255,255,.75), 0 0 0 10px transparent; }
@@ -1147,7 +1154,7 @@ video.me-video, .me-audio { width: 100%; height: auto; aspect-ratio: auto; }
 .me-ba-label-a { right: .6rem; }
 .me-ba-divider { position: absolute; top: 0; bottom: 0; left: var(--me-ba-pos, 50%); width: 3px; background: #fff; transform: translateX(-50%); pointer-events: none; box-shadow: 0 0 6px rgba(0, 0, 0, .45); }
 .me-ba-handle { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); background: #fff; color: #333; border-radius: 99px; padding: .35rem .5rem; font-size: .85rem; line-height: 1; box-shadow: var(--me-shadow-2); }
-.me-ba-handle.me-pulse { animation: me-pulse-glow 1.6s ease-out 3; }
+.me-ba-handle.me-pulse { animation: me-pulse-glow 1.6s ease-out infinite; }
 /* El range invisible cubre todo el comparador: arrastre táctil/ratón y teclado. */
 .me-ba-range { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: ew-resize; margin: 0; }
 .me-ba:has(.me-ba-range:focus-visible) { outline: 3px solid var(--me-primary); outline-offset: 2px; }
@@ -1572,3 +1579,7 @@ body.me-motion-vivid #me-content[data-dir="back"] .me-screen { animation-name: m
 body.me-motion-vivid .me-progress-bar, body.me-motion-vivid .me-progress-done { transition: width .7s var(--me-spring); }
 
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+/* Sin animación, la invitación a pulsar (.me-pulse) se ve como un contorno fijo. */
+@media (prefers-reduced-motion: reduce) {
+  .me-pulse { outline: 3px solid color-mix(in srgb, var(--me-primary) 60%, transparent); outline-offset: 2px; }
+}

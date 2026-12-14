@@ -3916,9 +3916,36 @@
     };
   });
 
+  // Recordatorio al pulsar «Siguiente» con la actividad sin completar (app.js):
+  // vuelve a hacer latir lo que falta. Si hay una respuesta lista para comprobar,
+  // el botón Comprobar; si no, todo lo que aún no se ha abierto o visto. El pulso
+  // se apaga con el primer clic, como el inicial. Devuelve el primer elemento
+  // señalado (para desplazarlo a la vista) o null si no hay nada que señalar.
+  var PENDING = [
+    '.me-accordion .me-acc-head:not(.is-seen)',
+    '.me-tabs [role=tab]:not(.is-seen)',
+    '.me-card:not(.is-seen)',
+    '.me-tl-head:not(.is-seen)',
+    '.me-imgcard:not(.is-seen)',
+    '.me-hotspot:not(.is-seen):not(.is-right):not(.is-wrong)',
+    '.me-fc-card:not(.is-revealed)',
+    '.me-ba-handle',
+  ].join(',');
+  function remind(el) {
+    if (!el) return null;
+    var chk = el.querySelector('.me-check:not([disabled]):not([aria-disabled="true"])');
+    var list = chk ? [chk] : [].slice.call(el.querySelectorAll(PENDING));
+    list.forEach(function (n) {
+      n.classList.remove('me-pulse');
+      void n.offsetWidth; // reinicia la animación si ya latía
+      n.classList.add('me-pulse');
+    });
+    return list[0] || null;
+  }
+
   global.Interactions = { register: register, render: function (el, data, ctx) {
     var f = registry[data.type];
     if (!f) { el.innerHTML = '<p class="me-warn">Tipo de interacción no soportado: ' + esc(data.type) + '</p>'; return { result: function () { return { completed: true, scored: false }; } }; }
     return f(el, data, ctx);
-  }, esc: esc, rich: rich, stripTags: stripTags, asset: assetUrl, shuffle: shuffle, stopItemAudio: stopItemAudio, setItemAudioRate: setItemAudioRate, setItemAudioVolume: setItemAudioVolume, normLetters: normLetters, evalFormula: evalFormula, parseUserNumber: parseUserNumber };
+  }, esc: esc, rich: rich, stripTags: stripTags, asset: assetUrl, shuffle: shuffle, stopItemAudio: stopItemAudio, remind: remind, setItemAudioRate: setItemAudioRate, setItemAudioVolume: setItemAudioVolume, normLetters: normLetters, evalFormula: evalFormula, parseUserNumber: parseUserNumber };
 })(window);

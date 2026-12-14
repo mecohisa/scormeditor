@@ -135,6 +135,19 @@ ese contrato; no conoce el tipo concreto.
   (`.me-pulse`, keyframes `me-pulse-glow`) en el **primer** ítem/carta mientras no se
   haya abierto ninguno, y **check verde** al abrir (`.is-seen`; en la carta la lengüeta
   pasa a «✓» verde). Lo visto se persiste como `{seen: {idx: true}}` vía `ctx.save`.
+- **El pulso late sin parar hasta el primer clic** (`infinite` en todas las reglas
+  `.me-pulse`, también Comprobar, zonas y tirador de antes/después). Decisión del autor:
+  el alumnado lee primero la pantalla, y un pulso corto ya se ha parado cuando va a
+  avanzar y no ve qué falta. Choca con WCAG 2.2.2 (movimiento > 5 s sin control para
+  pararlo salvo pulsar el elemento); se asume, y con `prefers-reduced-motion` el pulso
+  se sustituye por un contorno fijo.
+- **Recordatorio al intentar avanzar** (`Interactions.remind(el)`, lo llama
+  `remindBlocked` de `app.js`): si Comprobar está activo, late Comprobar; si no, laten
+  **todos** los elementos aún sin ver (selectores `PENDING`: apartados, pestañas, cartas,
+  hitos, tarjetas con imagen, zonas, carta de repaso sin revelar, tirador). Devuelve el
+  primero para centrarlo en la vista. Va por clases del DOM, no por el controlador, para
+  no tocar cada factory; un tipo nuevo con «ver todo» debe añadir aquí su selector.
+  Las evaluables sin respuesta lista no señalan nada (solo sale el aviso).
 - **Narración por ítem al revelar** (`accordion`/`tabs`/`flip_cards`/`timeline`/
   `image_cards`/`flashcards`): si el ítem tiene `audio_src` propio, suena **cada vez**
   que el ítem se abre/gira/activa (no solo la primera vez; `flashcards` ya narraba así

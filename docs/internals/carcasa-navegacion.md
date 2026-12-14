@@ -206,6 +206,14 @@ al final) y `.me-toolbar-nav` (Anterior, progreso, Siguiente).
   sin región viva (va en `aria-describedby` de Siguiente); al vencer se anuncia una vez
   «Ya puedes continuar» si no queda otra cosa pendiente. Solo en pantallas obligatorias y
   fuera del modo autor (mismas condiciones que el bloqueo).
+- **Aviso al pulsar Siguiente bloqueado** (`remindBlocked`, también al soltar la barra de
+  progreso más allá de la pantalla actual): además del anuncio al lector, el motivo sale
+  en el globo `#me-next-block` (mismo estilo que `#me-next-wait`, puede partirse en dos
+  líneas, `aria-hidden` porque ya se anuncia) durante 5 s o hasta cambiar de pantalla, y
+  vuelve a latir lo pendiente de la actividad (`Interactions.remind`, ver
+  `interacciones.md`), centrado en la vista. Con la espera mínima pendiente no sale: la
+  cuenta atrás ocupa el mismo sitio y ya explica el bloqueo. Porqué: sin el globo, quien
+  no usa lector de pantalla solo ve un botón atenuado que no hace nada.
 - **Reproductor**: el botón de sonido tiene rótulo fijo «Sonido de la narración» y
   `aria-pressed` = sonido activado; el seek lleva `aria-valuetext` «1:23 de 4:10».
 - **Contraste de la barra de progreso** (1.4.11): los rellenos turquesa no se separan del

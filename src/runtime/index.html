@@ -123,6 +123,9 @@
           <!-- Cuenta atrás visible del tiempo mínimo de la pantalla (startMinTimer en
                app.js). No es región viva: se describe en Siguiente (aria-describedby). -->
           <span id="me-next-wait" class="me-next-wait" hidden></span>
+          <!-- Aviso visible al pulsar Siguiente con la actividad sin completar
+               (showBlockNote en app.js); el lector de pantalla lo oye por A11Y.announce. -->
+          <span id="me-next-block" class="me-next-wait me-next-block" aria-hidden="true" hidden></span>
         </div>
       </div>
     </footer>
