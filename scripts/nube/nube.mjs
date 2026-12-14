@@ -124,11 +124,17 @@ async function versiones(sb, docId) {
 async function bajarVersion(sb, doc, v) {
   const dir = join(CACHE, doc.course_slug || doc.id)
   const fichero = join(dir, `v${v.version_no}.scormproj`)
-  if (!existsSync(fichero)) {
+  // La caché va por curso y nº de versión, que NO identifican una versión: si se sube de
+  // nuevo el mismo curso como documento nuevo, su v1 tiene el mismo nombre que la v1 del
+  // documento anterior. Por eso se guarda al lado el id de la versión y se vuelve a bajar
+  // si no coincide.
+  const marca = fichero + '.id'
+  if (!existsSync(fichero) || !existsSync(marca) || readFileSync(marca, 'utf8').trim() !== v.id) {
     const { data, error } = await sb.storage.from(BUCKET).download(v.storage_path)
     if (error) fallo(`No se pudo descargar la versión ${v.version_no}: ${error.message}`)
     mkdirSync(dir, { recursive: true })
     writeFileSync(fichero, Buffer.from(await data.arrayBuffer()))
+    writeFileSync(marca, v.id)
   }
   return fichero
 }
