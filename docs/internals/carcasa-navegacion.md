@@ -134,6 +134,13 @@
   sr-only «(completada)» junto al ✓ (`aria-hidden`), y las que `canNavigateTo` aún no deja
   abrir llevan `aria-disabled` + `.is-locked` (atenuadas en `--me-muted`); siguen
   enfocables y al pulsarlas se anuncia por qué no. No cambia ninguna regla de navegación.
+- **El índice sigue a la pantalla actual** (`revealCurrentInMenu`, en `goTo` y al abrir
+  el menú): en cursos largos el alumno avanza con Siguiente y perdía de vista dónde está.
+  Solo desplaza si el enlace actual está fuera (o pegado al borde) de la zona visible, y
+  lo centra; si ya se ve no mueve nada, para no pelear con el scroll manual. Fija
+  `scrollTop` de `#me-menu` en lugar de usar `scrollIntoView`, que también desplazaría la
+  página del LMS que contiene el iframe. Instantáneo al restaurar, con el menú plegado o
+  con `prefers-reduced-motion`; suave en el resto.
 
 ## Barra inferior
 La estructura (`index.html`): `.me-toolbar` → `.me-toolbar-center` (960px, centrado) →

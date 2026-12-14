@@ -1014,6 +1014,7 @@
     refreshTranscriptButton();
     updateProgress();
     refreshMenuChecks();
+    revealCurrentInMenu(isRestore);
     refreshNavState();
     document.getElementById('me-position').textContent = (idx + 1) + ' / ' + SCREENS.length;
     // Título de la pestaña: «pantalla — curso» (WCAG 2.4.2).
@@ -1410,6 +1411,27 @@
   function toggleMenu() {
     document.getElementById('me-app').classList.toggle('me-menu-hidden');
     reflectMenuUI();
+    if (menuVisible()) revealCurrentInMenu(true);
+  }
+  // Mantiene a la vista, dentro del índice, la pantalla actual: en cursos largos
+  // el alumno avanza con Siguiente y el menú se quedaba atrás. Solo desplaza si
+  // el enlace está fuera (o casi) de la zona visible, y lo deja centrado; si ya
+  // se ve, no mueve nada (no pelea con el scroll manual del alumno). Se calcula
+  // y se fija scrollTop de #me-menu en vez de scrollIntoView, que desplazaría
+  // también los ancestros (la página del LMS que contiene el iframe).
+  function revealCurrentInMenu(instant) {
+    var menu = document.getElementById('me-menu');
+    var link = menu && menu.querySelector('.me-menu-link.is-current');
+    if (!link || !menu.clientHeight) return;
+    var mr = menu.getBoundingClientRect();
+    var lr = link.getBoundingClientRect();
+    var margin = Math.min(48, menu.clientHeight / 4);
+    if (lr.top >= mr.top + margin && lr.bottom <= mr.bottom - margin) return;
+    var top = menu.scrollTop + (lr.top - mr.top) - (menu.clientHeight - lr.height) / 2;
+    var still = instant || !menuVisible() ||
+      (global.matchMedia && global.matchMedia('(prefers-reduced-motion: reduce)').matches);
+    if (menu.scrollTo) menu.scrollTo({ top: Math.max(0, top), behavior: still ? 'auto' : 'smooth' });
+    else menu.scrollTop = Math.max(0, top);
   }
   // Sincroniza los dos controles de plegado del índice (botón ☰ de la barra
   // superior y pestaña lateral): aria-expanded y sentido de la flecha.
