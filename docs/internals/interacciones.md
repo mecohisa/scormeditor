@@ -177,7 +177,12 @@ ese contrato; no conoce el tipo concreto.
   lo tiene (`config.scenario` de `scenario_decision`/`scenario_steps`, `.me-scenario`) y,
   al final, las instrucciones rotuladas «**Instrucciones:**» (el rótulo lo pone la
   carcasa; si el autor ya lo escribió, se quita para no duplicarlo). El exportador
-  `.elpx` (`promptHeader`) sigue el mismo orden. La diferenciación visual de una pantalla evaluable (tarjeta
+  `.elpx` (`promptHeader`) sigue el mismo orden.
+  **Diseño común de toda actividad** (pantallas `.me-screen-activity`): la interacción va
+  en una tarjeta con borde; la cabecera (`.me-it-head`: enunciado algo mayor, situación
+  en recuadro con barra lateral y rótulo «Situación», instrucciones en letra menor con
+  icono «i») queda separada por un filete de la zona de respuesta. Así no se confunden
+  enunciado, planteamiento e instrucciones con lo que hay que contestar. La diferenciación visual de una pantalla evaluable (tarjeta
   amarilla en título+descripción de toda actividad, etiqueta «Evaluable» solo si puntúa) vive un nivel por encima, en el
   renderer de pantalla — ver `arquitectura-runtime.md`.
 

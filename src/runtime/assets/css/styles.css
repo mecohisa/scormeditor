@@ -646,13 +646,24 @@ video.me-video, .me-audio { width: 100%; height: auto; aspect-ratio: auto; }
 
 /* Interacciones */
 .me-interaction { margin-top: 1.5rem; }
-.me-prompt { font-weight: 600; }
-.me-instructions { color: var(--me-muted); }
+/* Diseño común de toda actividad (.me-screen-activity, ver renderer.js): la
+   interacción en una tarjeta; arriba, «lo que se pide» (enunciado, situación,
+   instrucciones) y, tras un filete, la zona de respuesta. */
+.me-screen-activity .me-interaction { border: 1px solid var(--me-border); border-radius: var(--me-radius);
+  padding: 1.1rem 1.25rem; background: var(--me-surface); }
+.me-screen-activity .me-it-head { border-bottom: 1px solid var(--me-border); padding-bottom: .9rem; margin-bottom: 1.1rem; }
+.me-it-head > :last-child { margin-bottom: 0; }
+.me-prompt { font-weight: 600; font-size: 1.05rem; }
+/* Instrucciones: la mecánica, en segundo plano (icono «i», letra menor) y con aire
+   antes de la zona de respuesta. */
+.me-instructions { display: flex; gap: .45rem; align-items: flex-start; color: var(--me-muted);
+  font-size: .92rem; margin: 0 0 1.25rem; }
+.me-instructions .me-ico { width: 1.05em; height: 1.05em; flex: none; margin-top: .2em; }
 /* Enunciado y planteamiento admiten markdown de bloque (párrafos, listas): sin
    márgenes sobrantes en el primer y último bloque. */
 .me-prompt > :first-child, .me-scenario > :first-child { margin-top: 0; }
 .me-prompt > :last-child, .me-scenario > :last-child { margin-bottom: 0; }
-.me-prompt { margin-bottom: .75rem; }
+.me-prompt { margin-bottom: 1rem; }
 .me-choices { border: none; padding: 0; margin: 0; display: grid; gap: .4rem; }
 .me-choice { display: flex; gap: .5rem; align-items: flex-start; padding: .5rem .6rem; border: 1px solid var(--me-border); border-radius: 6px; cursor: pointer; transition: border-color .15s ease, background .15s ease; }
 .me-choice:hover { border-color: var(--me-primary); }
@@ -868,7 +879,11 @@ video.me-video, .me-audio { width: 100%; height: auto; aspect-ratio: auto; }
   .me-dnd { grid-template-columns: 1fr; }
   .me-dnd-pool .me-dnd-list { flex-direction: row; flex-wrap: wrap; }
 }
-.me-scenario { background: var(--me-bg); padding: .75rem; border-radius: 6px; margin-bottom: .75rem; }
+/* Planteamiento del caso: recuadro con barra lateral y rótulo «Situación». */
+.me-scenario { background: color-mix(in srgb, var(--me-primary) 6%, var(--me-surface, #fff));
+  border-left: 4px solid var(--me-primary); padding: .75rem 1rem; border-radius: 0 6px 6px 0; margin: 0 0 1rem; }
+.me-scenario-label { margin: 0 0 .3rem !important; font-size: .75rem; font-weight: 700; letter-spacing: .05em;
+  text-transform: uppercase; color: var(--me-primary); }
 .me-option { display: block; width: 100%; text-align: left; margin-bottom: .4rem; border-color: #8a94a3; } /* borde de control ≥ 3:1 */
 /* Caso por decisiones (scenario_steps): puntos de progreso, paso actual y resumen. */
 .me-steps-dots { list-style: none; display: flex; gap: .35rem; margin: 0 0 .6rem; padding: 0; }
@@ -879,7 +894,7 @@ video.me-video, .me-audio { width: 100%; height: auto; aspect-ratio: auto; }
 .me-step { animation: me-reveal .25s ease-out; }
 .me-step-count { margin: 0 0 .3rem; font-size: .8rem; font-weight: 700; letter-spacing: .03em; text-transform: uppercase; color: var(--me-muted); }
 /* Situación o pregunta de cada paso del caso: en negrita por defecto. */
-.me-step-text { margin-bottom: .6rem; font-weight: 700; }
+.me-step-text { margin-bottom: .9rem; font-weight: 700; font-size: 1.02rem; }
 .me-step-text > :first-child { margin-top: 0; }
 .me-steps-next { display: block; margin: .8rem 0 0 auto; }
 .me-steps-restart { margin-top: .6rem; }

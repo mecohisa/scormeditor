@@ -246,9 +246,19 @@
   // no se duplica).
   function header(data, middle) {
     var ins = String(data.instructions || '').trim().replace(/^instrucciones\s*:\s*/i, '');
-    return (data.prompt && String(data.prompt).trim() ? '<div class="me-prompt">' + block(data.prompt) + '</div>' : '') +
+    var h = (data.prompt && String(data.prompt).trim() ? '<div class="me-prompt">' + block(data.prompt) + '</div>' : '') +
            (middle || '') +
-           (ins ? '<p class="me-instructions"><strong>Instrucciones:</strong> ' + rich(ins) + '</p>' : '');
+           (ins ? '<p class="me-instructions">' + (global.MEIcons ? global.MEIcons.svg('info') : '') +
+             '<span><strong>Instrucciones:</strong> ' + rich(ins) + '</span></p>' : '');
+    // Envoltorio común: en las pantallas de actividad separa «lo que se pide» de la
+    // zona de respuesta (styles.css, .me-it-head).
+    return h ? '<div class="me-it-head">' + h + '</div>' : '';
+  }
+  // Planteamiento (config.scenario) rotulado «Situación», para no confundirlo con el
+  // enunciado ni con las instrucciones.
+  function scenarioBox(s) {
+    return s && String(s).trim()
+      ? '<div class="me-scenario"><p class="me-scenario-label">Situación</p>' + block(s) + '</div>' : '';
   }
 
   // Puntero principal táctil (móvil/tableta). Decide las instrucciones de los
@@ -1155,7 +1165,7 @@
   // --- 9. Scenario decision --------------------------------------------------
   register('scenario_decision', function (el, data, ctx) {
     // config.scenario (texto), options con correct + feedback por opción
-    var html = header(data, data.config.scenario ? '<div class="me-scenario">' + block(data.config.scenario) + '</div>' : '');
+    var html = header(data, scenarioBox(data.config.scenario));
     html += '<div class="me-choices">';
     shuffle(data.options || [], data.id).forEach(function (o) {
       html += '<button class="me-btn me-option" data-id="' + esc(o.id) + '">' + rich(o.text) + '</button>';
@@ -1229,7 +1239,7 @@
     function save() { ctx.save({ picks: picks.slice(), idx: idx, done: done }); }
 
     function paint() {
-      var html = header(data, cfg.scenario ? '<div class="me-scenario">' + block(cfg.scenario) + '</div>' : '');
+      var html = header(data, scenarioBox(cfg.scenario));
       if (!n) { el.innerHTML = html; return; }
       html += '<div class="me-steps" role="group" aria-label="Decisiones del caso">' +
         '<ol class="me-steps-dots" aria-hidden="true">';
