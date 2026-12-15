@@ -248,8 +248,7 @@
     var ins = String(data.instructions || '').trim().replace(/^instrucciones\s*:\s*/i, '');
     var h = (data.prompt && String(data.prompt).trim() ? '<div class="me-prompt">' + block(data.prompt) + '</div>' : '') +
            (middle || '') +
-           (ins ? '<p class="me-instructions">' + (global.MEIcons ? global.MEIcons.svg('info') : '') +
-             '<span><strong>Instrucciones:</strong> ' + rich(ins) + '</span></p>' : '');
+           (ins ? '<p class="me-instructions"><strong>Instrucciones:</strong> ' + rich(ins) + '</p>' : '');
     // Envoltorio común: en las pantallas de actividad separa «lo que se pide» de la
     // zona de respuesta (styles.css, .me-it-head).
     return h ? '<div class="me-it-head">' + h + '</div>' : '';
@@ -1245,7 +1244,7 @@
         '<ol class="me-steps-dots" aria-hidden="true">';
       steps.forEach(function (s, i) {
         var o = picks[i] && optOf(s, picks[i]);
-        html += '<li class="' + (o ? (o.correct ? 'is-ok' : 'is-bad') : '') + (i === idx ? ' is-current' : '') + '"></li>';
+        html += '<li class="' + (o ? (o.correct ? 'is-ok' : 'is-bad') : '') + (i === idx ? ' is-current' : '') + '">' + (i + 1) + '</li>';
       });
       html += '</ol>';
       if (idx >= n) {

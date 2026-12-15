@@ -180,8 +180,9 @@ ese contrato; no conoce el tipo concreto.
   `.elpx` (`promptHeader`) sigue el mismo orden.
   **Diseño común de toda actividad** (pantallas `.me-screen-activity`): la interacción va
   en una tarjeta con borde; la cabecera (`.me-it-head`: enunciado algo mayor, situación
-  en recuadro con barra lateral y rótulo «Situación», instrucciones en letra menor con
-  icono «i») queda separada por un filete de la zona de respuesta. Así no se confunden
+  en recuadro con barra lateral y rótulo «Situación», instrucciones en letra menor) queda
+  separada de la zona de respuesta solo por espacio (sin icono ni filete: el autor los
+  descartó por recargar). Así no se confunden
   enunciado, planteamiento e instrucciones con lo que hay que contestar. La diferenciación visual de una pantalla evaluable (tarjeta
   amarilla en título+descripción de toda actividad, etiqueta «Evaluable» solo si puntúa) vive un nivel por encima, en el
   renderer de pantalla — ver `arquitectura-runtime.md`.
@@ -554,8 +555,9 @@ la respuesta (`buildTranscript` los trata como evaluables). Los tres degradan a 
 - **`scenario_steps`** — caso por decisiones. `config: { scenario?, steps: [{id, text,
   options: [{id, text, correct, feedback}]}] }`. La situación o pregunta de cada paso
   (`step.text`) se pinta en negrita (`.me-step-text`) y en el editor es un `<textarea>`
-  simple, sin barra de formato. Una decisión cada vez (puntos de progreso
-  arriba), opciones barajadas por `data.id + step.id`; al elegir se marca la opción y su
+  simple, sin barra de formato. Una decisión cada vez (arriba, círculos
+  numerados unidos por una línea: verde acierto, rojo fallo, anillo en el actual; leen
+  como un recorrido, no como puntos sueltos), opciones barajadas por `data.id + step.id`; al elegir se marca la opción y su
   comentario sale **en línea** (no en modal: el paso siguiente necesita el contexto) con
   «Siguiente decisión». Una respuesta por paso, sin `attempts`. Al terminar, resumen común
   `summaryCard()` (anillo `conic-gradient` con `--pct`, «X/N», mensaje por tramos).
