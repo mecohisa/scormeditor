@@ -556,15 +556,40 @@
       '<span class="me-review-tool"> Pulsa la nota para editarla.</span></p></div>';
   }
 
+  // Tipos de interacción que son actividad (el alumno resuelve algo). Fuera quedan
+  // los de solo presentación: accordion, tabs, flip_cards, timeline, flashcards,
+  // image_cards, before_after y html_embed (contenido a medida, sin contrato).
+  var ACTIVITY_TYPES = {
+    single_choice: 1, true_false: 1, multiple_choice: 1, image_choice: 1, slider: 1,
+    sort_steps: 1, match_pairs: 1, classification: 1, scenario_decision: 1,
+    scenario_steps: 1, decision_tree: 1, calculator: 1, case_practice: 1, hotspots: 1,
+    fill_blanks: 1, word_search: 1, crossword: 1, hidden_image: 1, az_quiz: 1, puzzle: 1,
+    video: 1
+  };
+  function isActivityInteraction(it) {
+    if (!it || !ACTIVITY_TYPES[it.type]) return false;
+    var c = it.config || {};
+    if (it.type === 'hotspots') return c.mode !== 'explore';       // explorar = informativa
+    if (it.type === 'calculator') return c.mode !== 'tool';         // calculadora libre
+    if (it.type === 'video') return (c.questions || []).length > 0; // solo vídeo con preguntas
+    return true;
+  }
+
   function render(container, screen, ctx) {
     var tpl = templates[screen.type] || templates.content;
     renderingTitle = (screen.title || '').trim();
     var html = tpl(screen, ctx);
     // Pantalla evaluable: la interacción puntúa (interaction.scored) y las
     // actividades cuentan para la nota (ctx.showScoredBadge, según score_source).
-    // Señal: título+descripción en tarjeta amarilla (clase .me-screen-scored, ver
-    // styles.css) con la etiqueta «Evaluable» dentro del título — ver más abajo.
+    // Señal: la etiqueta «Evaluable» dentro del título (clase .me-screen-scored),
+    // sobre la tarjeta amarilla de toda actividad (.me-screen-activity, styles.css).
     var isScored = !!(ctx && ctx.showScoredBadge && screen.interaction && screen.interaction.scored);
+    // Actividad (ejercicio que el alumno resuelve), puntúe o no: misma tarjeta
+    // amarilla e icono que la evaluable, pero sin la etiqueta «Evaluable». Así los
+    // cursos con la nota en Moodle (score_source 'final_test', actividades de
+    // práctica) también distinguen sus actividades. Las interacciones de solo
+    // presentación (acordeón, pestañas, tarjetas, línea de tiempo…) no son actividad.
+    var isActivity = isScored || isActivityInteraction(screen.interaction);
     // Pantalla marcada «pendiente de revisión» (screen.review.flagged): banner
     // superior + borde rojo grueso. Excepción deliberada a la invariante
     // «Vista estudiante = export» (ver CLAUDE.md) — estas pantallas nunca
@@ -598,7 +623,7 @@
     var body = narrationBlock(screen) + html +
       (screen.interaction ? '<section class="me-interaction" aria-label="Actividad"></section>' : '');
     container.innerHTML = '<article class="me-screen me-screen-' + esc(screen.type) +
-      (isScored ? ' me-screen-scored' : '') + (reviewFlagged ? ' me-screen-review' : '') +
+      (isActivity ? ' me-screen-activity' : '') + (isScored ? ' me-screen-scored' : '') + (reviewFlagged ? ' me-screen-review' : '') +
       (frameColor ? ' me-screen-framed' : '') + '">' +
       reviewBanner + crumb +
       (frameColor ? '<div class="me-frame" style="--me-frame:' + frameColor + '">' + frameRibbon + body + '</div>' : body) +
@@ -610,7 +635,7 @@
     // cual (ver guia-diseno-interacciones.md), la app compone esto en la Vista
     // estudiante (y por tanto en el export, misma fuente — ver CLAUDE.md), sin
     // tocar `screen.title` en course.json.
-    if (isScored) {
+    if (isActivity) {
       var titleH1 = container.querySelector('.me-screen > h1, .me-screen > .me-frame > h1');
       if (titleH1) {
         var icon = global.MEIcons ? global.MEIcons.svg('edit-3') : '';
@@ -619,7 +644,7 @@
         var yaRotulada = /^actividad\s*:/i.test(screen.title || '');
         titleH1.innerHTML =
           '<span class="me-h1-text"><span class="me-scored-prefix">' + icon + (yaRotulada ? '' : 'Actividad: ') + '</span>' +
-          titleH1.innerHTML + '</span><span class="me-scored-badge">Evaluable</span>';
+          titleH1.innerHTML + '</span>' + (isScored ? '<span class="me-scored-badge">Evaluable</span>' : '');
       }
     }
 

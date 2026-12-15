@@ -465,24 +465,30 @@ Tres tipos de bloque que el autor rellena con markdown normal y la carcasa maque
   red de seguridad. `max-width: 960px` para aprovechar pantallas grandes y el modo
   pantalla completa (formato clásico 960×540 de las herramientas de autor). En impresión
   se anulan flex y altura mínima (print.css).
-- **Pantalla evaluable — tarjeta amarilla, icono, prefijo y etiqueta, todo en el
-  título**: cuando `interaction.scored` es true y las actividades cuentan para la nota
-  (`ctx.showScoredBadge` desde app.js, `score_source !== 'final_test'`), `render()`
-  (renderer.js, flag `isScored`) añade la clase `.me-screen-scored` al `<article>` y
-  reescribe el `<h1>` ya renderizado (DOM, no toca `course.json`: el GPT/autor siguen
-  escribiendo el título del tema tal cual, sin anunciar el tipo — ver
-  `guia-diseno-interacciones.md`) con tres piezas:
-  - `.me-h1-text`: icono lápiz (`MEIcons.svg('edit-3')`, icons.js — mismo icono que
-    «Actividad ✏️» en la paleta corporativa) + `"Actividad: "` + el título original.
-  - `.me-scored-badge`: la píldora «Evaluable» (antes flotaba absoluta sobre toda la
-    tarjeta `.me-screen`; ahora vive **dentro** del `<h1>`, empujada al lado opuesto por
-    `display:flex` en `.me-screen-scored > h1`). Azul `--me-primary` diluido para que no
-    se funda con el amarillo.
-  - El propio `<h1>` y el `.me-prose` (descripción/`student_text`) se pintan como una
-    sola pieza visual —mismo amarillo corporativo de acción/actividad que los callouts
-    `::: reflect`/`case` (`--me-warn`, `#F4C910`), bordes que se tocan sin hueco
-    entre ambos—; el recurso visual (imagen/vídeo), si lo hay, queda **fuera** de la
-    tarjeta.
+- **Pantalla de actividad — tarjeta amarilla, icono y prefijo en el título; etiqueta
+  «Evaluable» solo si puntúa**: `render()` (renderer.js) distingue dos niveles.
+  - **Actividad** (`isActivity`): la interacción es un ejercicio que el alumno resuelve
+    (`ACTIVITY_TYPES` + `isActivityInteraction`), puntúe o no. Quedan fuera los tipos de
+    solo presentación (accordion, tabs, flip_cards, timeline, flashcards, image_cards,
+    before_after, html_embed), los `hotspots` en modo `explore`, la `calculator` en modo
+    `tool` y el `video` sin preguntas. Clase `.me-screen-activity` en el `<article>`.
+    **Por qué**: los cursos de empresa llevan la nota en Moodle (`score_source:
+    'final_test'`, actividades `scored: false`) y, si la tarjeta dependiera de puntuar,
+    sus actividades no se distinguirían del contenido.
+  - **Evaluable** (`isScored`): además `interaction.scored` y las actividades cuentan
+    para la nota (`ctx.showScoredBadge` desde app.js, `score_source !== 'final_test'`).
+    Añade `.me-screen-scored` y la píldora `.me-scored-badge` «Evaluable» (azul
+    `--me-primary` diluido para que no se funda con el amarillo).
+
+  En ambos casos se reescribe el `<h1>` ya renderizado (DOM, no toca `course.json`: el
+  GPT/autor siguen escribiendo el título del tema tal cual — ver
+  `guia-diseno-interacciones.md`): `.me-h1-text` = icono lápiz (`MEIcons.svg('edit-3')`)
+  + `"Actividad: "` (omitido si el título ya empieza así) + el título original. El `<h1>`
+  y el `.me-prose` (descripción/`student_text`) se pintan como una sola pieza —amarillo
+  corporativo `--me-warn` (`#F4C910`), como los callouts `::: reflect`/`case`—; sin
+  descripción, el título cierra la tarjeta solo (`:has`). El recurso visual queda
+  **fuera** de la tarjeta. El menú lateral sigue anteponiendo «Actividad: » solo a las
+  evaluables (`menuScreenLabel`, app.js).
 
   Es una señal a nivel de **pantalla**, no de interacción: `header()` en
   `interactions.js` (enunciado/`instructions` de la interacción en sí) no cambia, ver

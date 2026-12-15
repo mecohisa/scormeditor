@@ -260,11 +260,12 @@ body.me-author-on .me-review-note[role="button"]:focus-visible { background: col
 /* El <h1> recibe el foco por programa al cambiar de pantalla (A11Y.focusMain,
    tabindex=-1): no es un control, así que sin anillo de foco. */
 h1[tabindex="-1"]:focus { outline: none; }
-/* Pantalla evaluable (.me-screen-scored, ver renderer.js): título y descripción en
-   una tarjeta amarilla — mismo amarillo corporativo de acción/actividad que los
-   callouts ::: warn/reflect/case. Solo título+texto: el recurso visual (imagen/
-   vídeo), si lo hay, queda fuera de la tarjeta. */
-.me-screen-scored > h1, .me-screen-scored > .me-frame > h1 {
+/* Pantalla de actividad (.me-screen-activity, ver renderer.js; puntúe o no): título
+   y descripción en una tarjeta amarilla — mismo amarillo corporativo de acción/
+   actividad que los callouts ::: warn/reflect/case. Solo título+texto: el recurso
+   visual (imagen/vídeo), si lo hay, queda fuera de la tarjeta. La evaluable
+   (.me-screen-scored) añade solo la etiqueta «Evaluable» dentro del título. */
+.me-screen-activity > h1, .me-screen-activity > .me-frame > h1 {
   display: flex; align-items: flex-start; justify-content: space-between; flex-wrap: wrap;
   gap: .6rem;
   background: color-mix(in srgb, var(--me-warn, #F4C910) 20%, white);
@@ -277,14 +278,20 @@ h1[tabindex="-1"]:focus { outline: none; }
   display: inline-block; width: .68em; height: .68em; margin-right: .2em;
   vertical-align: -.05em;
 }
-.me-screen-scored .me-prose {
+.me-screen-activity .me-prose {
   background: color-mix(in srgb, var(--me-warn, #F4C910) 20%, white);
   border: 1px solid color-mix(in srgb, var(--me-warn, #F4C910) 45%, white);
   border-top: none; border-radius: 0 0 var(--me-radius) var(--me-radius);
   margin: 0 0 1.5rem; padding: .5rem 1.1rem .9rem;
 }
-.me-screen-scored .me-prose > :first-child { margin-top: 0; }
-.me-screen-scored .me-prose > :last-child { margin-bottom: 0; }
+.me-screen-activity .me-prose > :first-child { margin-top: 0; }
+.me-screen-activity .me-prose > :last-child { margin-bottom: 0; }
+/* Actividad sin descripción: el título cierra la tarjeta por sí solo. */
+.me-screen-activity > h1:not(:has(+ .me-prose)),
+.me-screen-activity > .me-frame > h1:not(:has(+ .me-prose)) {
+  border-bottom: 1px solid color-mix(in srgb, var(--me-warn, #F4C910) 45%, white);
+  border-radius: var(--me-radius); margin-bottom: 1.5rem; padding-bottom: .9rem;
+}
 /* Portada de unidad (cover): tratamiento hero — título grande centrado sobre una
    banda degradada suave del acento corporativo, contenida dentro de la tarjeta. */
 .me-cover { text-align: center; padding: clamp(1.5rem, 5vw, 3rem) 1.5rem; border-radius: 10px;
