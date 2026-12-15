@@ -648,6 +648,11 @@ video.me-video, .me-audio { width: 100%; height: auto; aspect-ratio: auto; }
 .me-interaction { margin-top: 1.5rem; }
 .me-prompt { font-weight: 600; }
 .me-instructions { color: var(--me-muted); }
+/* Enunciado y planteamiento admiten markdown de bloque (párrafos, listas): sin
+   márgenes sobrantes en el primer y último bloque. */
+.me-prompt > :first-child, .me-scenario > :first-child { margin-top: 0; }
+.me-prompt > :last-child, .me-scenario > :last-child { margin-bottom: 0; }
+.me-prompt { margin-bottom: .75rem; }
 .me-choices { border: none; padding: 0; margin: 0; display: grid; gap: .4rem; }
 .me-choice { display: flex; gap: .5rem; align-items: flex-start; padding: .5rem .6rem; border: 1px solid var(--me-border); border-radius: 6px; cursor: pointer; transition: border-color .15s ease, background .15s ease; }
 .me-choice:hover { border-color: var(--me-primary); }

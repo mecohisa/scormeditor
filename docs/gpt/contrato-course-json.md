@@ -642,7 +642,7 @@ Estructura común a TODAS:
   "id": "s05_i01",
   "type": "single_choice",
   "prompt": "Enunciado claro (la tarea/pregunta; vacío si no aporta).",
-  "instructions": "Solo la mecánica del componente; vacío si es evidente. Nunca repite el enunciado.",
+  "instructions": "Solo la mecánica del componente; vacío si es evidente. Nunca repite el enunciado. Sin el rótulo «Instrucciones:» (lo pone la carcasa, debajo del enunciado y del planteamiento).",
   "options": [],
   "config": {},
   "feedback": { "correct": "Texto de acierto.", "incorrect": "Texto de error.", "explanation": "Explicación pedagógica." },
@@ -680,12 +680,13 @@ Estructura común a TODAS:
   `{{diapositiva}}` del documento fuente, que manda incluso sobre esta regla (ver
   `marcas-autoria.md`).
 - **Formato dentro de los campos de interacción**: los campos de texto corto
-  (`prompt`, `instructions`, `scenario`, textos de `options`, `feedback.*`,
+  (`instructions`, textos de `options`, `feedback.*`,
   `front`/`back` de tarjetas, `title`/`label` de ítems) renderizan **solo**
   `**negrita**`, `*cursiva*` y `[enlaces](url)`; cualquier otro markdown (`## `,
   callouts `::: tipo`, listas `- `, saltos de párrafo) se muestra **literal** — no lo
   uses ahí. El markdown de bloque completo (párrafos, listas, encabezados) funciona
-  **solo** en los cuerpos largos: `body` de `accordion`/`tabs`/hitos de `timeline` y
+  **solo** en los cuerpos largos: `prompt` (enunciado) y `scenario` (planteamiento del
+  caso), `body` de `accordion`/`tabs`/hitos de `timeline` y
   `text` de `image_cards`.
 - `attempts`: intentos para comprobar la respuesta (def. `1`; `0` = ilimitados). Pon
   **`3`** en toda interacción evaluable que use intentos (`single_choice`,

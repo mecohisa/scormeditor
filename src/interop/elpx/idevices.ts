@@ -73,8 +73,13 @@ export function textIdevice(ideviceId: string, innerHtml: string): ElpxComponent
 /** Encabezado opcional de una interacción degradada (enunciado + instrucciones). */
 function promptHeader(it: Interaction, resolve: (s: string) => string): string {
   let h = ''
-  if (it.prompt && it.prompt.trim()) h += `<p><strong>${rich(it.prompt)}</strong></p>`
-  if (it.instructions && it.instructions.trim()) h += mdToHtml(it.instructions, resolve)
+  // Mismo orden que la carcasa: enunciado (markdown de bloque), planteamiento si lo
+  // hay y, al final, las instrucciones rotuladas «Instrucciones:».
+  if (it.prompt && it.prompt.trim()) h += `<div><strong>${mdToHtml(it.prompt, resolve)}</strong></div>`
+  const scenario = String((it.config as Record<string, unknown>)?.scenario || '').trim()
+  if (scenario) h += mdToHtml(scenario, resolve)
+  const ins = (it.instructions || '').trim().replace(/^instrucciones\s*:\s*/i, '')
+  if (ins) h += `<p><strong>Instrucciones:</strong> ${rich(ins)}</p>`
   return h
 }
 
@@ -597,7 +602,6 @@ export function degradeToTextHtml(
     case 'true_false':
     case 'scenario_decision':
     case 'multiple_choice':
-      if (cfg.scenario) body += mdToHtml(String(cfg.scenario), resolve)
       body += optionsList(it.options || [])
       break
     case 'image_choice':
@@ -689,7 +693,6 @@ export function degradeToTextHtml(
       body += `<div>${String(cfg.html || '')}</div>`
       break
     case 'scenario_steps':
-      if (cfg.scenario) body += mdToHtml(String(cfg.scenario), resolve)
       body += ((cfg.steps as Array<Record<string, unknown>>) || [])
         .map((st, i) =>
           `<h4>Decisión ${i + 1}</h4>` + mdToHtml(String(st.text || ''), resolve) +

@@ -522,7 +522,9 @@ El bloque cuenta una historia en 4 partes (no una pila plana de campos al mismo 
    opciones, y **eliminar** como icono discreto a la derecha (`.ed-it-del`) que confirma
    con `confirmDialog` solo si `interactionHasContent`.
 2. **Actividad** (siempre visible): Enunciado, Instrucciones y el
-   `InteractionConfigEditor` del tipo. Enunciado/Instrucciones nacen con la frase típica
+   `InteractionConfigEditor` del tipo. El Enunciado usa `RichTextArea` (4 líneas, con
+   formato: suele ser la pregunta o el planteamiento y ocupa varias líneas); las
+   Instrucciones siguen siendo un `<input>` de una línea (solo la mecánica). Enunciado/Instrucciones nacen con la frase típica
    del tipo (`defaultPrompt`/`defaultInstructions` del catálogo, homogeneidad y menos
    tecleo); el autor los sobrescribe libremente. Un enlace **«Usar texto habitual»** junto
    a cada campo (visible solo si el tipo tiene frase por defecto; no la tiene

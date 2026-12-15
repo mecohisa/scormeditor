@@ -172,8 +172,13 @@ ese contrato; no conoce el tipo concreto.
   `top`. Editable en `ScreenEditor`.
 - No hay coletilla `TYPE_LABELS` («Actividad/Interactivo») encabezando cada interacción
   (decisión del autor): la instrucción de cada ejercicio ya la da su
-  `prompt`/`instructions`. La diferenciación visual de una pantalla evaluable (tarjeta
-  amarilla en título+descripción, etiqueta «Evaluable») vive un nivel por encima, en el
+  `prompt`/`instructions`. `header(data, middle)` fija el orden en todos los tipos:
+  enunciado (`.me-prompt`, markdown de bloque vía `block()`), planteamiento si el tipo
+  lo tiene (`config.scenario` de `scenario_decision`/`scenario_steps`, `.me-scenario`) y,
+  al final, las instrucciones rotuladas «**Instrucciones:**» (el rótulo lo pone la
+  carcasa; si el autor ya lo escribió, se quita para no duplicarlo). El exportador
+  `.elpx` (`promptHeader`) sigue el mismo orden. La diferenciación visual de una pantalla evaluable (tarjeta
+  amarilla en título+descripción de toda actividad, etiqueta «Evaluable» solo si puntúa) vive un nivel por encima, en el
   renderer de pantalla — ver `arquitectura-runtime.md`.
 
 ## Notas por tipo

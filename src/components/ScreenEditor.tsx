@@ -636,7 +636,10 @@ export function ScreenEditor() {
                 «Usar texto habitual» rellena con la frase típica del tipo
                 (mismo texto que ya trae la interacción recién creada) — para
                 cuando el autor lo ha borrado o cambió de tipo sin dejarlo vacío. */}
-            <label className="ed-field"><span className="ed-field-label-row">
+            {/* Enunciado con editor de formato (negrita, listas, enlaces…): suele ser la
+                pregunta o el planteamiento de la actividad y a menudo ocupa varias líneas.
+                Es <div> y no <label>: un <label> alrededor del editor le roba los clics. */}
+            <div className="ed-field"><span className="ed-field-label-row">
               Enunciado
               {itRecipe!.defaultPrompt && (
                 <button type="button" className="ed-field-default-btn"
@@ -646,7 +649,8 @@ export function ScreenEditor() {
                 </button>
               )}
             </span>
-              <input value={it.prompt} onChange={(e) => setInteraction({ ...it, prompt: e.target.value })} /></label>
+              <RichTextArea key={`prompt-${id}`} rows={4} value={it.prompt}
+                onChange={(v) => setInteraction({ ...it, prompt: v })} /></div>
             <label className="ed-field"><span className="ed-field-label-row">
               Instrucciones
               {itRecipe!.defaultInstructions && (

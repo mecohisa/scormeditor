@@ -239,9 +239,16 @@
     m.querySelector('.me-fbmodal-close').focus();
   }
 
-  function header(data) {
-    return (data.prompt ? '<p class="me-prompt">' + rich(data.prompt) + '</p>' : '') +
-           (data.instructions ? '<p class="me-instructions">' + rich(data.instructions) + '</p>' : '');
+  // Cabecera de la interacción, siempre en este orden: enunciado (markdown de
+  // bloque: el editor lo escribe con formato, párrafos y listas), planteamiento
+  // si el tipo lo tiene (`middle`, p. ej. el escenario de un caso) y, al final,
+  // las instrucciones rotuladas «Instrucciones:» (si el autor ya lo escribió,
+  // no se duplica).
+  function header(data, middle) {
+    var ins = String(data.instructions || '').trim().replace(/^instrucciones\s*:\s*/i, '');
+    return (data.prompt && String(data.prompt).trim() ? '<div class="me-prompt">' + block(data.prompt) + '</div>' : '') +
+           (middle || '') +
+           (ins ? '<p class="me-instructions"><strong>Instrucciones:</strong> ' + rich(ins) + '</p>' : '');
   }
 
   // Puntero principal táctil (móvil/tableta). Decide las instrucciones de los
@@ -1148,8 +1155,7 @@
   // --- 9. Scenario decision --------------------------------------------------
   register('scenario_decision', function (el, data, ctx) {
     // config.scenario (texto), options con correct + feedback por opción
-    var html = header(data);
-    if (data.config.scenario) html += '<div class="me-scenario">' + rich(data.config.scenario) + '</div>';
+    var html = header(data, data.config.scenario ? '<div class="me-scenario">' + block(data.config.scenario) + '</div>' : '');
     html += '<div class="me-choices">';
     shuffle(data.options || [], data.id).forEach(function (o) {
       html += '<button class="me-btn me-option" data-id="' + esc(o.id) + '">' + rich(o.text) + '</button>';
@@ -1223,8 +1229,7 @@
     function save() { ctx.save({ picks: picks.slice(), idx: idx, done: done }); }
 
     function paint() {
-      var html = header(data);
-      if (cfg.scenario) html += '<div class="me-scenario">' + rich(cfg.scenario) + '</div>';
+      var html = header(data, cfg.scenario ? '<div class="me-scenario">' + block(cfg.scenario) + '</div>' : '');
       if (!n) { el.innerHTML = html; return; }
       html += '<div class="me-steps" role="group" aria-label="Decisiones del caso">' +
         '<ol class="me-steps-dots" aria-hidden="true">';
