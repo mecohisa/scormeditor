@@ -695,7 +695,7 @@ export function degradeToTextHtml(
     case 'scenario_steps':
       body += ((cfg.steps as Array<Record<string, unknown>>) || [])
         .map((st, i) =>
-          `<h4>Decisión ${i + 1}</h4>` + mdToHtml(String(st.text || ''), resolve) +
+          `<h4>Decisión ${i + 1}</h4>` + `<div><strong>${mdToHtml(String(st.text || ''), resolve)}</strong></div>` +
           optionsList((st.options as InteractionOption[]) || []))
         .join('')
       break

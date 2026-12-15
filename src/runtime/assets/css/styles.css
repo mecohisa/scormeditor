@@ -878,7 +878,8 @@ video.me-video, .me-audio { width: 100%; height: auto; aspect-ratio: auto; }
 .me-steps-dots li.is-current { box-shadow: 0 0 0 2px var(--me-surface), 0 0 0 4px var(--me-primary); }
 .me-step { animation: me-reveal .25s ease-out; }
 .me-step-count { margin: 0 0 .3rem; font-size: .8rem; font-weight: 700; letter-spacing: .03em; text-transform: uppercase; color: var(--me-muted); }
-.me-step-text { margin-bottom: .6rem; }
+/* Situación o pregunta de cada paso del caso: en negrita por defecto. */
+.me-step-text { margin-bottom: .6rem; font-weight: 700; }
 .me-step-text > :first-child { margin-top: 0; }
 .me-steps-next { display: block; margin: .8rem 0 0 auto; }
 .me-steps-restart { margin-top: .6rem; }

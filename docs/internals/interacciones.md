@@ -547,7 +547,9 @@ teleformación). Ninguno se narra más allá del enunciado: sus opciones/nodos d
 la respuesta (`buildTranscript` los trata como evaluables). Los tres degradan a texto en
 `.elpx` y tienen codec compacto propio en `state_codec.js`.
 - **`scenario_steps`** — caso por decisiones. `config: { scenario?, steps: [{id, text,
-  options: [{id, text, correct, feedback}]}] }`. Una decisión cada vez (puntos de progreso
+  options: [{id, text, correct, feedback}]}] }`. La situación o pregunta de cada paso
+  (`step.text`) se pinta en negrita (`.me-step-text`) y en el editor es un `<textarea>`
+  simple, sin barra de formato. Una decisión cada vez (puntos de progreso
   arriba), opciones barajadas por `data.id + step.id`; al elegir se marca la opción y su
   comentario sale **en línea** (no en modal: el paso siguiente necesita el contexto) con
   «Siguiente decisión». Una respuesta por paso, sin `attempts`. Al terminar, resumen común

@@ -895,8 +895,9 @@ export function InteractionConfigEditor({
             clone={(s) => ({ ...s, id: rid('st'), options: s.options.map((o) => ({ ...o, id: rid('o') })) })}
             render={(s, update) => (
               <div className="ed-stack">
-                <div className="ed-field"><span>Situación o pregunta de este paso</span>
-                  <RichTextArea rows={2} value={s.text} onChange={(v) => update({ ...s, text: v })} /></div>
+                {/* Texto simple: la carcasa ya lo pinta en negrita; el formato avanzado sobra. */}
+                <label className="ed-field"><span>Situación o pregunta de este paso</span>
+                  <textarea rows={2} value={s.text} onChange={(e) => update({ ...s, text: e.target.value })} /></label>
                 <ListEditor<StepItem['options'][number]>
                   title="Opciones"
                   items={s.options}
