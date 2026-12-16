@@ -5,6 +5,7 @@ import { saveCurrentProject } from './cloud/sync'
 import { initCloudSession } from './cloud/session'
 import { startCloudWatch } from './cloud/watch'
 import { forceTakeDocumentLock } from './cloud/locks'
+import { cloudErrorMessage } from './cloud/errors'
 import { confirmDialog } from './store/confirm'
 import { useCourseStore } from './store/courseStore'
 import { validateCourse } from './validation/validators'
@@ -71,7 +72,7 @@ export function App() {
       // rechazada sin manejar, en silencio para quien lo pulsaba.
       await confirmDialog({
         title: 'No se pudo tomar el control',
-        message: e instanceof Error ? e.message : String(e),
+        message: cloudErrorMessage(e),
         confirmLabel: 'Entendido',
         hideCancel: true,
       })

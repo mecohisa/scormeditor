@@ -16,6 +16,7 @@ import {
 import { listFolders, createFolder, renameFolder, deleteFolder, listMyFolderRoles } from '../cloud/folders'
 import { listMyRoles } from '../cloud/members'
 import { saveCurrentProject } from '../cloud/sync'
+import { cloudErrorMessage } from '../cloud/errors'
 import type { CloudOrganization, CloudDocument, CloudFolder, OrgRole, FolderRole } from '../cloud/types'
 import { buildProjectBlob, loadProjectFromBlob, clearLocalLink, persistToIndexedDb } from '../store/autosave'
 import { FolderAccessModal } from './FolderAccessModal'
@@ -298,7 +299,7 @@ export function CloudModal({ onClose }: { onClose: () => void }) {
         setMyFolderRoles(folderRoles)
         setOrgId(cloudOrgId && list.some((o) => o.id === cloudOrgId) ? cloudOrgId : (list[0]?.id ?? null))
       })
-      .catch((e) => setError(e instanceof Error ? e.message : String(e)))
+      .catch((e) => setError(cloudErrorMessage(e)))
       .finally(() => setBusy(false))
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [session])
@@ -337,7 +338,7 @@ export function CloudModal({ onClose }: { onClose: () => void }) {
     setBusy(true)
     setError(null)
     Promise.all([refreshDocs(orgId), listFolders(orgId).then(setFolders)])
-      .catch((e) => setError(e instanceof Error ? e.message : String(e)))
+      .catch((e) => setError(cloudErrorMessage(e)))
       .finally(() => setBusy(false))
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [orgId])
@@ -356,7 +357,7 @@ export function CloudModal({ onClose }: { onClose: () => void }) {
       // hasta la próxima vez que se abriera ☁ Nube.
       setMyFolderRoles(await listMyFolderRoles())
     } catch (e) {
-      setError(e instanceof Error ? e.message : String(e))
+      setError(cloudErrorMessage(e))
     } finally {
       setBusy(false)
     }
@@ -370,7 +371,7 @@ export function CloudModal({ onClose }: { onClose: () => void }) {
       await renameFolder(folderId, name)
       setFolders(await listFolders(orgId))
     } catch (e) {
-      setError(e instanceof Error ? e.message : String(e))
+      setError(cloudErrorMessage(e))
     } finally {
       setBusy(false)
     }
@@ -392,7 +393,7 @@ export function CloudModal({ onClose }: { onClose: () => void }) {
       setFolders(await listFolders(orgId))
       await refreshDocs(orgId)
     } catch (e) {
-      setError(e instanceof Error ? e.message : String(e))
+      setError(cloudErrorMessage(e))
     } finally {
       setBusy(false)
     }
@@ -428,7 +429,7 @@ export function CloudModal({ onClose }: { onClose: () => void }) {
       setOrgs(await listOrganizations())
       setOrgId(id)
     } catch (e) {
-      setError(e instanceof Error ? e.message : String(e))
+      setError(cloudErrorMessage(e))
     } finally {
       setBusy(false)
     }
@@ -453,7 +454,7 @@ export function CloudModal({ onClose }: { onClose: () => void }) {
       await persistToIndexedDb()
       onClose()
     } catch (e) {
-      setError(e instanceof Error ? e.message : String(e))
+      setError(cloudErrorMessage(e))
     } finally {
       setBusy(false)
     }
@@ -473,7 +474,7 @@ export function CloudModal({ onClose }: { onClose: () => void }) {
       await persistToIndexedDb()
       await refreshDocs(orgId)
     } catch (e) {
-      setError(e instanceof Error ? e.message : String(e))
+      setError(cloudErrorMessage(e))
     } finally {
       setBusy(false)
     }
@@ -493,7 +494,7 @@ export function CloudModal({ onClose }: { onClose: () => void }) {
       }
       if (orgId) await refreshDocs(orgId)
     } catch (e) {
-      setError(e instanceof Error ? e.message : String(e))
+      setError(cloudErrorMessage(e))
     } finally {
       setBusy(false)
     }
@@ -507,7 +508,7 @@ export function CloudModal({ onClose }: { onClose: () => void }) {
       await moveDocumentToFolder(documentId, folderId)
       await refreshDocs(orgId)
     } catch (e) {
-      setError(e instanceof Error ? e.message : String(e))
+      setError(cloudErrorMessage(e))
     } finally {
       setBusy(false)
     }
@@ -534,7 +535,7 @@ export function CloudModal({ onClose }: { onClose: () => void }) {
       }
       await refreshDocs(orgId)
     } catch (e) {
-      setError(e instanceof Error ? e.message : String(e))
+      setError(cloudErrorMessage(e))
     } finally {
       setBusy(false)
     }
@@ -550,7 +551,7 @@ export function CloudModal({ onClose }: { onClose: () => void }) {
       await saveCurrentProject()
       await refreshDocs(cloudOrgId)
     } catch (e) {
-      setError(e instanceof Error ? e.message : String(e))
+      setError(cloudErrorMessage(e))
     } finally {
       setBusy(false)
     }
@@ -567,7 +568,7 @@ export function CloudModal({ onClose }: { onClose: () => void }) {
       const linked = list.find((d) => d.id === cloudDocumentId)
       setCurrentFolderId(linked?.folder_id ?? null)
     } catch (e) {
-      setError(e instanceof Error ? e.message : String(e))
+      setError(cloudErrorMessage(e))
     } finally {
       setBusy(false)
     }
@@ -603,7 +604,7 @@ export function CloudModal({ onClose }: { onClose: () => void }) {
       useCourseStore.getState().setCloudVersion(version.id)
       await persistToIndexedDb()
     } catch (e) {
-      setError(e instanceof Error ? e.message : String(e))
+      setError(cloudErrorMessage(e))
     } finally {
       setBusy(false)
     }
@@ -869,7 +870,7 @@ export function CloudModal({ onClose }: { onClose: () => void }) {
                   )}
                 </div>
 
-                {error && <p className="ed-hint-warn">{error}</p>}
+                {error && <p className="ed-hint-warn" style={{ whiteSpace: 'pre-line' }}>{error}</p>}
 
                 {/* Explorador de carpetas: un solo nivel (sin subcarpetas). */}
                 {currentFolderId ? (

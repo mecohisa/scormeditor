@@ -3,6 +3,7 @@ import { saveProject as saveLocalProject, buildProjectBlob, persistToIndexedDb }
 import { uploadVersion } from './documents'
 import { confirmDialog } from '../store/confirm'
 import { useCloudSessionStore } from './session'
+import { cloudErrorMessage } from './errors'
 
 /**
  * Guarda el proyecto activo con el sistema que le corresponda — un único
@@ -36,7 +37,7 @@ export async function saveCurrentProject(): Promise<void> {
     } catch (e) {
       await confirmDialog({
         title: 'No se pudo subir a la nube',
-        message: `${e instanceof Error ? e.message : String(e)}\n\nTu trabajo sigue a salvo en este navegador; puedes reintentarlo cuando quieras (Ctrl+S o el indicador de guardado).`,
+        message: cloudErrorMessage(e, 'Tu trabajo sigue a salvo en este navegador; puedes reintentarlo cuando quieras (Ctrl+S o el indicador de guardado).'),
         confirmLabel: 'Entendido',
         hideCancel: true,
       })

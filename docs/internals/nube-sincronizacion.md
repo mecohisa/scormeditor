@@ -72,6 +72,14 @@ sistema manda; si el documento está `cloudStale` (ver debajo) no sube a ciegas,
 - El indicador «Subiendo…» de la Toolbar usa un flag **global** (`courseStore.cloudSyncing`,
   no local al componente) precisamente para que se refleje igual si lo dispara el propio
   auto-sync en segundo plano.
+- **Errores en lenguaje llano** (`cloudErrorMessage`, `src/cloud/errors.ts`): los fallos de
+  Supabase llegan en inglés técnico («new row violates row-level security policy»,
+  «Failed to fetch»…). Se traducen a qué ha pasado y qué hacer —sin permiso de edición en
+  la carpeta (RLS/403: pedir acceso de editor al owner), sesión caducada, sin conexión,
+  proyecto demasiado grande— con el texto original al final como «Detalle técnico» para
+  diagnosticar. Lo usan la subida (`sync.ts`), ☁ Nube (`CloudModal`) y «Tomar el control».
+  **Por qué**: una revisora con acceso de lector a la carpeta veía el error de RLS en
+  crudo y no sabía que le faltaba permiso.
 
 ## Detectar que hay una versión más reciente (`cloudStale`)
 `courseStore.cloudVersionId` guarda el id de `document_versions` que corresponde al
