@@ -1150,9 +1150,10 @@ preguntas.
 - `unit_id` es **obligatorio**, también en `final_test` (el esquema del editor lo
   exige): el id de una unidad existente. Si el test abarca todo el curso, pon la
   primera unidad (p. ej. `"u1"`).
-- Pregunta `type`: usa **`"single_choice"`** o **`"true_false"`**. (El renderizador
-  del test usa botones de opción única; `multiple_choice` se admite en el esquema
-  pero se comportaría como selección única, evítalo de momento.)
+- Pregunta `type`: **`"single_choice"`** (una correcta), **`"multiple_choice"`** (varias
+  correctas: se muestra con casillas y acierta solo si marca **todas** las correctas y
+  ninguna incorrecta) o **`"true_false"`**. Si la pregunta tiene más de una opción
+  correcta, usa siempre `multiple_choice`.
 - Para `true_false`, da dos opciones (`Verdadero`/`Falso`) con `correct`.
 - `one_question_per_screen` (opcional, def. `false`): el estudiante ve las preguntas
   de una en una con navegación Anterior/Siguiente en vez de todas seguidas. Es una

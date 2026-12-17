@@ -1194,8 +1194,7 @@
     for (i = 0; i < finalQs.length; i++) {
       var chosen = faIn[finalQs[i].id];
       if (chosen == null) { faChunks.push(''); continue; }
-      var oi = indexOfById(finalQs[i].options || [], chosen);
-      faChunks.push(oi < 0 ? '' : b36(oi));
+      faChunks.push(encodeFinalAnswer(finalQs[i], chosen));
     }
 
     return {
@@ -1208,6 +1207,34 @@
       attempts: b36(state.attempts || 0),
       finalScore: b36(state.finalScore || 0),
     };
+  }
+
+  // Respuesta de una pregunta del test final. Una respuesta: índice de la opción
+  // en base 36. Varias (multiple_choice, lista de ids): '*' + un bit por opción;
+  // el '*' no es un dígito base 36, así que un progreso guardado antes de que el
+  // test admitiera varias respuestas (índice suelto) se sigue leyendo.
+  function encodeFinalAnswer(q, chosen) {
+    var opts = q.options || [];
+    if (q.type === 'multiple_choice') {
+      var ids = [].concat(chosen);
+      var bits = opts.map(function (o) { return ids.indexOf(o.id) >= 0 ? 1 : 0; });
+      return bits.some(Boolean) ? '*' + packBits(bits) : '';
+    }
+    var oi = indexOfById(opts, chosen);
+    return oi < 0 ? '' : b36(oi);
+  }
+  function decodeFinalAnswer(q, raw) {
+    var opts = q.options || [], ids;
+    if (raw.charAt(0) === '*') {
+      var bits = unpackBits(raw.slice(1));
+      ids = opts.filter(function (o, i) { return !!bits[i]; }).map(function (o) { return o.id; });
+    } else {
+      var opt = opts[fromB36(raw)];
+      ids = opt ? [opt.id] : [];
+    }
+    if (!ids.length) return null;
+    if (q.type === 'multiple_choice') return ids;
+    return ids.length === 1 ? ids[0] : null;
   }
 
   function joinParts(parts) {
@@ -1512,7 +1539,11 @@
     }
     for (i = 0; i < finalQs.length; i++) {
       var qOpts = finalQs[i].options || [];
-      if (qOpts.length) state.finalAnswers[finalQs[i].id] = qOpts[qOpts.length - 1].id;
+      if (qOpts.length) {
+        state.finalAnswers[finalQs[i].id] = finalQs[i].type === 'multiple_choice'
+          ? qOpts.map(function (o) { return o.id; })
+          : qOpts[qOpts.length - 1].id;
+      }
     }
 
     var parts = encodeParts(state, course, 0);
@@ -1656,8 +1687,8 @@
           if (!faRaw[i]) continue;
           var curQ = currentFinalQById[refFinalQIds[i]];
           if (!curQ) continue;
-          var opt = (curQ.options || [])[fromB36(faRaw[i])];
-          if (opt) st.finalAnswers[curQ.id] = opt.id;
+          var ans = decodeFinalAnswer(curQ, faRaw[i]);
+          if (ans != null) st.finalAnswers[curQ.id] = ans;
         }
       }
       return st;

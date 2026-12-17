@@ -48,6 +48,15 @@ function cloneQuestion(q: QuizQuestion): QuizQuestion {
   return c
 }
 
+// Cambio de tipo. Al pasar de «Varias respuestas» a un tipo de una sola, se queda
+// la primera correcta: si no, el radio del editor mostraría una y el alumno
+// acertaría con cualquiera de las que siguieran marcadas.
+function withType(q: QuizQuestion, type: QuizQuestion['type']): QuizQuestion {
+  if (type === 'multiple_choice') return { ...q, type }
+  const first = q.options.findIndex((o) => o.correct)
+  return { ...q, type, options: q.options.map((o, i) => ({ ...o, correct: i === first })) }
+}
+
 export function FinalTestEditor() {
   const test = useCourseStore((s) => s.course.assessments.final_test)
   const setFinalTest = useCourseStore((s) => s.setFinalTest)
@@ -135,8 +144,9 @@ export function FinalTestEditor() {
             <div className="ed-row">
               <label className="ed-field">
                 <span>Tipo</span>
-                <select value={q.type} onChange={(e) => uq({ ...q, type: e.target.value as QuizQuestion['type'] })}>
+                <select value={q.type} onChange={(e) => uq(withType(q, e.target.value as QuizQuestion['type']))}>
                   <option value="single_choice">Opción única</option>
+                  <option value="multiple_choice">Varias respuestas</option>
                   <option value="true_false">Verdadero / Falso</option>
                 </select>
               </label>
@@ -162,7 +172,7 @@ export function FinalTestEditor() {
             </label>
 
             <ListEditor
-              title="Opciones (marca la correcta)"
+              title={q.type === 'multiple_choice' ? 'Opciones (marca todas las correctas)' : 'Opciones (marca la correcta)'}
               items={q.options}
               onChange={(options) => uq({ ...q, options })}
               addLabel="+ Añadir opción"
@@ -171,8 +181,13 @@ export function FinalTestEditor() {
               render={(o) => (
                 <>
                   <label className="ed-check" title="Correcta">
-                    <input type="radio" name={`correct-${q.id}`} checked={!!o.correct}
-                      onChange={() => uq({ ...q, options: q.options.map((x) => ({ ...x, correct: x.id === o.id })) })} />
+                    {q.type === 'multiple_choice' ? (
+                      <input type="checkbox" checked={!!o.correct}
+                        onChange={(e) => uq({ ...q, options: q.options.map((x) => (x.id === o.id ? { ...x, correct: e.target.checked } : x)) })} />
+                    ) : (
+                      <input type="radio" name={`correct-${q.id}`} checked={!!o.correct}
+                        onChange={() => uq({ ...q, options: q.options.map((x) => ({ ...x, correct: x.id === o.id })) })} />
+                    )}
                   </label>
                   <input className="ed-grow" value={o.text} placeholder="Texto de la opción"
                     onChange={(e) => uq({ ...q, options: q.options.map((x) => (x.id === o.id ? { ...x, text: e.target.value } : x)) })} />

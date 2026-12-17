@@ -1051,6 +1051,26 @@ ok(fullEncoded.length <= 4096, `el curso demo con TODO el progreso guardado supe
   })
 }
 
+// --- 12 bis) Test final con varias respuestas (multiple_choice) ---
+{
+  const opts = ['a', 'b', 'c', 'd'].map((id) => ({ id, text: id, correct: id === 'b' || id === 'd' }))
+  const mk = (type: string) => ({
+    modules: [], assessments: { final_test: { questions: [
+      { id: 'qm', type, points: 1, options: opts },
+      { id: 'qs', type: 'single_choice', points: 1, options: opts },
+    ] } },
+  })
+  const multi = mk('multiple_choice')
+  const st = { visited: {}, interactions: {}, results: {}, attempts: 1, finalScore: 50, finalAnswers: { qm: ['b', 'd'], qs: 'c' } }
+  const dec = StateCodec.decode(StateCodec.encode(st, multi), multi)
+  ok(deepEqual(dec.finalAnswers, st.finalAnswers), 'test final: varias respuestas deben sobrevivir al ciclo', JSON.stringify(dec.finalAnswers))
+  // Progreso guardado por un paquete que trataba la pregunta como de una respuesta.
+  const old = StateCodec.encode({ ...st, finalAnswers: { qm: 'b', qs: 'c' } }, mk('single_choice'))
+  const fromOld = StateCodec.decode(old, multi)
+  ok(deepEqual(fromOld.finalAnswers, { qm: ['b'], qs: 'c' }), 'test final: el índice suelto antiguo debe leerse como lista', JSON.stringify(fromOld.finalAnswers))
+  ok(fromOld.attempts === 1 && fromOld.finalScore === 50, 'test final: intentos y nota antiguos se conservan')
+}
+
 // --- 13) Informe final: antes/después en el curso demo y en el sintético ---
 {
   const estimateDemo = StateCodec.estimateSuspendSize(course)

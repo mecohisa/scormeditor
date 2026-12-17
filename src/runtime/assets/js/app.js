@@ -1826,6 +1826,17 @@
     return 'Te ' + (remaining === 1 ? 'queda 1 intento' : 'quedan ' + remaining + ' intentos') + ' para mejorar el test.';
   }
 
+  // Pregunta del test con varias respuestas (casillas): su respuesta es una LISTA
+  // de ids y acierta solo si coincide con el conjunto de correctas, igual que la
+  // interacción multiple_choice. En las demás la respuesta es un único id.
+  function isMultiQ(q) { return q.type === 'multiple_choice'; }
+  function isRightAnswer(q, chosen) {
+    var good = (q.options || []).filter(function (o) { return o.correct; }).map(function (o) { return o.id; });
+    if (!isMultiQ(q)) return good.indexOf(chosen) >= 0;
+    var ids = [].concat(chosen);
+    return ids.length === good.length && ids.every(function (id) { return good.indexOf(id) >= 0; });
+  }
+
   function renderFinalTest(content, screen) {
     var test = COURSE.assessments.final_test;
     var saved = STATE.finalAnswers || {};
@@ -1864,12 +1875,14 @@
       html += '</div></div><p class="me-final-prog sr-only" aria-live="polite"></p>';
     }
     questions.forEach(function (q, qi) {
-      html += '<fieldset class="me-q" data-qi="' + qi + '"' + (paged && qi > 0 ? ' hidden' : '') + '><legend>' + (qi + 1) + '. ' + rich(q.prompt) + '</legend>';
+      var multi = isMultiQ(q), savedIds = [].concat(saved[q.id] == null ? [] : saved[q.id]);
+      html += '<fieldset class="me-q" data-qi="' + qi + '"' + (paged && qi > 0 ? ' hidden' : '') + '><legend>' + (qi + 1) + '. ' + rich(q.prompt) +
+        (multi ? '<span class="me-choice-hint me-q-hint">Marca todas las que correspondan.</span>' : '') + '</legend>';
       // Opciones barajadas (determinista por id de pregunta); V/F conserva su orden.
       var shownOpts = q.type === 'true_false' ? (q.options || []) : global.Interactions.shuffle(q.options || [], q.id);
       shownOpts.forEach(function (o) {
-        var checked = saved[q.id] === o.id ? ' checked' : '';
-        html += '<label class="me-choice"><input type="radio" name="q-' + esc(q.id) + '" value="' + esc(o.id) + '"' + checked + (exhausted ? ' disabled' : '') + '> <span>' + rich(o.text) + '</span></label>';
+        var checked = savedIds.indexOf(o.id) >= 0 ? ' checked' : '';
+        html += '<label class="me-choice"><input type="' + (multi ? 'checkbox' : 'radio') + '" name="q-' + esc(q.id) + '" value="' + esc(o.id) + '"' + checked + (exhausted ? ' disabled' : '') + '> <span>' + rich(o.text) + '</span></label>';
       });
       html += '<div class="me-feedback" data-q="' + esc(q.id) + '" role="status" aria-live="polite" hidden></div></fieldset>';
     });
@@ -2076,8 +2089,7 @@
         var chosen = answers[q.id];
         var box = content.querySelector('.me-feedback[data-q="' + q.id + '"]');
         if (chosen != null) {
-          var opt = (q.options || []).filter(function (o) { return o.id === chosen; })[0];
-          var ok = !!(opt && opt.correct);
+          var ok = isRightAnswer(q, chosen);
           if (ok) got += q.points || 1;
           verdicts[q.id] = ok;
           box.className = 'me-feedback ' + (ok ? 'is-ok' : 'is-error');
@@ -2137,8 +2149,8 @@
       if (allowed > 0 && (STATE.attempts || 0) >= allowed) return;
       var answers = {}, answered = 0, firstMissing = -1;
       questions.forEach(function (q, qi) {
-        var sel = content.querySelector('input[name="q-' + q.id + '"]:checked');
-        if (sel) { answers[q.id] = sel.value; answered++; }
+        var sel = [].slice.call(content.querySelectorAll('input[name="q-' + q.id + '"]:checked')).map(function (i) { return i.value; });
+        if (sel.length) { answers[q.id] = isMultiQ(q) ? sel : sel[0]; answered++; }
         else if (firstMissing < 0) firstMissing = qi;
       });
       if (answered < questions.length) { A11Y.announce('Responde a todas las preguntas.'); showQ(firstMissing); return; }

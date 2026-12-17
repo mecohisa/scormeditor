@@ -195,7 +195,7 @@ export async function buildElpx(courseWithDrafts: Course, assets: AssetMap = {})
       // Reutiliza el conversor de preguntas de opción (interacción sintética).
       const synthetic: Interaction = {
         id: 'final_' + q.id,
-        type: 'single_choice',
+        type: q.type === 'multiple_choice' ? 'multiple_choice' : 'single_choice',
         prompt: q.prompt,
         instructions: '',
         options: q.options,

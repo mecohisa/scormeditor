@@ -1112,6 +1112,7 @@ video.me-video, .me-audio { width: 100%; height: auto; aspect-ratio: auto; }
 .me-fc-summary { text-align: center; padding: 1rem; background: color-mix(in srgb, var(--me-accent) 12%, white); border-radius: 10px; }
 .me-q { border: 1px solid var(--me-border); border-radius: 6px; padding: .75rem; margin-bottom: .75rem; }
 .me-q legend { font-weight: 600; padding: 0 .25rem; }
+.me-q-hint { display: block; font-weight: 400; margin: .15rem 0 0; }
 /* Test final paginado (una pregunta por pantalla) */
 .me-final-prog { color: var(--me-muted); font-weight: 600; margin: 0 0 .5rem; }
 .me-final-nav { display: flex; gap: .5rem; align-items: center; flex-wrap: wrap; }

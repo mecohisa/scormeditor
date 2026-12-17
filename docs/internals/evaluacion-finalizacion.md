@@ -160,7 +160,9 @@ de `progressSnapshot()` (app.js), que reutiliza `computeScore`/`requiredScreens`
 las hay: el cierre del paquete SCORM va lo último de todo, después incluso de
 Resultados (ver `arquitectura-runtime.md`). Añade:
 - **Test final** `__final__` (si `assessments.final_test` tiene preguntas):
-  `renderFinalTest()` pinta el formulario; al **Comprobar test**, feedback por pregunta
+  `renderFinalTest()` pinta el formulario (radios, o casillas con el aviso «Marca todas
+  las que correspondan» si la pregunta es `multiple_choice`, que solo acierta con **todas
+  las correctas y ninguna más**, sin puntuación parcial); al **Comprobar test**, feedback por pregunta
   y guarda `STATE.results.__final__`. Las **opciones de cada pregunta se barajan**
   (`Interactions.shuffle`, determinista por `q.id`; `true_false` mantiene V/F); las
   preguntas conservan su orden. Seguro para restaurar: las respuestas se guardan por id. No hay texto fijo de instrucciones: solo

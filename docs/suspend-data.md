@@ -51,7 +51,11 @@ prueba de troceado ciego).
   `decode(segmento, interaction)`); si no tiene uno, cae automáticamente al
   fallback JSON genérico (funciona, pero gasta más espacio).
 - **`finalAnswers`**: un segmento por pregunta con el índice de la opción
-  elegida (orden de autor de `question.options`), o vacío si no se respondió.
+  elegida (orden de autor de `question.options`), o vacío si no se respondió. En
+  las de varias respuestas (`multiple_choice`, `STATE.finalAnswers[id]` es una lista
+  de ids) es `*` + un bit por opción; un índice suelto sin `*` en una de estas
+  preguntas (progreso de un paquete que las mostraba con una sola respuesta) se lee
+  como lista de una opción.
 - Todo el contenido va en ASCII imprimible: los pocos puntos por los que
   puede viajar texto libre real (lo que escribe el alumno en `az_quiz`, el
   JSON de estado de `html_embed`, el fallback JSON genérico) se escapa

@@ -722,9 +722,10 @@ expandidos):
   id de la pregunta **y de cada opción** (el grupo de radios usa `correct-${q.id}` y el
   runtime guarda por id de opción — duplicar identidades los rompería). Eliminar con
   contenido pide confirmación (`confirmRemove`).
-- **Opciones también con ListEditor** (reordenar/duplicar/eliminar): el radio «correcta»
-  exclusivo se mantiene; el `clone` de opción pone `correct: false` para no acabar con
-  dos correctas.
+- **Opciones también con ListEditor** (reordenar/duplicar/eliminar): radio «correcta»
+  exclusivo, o casillas si el tipo es «Varias respuestas» (`multiple_choice`); el `clone`
+  de opción pone `correct: false` para no acabar con dos correctas. Al pasar de «Varias
+  respuestas» a un tipo de una sola se conserva solo la primera correcta (`withType`).
 - Cabecera con contador vivo «N preguntas · M puntos» junto a la nota mínima.
 - `blankQuestion`/prerrelleno de objetivo (`uncoveredObjectives`) sin cambios respecto a
   lo descrito arriba.

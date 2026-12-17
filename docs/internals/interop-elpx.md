@@ -51,7 +51,8 @@ bloque de contenido (iDevice `text` con el `student_text` convertido a HTML +
 el recurso visual) y, si la hay, un bloque con la interacción (helper
 `addScreenPage`, común a pantallas de módulo y de unidad).
 El **test final** va como página raíz con una pregunta `quick-questions` por
-bloque; **glosario** y **bibliografía**, como páginas raíz de texto.
+bloque (las de varias respuestas, como texto con las correctas marcadas, igual que la
+interacción `multiple_choice`); **glosario** y **bibliografía**, como páginas raíz de texto.
 **No incluido**: `course.intro_screens`/`closing_screens` (pantallas sueltas de
 introducción/cierre de TODO el paquete, sin módulo) no tienen página propia en
 el `.elpx` — limitación conocida, sin página raíz natural donde colgarlas.
