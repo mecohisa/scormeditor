@@ -468,6 +468,20 @@ interactions.forEach((it, i) => {
       ok(dec.picks[0] === first.options[1].id && dec.picks[1] === null && dec.idx === 1 && dec.done === false,
         `codec directo [${it.type}]: picks/idx/done no coinciden`)
     }
+    if (it.type === 'fill_blanks' && it.interaction.config.mode !== 'type') {
+      // Opciones propias por hueco: lo guardado antes de añadirlas se sigue leyendo igual,
+      // y con más de 35 opciones en total (2 dígitos por hueco) no se pierde nada.
+      const mk = (n: number, own?: string[][]) => ({ ...it.interaction, config: {
+        text: Array.from({ length: n }, (_, i) => `x [[r${i}]]`).join(' '), distractors: ['c1'], ...(own ? { blank_distractors: own } : {}) } })
+      const own = (n: number) => Array.from({ length: n }, (_, i) => [`a${i}`, `b${i}`, `c${i}`])
+      const before = { values: ['r0', 'c1'], attempts: 1, correct: false }
+      ok(deepEqual(decodeDetail(it.type, encodeDetail(it.type, before, mk(2)), mk(2, own(2))), before), 'fill_blanks: añadir opciones propias altera lo guardado')
+      for (const n of [2, 12]) {
+        const values = Array.from({ length: n }, (_, i) => (i === 0 ? '' : i % 2 ? `b${i}` : `r${i}`))
+        const d = decodeDetail(it.type, encodeDetail(it.type, { values, correct: false, attempts: 2 }, mk(n, own(n))), mk(n, own(n)))
+        ok(deepEqual(d, { values, attempts: 2, correct: false }), `fill_blanks: opciones propias con ${n} huecos no hace round-trip`)
+      }
+    }
     if (it.type === 'fill_blanks') {
       // El detalle de un modo no se lee con la config del otro (el autor cambió de modo).
       const other = { ...it.interaction, config: { ...it.interaction.config, mode: it.interaction.config.mode === 'type' ? undefined : 'type' } }

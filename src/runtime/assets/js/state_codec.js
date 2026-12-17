@@ -517,11 +517,16 @@
     var m;
     while ((m = re.exec(text)) !== null) answers.push(m[1].trim());
     var pool = [];
-    answers.concat((it.config || {}).distractors || []).forEach(function (t) {
-      t = String(t).trim();
+    // Las opciones propias de cada hueco (blank_distractors) van al FINAL: así
+    // añadirlas a una actividad ya publicada no mueve los índices guardados.
+    var own = (it.config || {}).blank_distractors;
+    own = Array.isArray(own) ? own : [];
+    answers.concat((it.config || {}).distractors || [], Array.prototype.concat.apply([], own)).forEach(function (t) {
+      t = String(t == null ? '' : t).trim();
       if (t && pool.indexOf(t) === -1) pool.push(t);
     });
-    return { answers: answers, pool: pool };
+    // Dígitos base36 por hueco: con opciones propias el pool puede pasar de 35.
+    return { answers: answers, pool: pool, width: own.length && pool.length > 35 ? 2 : 1 };
   }
   // Modo escrito (config.mode === 'type'): detalle = { ok: [acierto por hueco],
   // correct, attempts } — nunca el texto del alumno. Primer trozo '!' + un
@@ -536,11 +541,12 @@
         return packChunks(['!' + detail.ok.map(function (x) { return x ? '1' : '0'; }).join(''), b36(detail.attempts || 0)]);
       }
       if (!detail || !detail.values || detail.values.length !== meta.answers.length) return null;
-      if (meta.pool.length > 35) return null;
+      if (meta.pool.length > (meta.width === 2 ? 1295 : 35)) return null;
       var digits = '';
       for (var i = 0; i < detail.values.length; i++) {
         var idx = meta.pool.indexOf(detail.values[i]);
-        digits += idx < 0 ? '.' : b36(idx);
+        var d = idx < 0 ? '.' : b36(idx);
+        digits += meta.width === 2 && d.length < 2 ? (idx < 0 ? '.' : '0') + d : d;
       }
       return packChunks([digits, b36(detail.attempts || 0)]);
     },
@@ -556,12 +562,12 @@
         var ok = bits.split('').map(function (c) { return c === '1'; });
         return { ok: ok, attempts: fromB36(p[1]), correct: ok.length > 0 && ok.every(Boolean) };
       }
-      if (p[0].length !== meta.answers.length) return null;
+      if (p[0].length !== meta.answers.length * meta.width) return null;
       var values = [];
       var correct = meta.answers.length > 0;
-      for (var i = 0; i < p[0].length; i++) {
-        var c = p[0].charAt(i);
-        var v = c === '.' ? '' : (meta.pool[fromB36(c)] || '');
+      for (var i = 0; i < meta.answers.length; i++) {
+        var c = p[0].substr(i * meta.width, meta.width);
+        var v = c.charAt(0) === '.' ? '' : (meta.pool[fromB36(c)] || '');
         values.push(v);
         if (v !== meta.answers[i]) correct = false;
       }

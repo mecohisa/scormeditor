@@ -2292,9 +2292,17 @@ export const sampleCourse: Course = {
                 "options": [],
                 "config": {
                   "text": "El curso se guarda como un archivo [[.scormproj]], y se exporta como un [[SCORM ZIP]] para subirlo al LMS.",
-                  "distractors": [
-                    ".docx",
-                    ".elpx"
+                  "blank_distractors": [
+                    [
+                      ".docx",
+                      ".elpx",
+                      ".pdf"
+                    ],
+                    [
+                      "PDF",
+                      "vídeo",
+                      "documento de Word"
+                    ]
                   ]
                 },
                 "feedback": {

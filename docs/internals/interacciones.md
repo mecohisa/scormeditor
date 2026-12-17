@@ -268,10 +268,19 @@ que suena solo **al clicarla** — nunca al restaurar estado ni por adelantado.
 
 ### `fill_blanks` (evaluable)
 `config.text` con huecos `[[respuesta]]` + `config.distractors` opcional. Cada hueco →
-`<select>` con pool barajado (determinista, `shuffle` por id). Comprobar marca cada
+`<select>` con **4 opciones como mucho** barajadas (determinista, `shuffle` por id). Comprobar marca cada
 select `.is-right`/`.is-wrong`; intentos y restauración como `choiceFactory`
 (`{values, correct, attempts}`). Validadores: `FB_NO_BLANKS` (sin huecos) y feedback
 obligatorio. Campo Intentos visible en el editor.
+- **Opciones propias de cada hueco** (`config.blank_distractors`: una lista por hueco, en
+  el orden del texto): es lo que traen las actividades nuevas. Sin lista propia (o sin la
+  clave, como en los proyectos antiguos), el hueco toma 3 de la común: cifras con cifras,
+  distractores antes que otras respuestas. El límite rige también para los proyectos
+  antiguos al volver a exportarlos (decisión del usuario: una lista común crece con los
+  huecos y se hace ilegible); no afecta al progreso guardado, que se codifica contra la
+  lista completa. La regla está en `blankOptions` (carcasa) y en
+  `src/schema/fillBlanks.ts` (editor y `.elpx`). Al editar el texto, `realignBlankLists`
+  mantiene cada lista con su hueco.
 - **Modo escrito** (`config.mode: 'type'`; ausente = desplegables, así que los proyectos
   existentes no cambian): cada hueco es un `<input>` y vale cualquiera de las
   alternativas `[[a|b]]` comparadas con `normAnswer` (minúsculas, sin tildes, espacios

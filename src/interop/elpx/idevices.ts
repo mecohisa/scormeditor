@@ -15,6 +15,7 @@
  * El texto del usuario se escapa siempre (misma invariante anti-XSS que la
  * carcasa) antes de convertir su markdown ligero.
  */
+import { blankDistractors } from '../../schema/fillBlanks'
 import type { Interaction, InteractionOption } from '../../schema/course.schema'
 import type { ElpxComponent } from './types'
 import { esc, rich, stripInline, mdToHtml } from './mdToHtml'
@@ -226,13 +227,15 @@ export function crosswordIdevice(it: Interaction, id: string): ElpxComponent {
 // ---------------------------------------------------------------------------
 
 /**
- * Traduce el texto de `fill_blanks` (huecos `[[respuesta]]`, distractores en
- * `config.distractors`) al formato de eXe (`@@respuesta|distr1|distr2@@`).
+ * Traduce el texto de `fill_blanks` (huecos `[[respuesta]]`, distractores comunes o los
+ * propios de cada hueco) al formato de eXe (`@@respuesta|distr1|distr2@@`).
  */
-function toCompleteText(text: string, distractors: string[]): string {
+function toCompleteText(text: string, distractors: string[], own: string[][] | null): string {
   const extra = distractors.filter(Boolean)
+  const perBlank = own && blankDistractors(text, own, extra)
+  let n = 0
   return String(text || '').replace(/\[\[(.+?)\]\]/g, (_m, answer) => {
-    const parts = [String(answer).trim(), ...extra]
+    const parts = [String(answer).trim(), ...(perBlank ? perBlank[n++] : extra)]
     return '@@' + parts.join('|') + '@@'
   })
 }
@@ -243,7 +246,8 @@ export function completeIdevice(it: Interaction, id: string): ElpxComponent {
   // «@@a|b@@» significa en eXe al escribir; no lleva distractores.
   const typed = it.config?.mode === 'type'
   const distractors = typed ? [] : ((it.config?.distractors as string[]) || []).map((d) => String(d || '').trim())
-  const completeText = toCompleteText(raw, distractors)
+  const own = it.config?.blank_distractors
+  const completeText = toCompleteText(raw, distractors, typed ? null : Array.isArray(own) ? own : [])
   const htmlText = '<p>' + esc(completeText).replace(/@@(.+?)@@/g, (m) => m) + '</p>'
   const data = {
     typeGame: 'Completa',

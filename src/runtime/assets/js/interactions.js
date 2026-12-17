@@ -2277,8 +2277,9 @@
 
   // --- 13. Rellenar huecos (fill_blanks) --------------------------------------
   // config.text contiene huecos [[respuesta correcta]]; cada hueco se renderiza
-  // como <select> cuyo pool de opciones son todas las respuestas + distractores
-  // (config.distractors), barajadas de forma determinista.
+  // como <select> con la correcta y 3 opciones falsas como mucho, barajadas de
+  // forma determinista: las propias del hueco (config.blank_distractors) o las que
+  // se toman de la lista común de respuestas + config.distractors (blankOptions).
   // Con config.mode === 'type' el hueco es un campo de texto: el alumno escribe
   // la respuesta y vale cualquiera de las alternativas [[a|b]] (sin distinguir
   // mayúsculas, tildes ni espacios de más). Sin `mode` (proyectos antiguos y
@@ -2317,9 +2318,35 @@
       t = String(t).trim();
       if (t && pool.indexOf(t) === -1) pool.push(t);
     });
+    var own = (data.config || {}).blank_distractors;
     pool = shuffle(pool.map(function (t) { return { id: t }; }), data.id).map(function (x) { return x.id; });
 
-    var optionsHtml = pool.map(function (t) { return '<option value="' + esc(t) + '">' + esc(t) + '</option>'; }).join('');
+    function optionTag(t) { return '<option value="' + esc(t) + '">' + esc(t) + '</option>'; }
+    // Nunca más de 4 opciones por hueco: la correcta + 3 falsas. Salen de la lista
+    // propia del hueco (config.blank_distractors) o, si no tiene, de la común:
+    // primero las de su misma clase (cifras con cifras), distractores antes que
+    // respuestas de otros huecos, empezando cada hueco por un sitio distinto para
+    // que no repitan las mismas. Misma regla en src/schema/fillBlanks.ts.
+    function blankOptions(i) {
+      function clean(list) {
+        var out = [];
+        (list || []).forEach(function (t) {
+          t = String(t == null ? '' : t).trim();
+          if (t && t !== answers[i] && out.indexOf(t) === -1) out.push(t);
+        });
+        return out;
+      }
+      var wrong = clean(Array.isArray(own) ? own[i] : null);
+      if (!wrong.length) {
+        if (pool.length <= 4) return pool;
+        var from = function (list) { var k = i % (list.length || 1); return list.slice(k).concat(list.slice(0, k)); };
+        var numeric = /\d/.test(answers[i]);
+        var common = clean(from((data.config || {}).distractors || []).concat(from(answers)));
+        wrong = common.filter(function (t) { return /\d/.test(t) === numeric; })
+          .concat(common.filter(function (t) { return /\d/.test(t) !== numeric; }));
+      }
+      return shuffle([answers[i]].concat(wrong.slice(0, 3)), data.id + ':' + i);
+    }
     // Alternativas válidas por hueco (solo en modo escrito se trocea por «|»).
     var alts = answers.map(function (a) {
       var l = typed ? a.split('|').map(function (x) { return x.trim(); }).filter(Boolean) : [a];
@@ -2340,7 +2367,7 @@
           ' autocomplete="off" spellcheck="false" maxlength="' + Math.min(80, longest + 20) + '" size="' + Math.min(30, longest + 2) + '">' +
           '<span class="me-blank-sol" hidden></span>' + mark + ctxSpan
         : '<select class="me-blank" data-i="' + i + '"' + lbl + desc + '>' +
-          '<option value="">…</option>' + optionsHtml + '</select>' + mark + ctxSpan;
+          '<option value="">…</option>' + blankOptions(i).map(optionTag).join('') + '</select>' + mark + ctxSpan;
       // Reemplazo por función: el texto del autor puede contener «$&», «$1»…
       body = body.replace('@@BLANK' + i + '@@', function () { return blankHtml; });
     });
@@ -2433,7 +2460,16 @@
     var restored = ctx.state && (typed ? ctx.state.ok : ctx.state.values);
     if (restored) {
       if (typed) restored.forEach(function (ok, i) { if (selects[i]) selects[i].value = ok ? alts[i][0] : ''; });
-      else restored.forEach(function (v, i) { if (selects[i]) selects[i].value = v; });
+      else restored.forEach(function (v, i) {
+        if (!selects[i]) return;
+        selects[i].value = v;
+        // Lo que eligió el alumno ya no está entre las opciones del hueco (el autor
+        // las cambió): se añade, para que siga viendo su respuesta.
+        if (v && selects[i].value !== v) {
+          selects[i].insertAdjacentHTML('beforeend', optionTag(v));
+          selects[i].value = v;
+        }
+      });
       attempts = ctx.state.attempts || 0;
       if (typeof ctx.state.correct === 'boolean') {
         correct = ctx.state.correct;

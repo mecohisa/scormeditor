@@ -349,6 +349,7 @@ export const INTERACTION_RECIPES: InteractionRecipe[] = [
     supportsAttempts: true,
     defaultPrompt: 'Completa el texto con la palabra correcta.',
     defaultInstructions: 'Elige una opción para cada hueco y pulsa Comprobar.',
+    seed: () => ({ config: { blank_distractors: [] } }),
   },
   {
     type: 'case_practice',

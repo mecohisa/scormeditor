@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react'
 import type { Interaction, InteractionOption } from '../schema/course.schema'
 import { useCourseStore } from '../store/courseStore'
+import { MAX_BLANK_DISTRACTORS, blankAnswers, blankDistractors, realignBlankLists } from '../schema/fillBlanks'
 import { RichTextArea } from './RichTextArea'
 import { FileButton } from './FileButton'
 import { HotspotZonesModal, type HotspotSpot } from './HotspotZonesModal'
@@ -581,11 +582,12 @@ export function InteractionConfigEditor({
       const fbParts = fbText.split(/\[\[(.+?)\]\]/g)
       const fbBlanks = (fbParts.length - 1) / 2
       const fbTyped = cfg.mode === 'type'
+      const fbOwn: string[][] | null = !fbTyped && Array.isArray(cfg.blank_distractors) ? cfg.blank_distractors : null
       return (
         <>
           <label className="ed-field"><span>El alumno responde…</span>
             <select value={fbTyped ? 'type' : 'select'} onChange={(e) => setConfig({ mode: e.target.value === 'type' ? 'type' : undefined })}>
-              <option value="select">Eligiendo en un desplegable (respuestas + distractores)</option>
+              <option value="select">Eligiendo en un desplegable</option>
               <option value="type">Escribiendo la respuesta (admite alternativas)</option>
             </select>
           </label>
@@ -596,7 +598,10 @@ export function InteractionConfigEditor({
             </span>
             <textarea rows={4} value={fbText}
               placeholder="El SCORM exportado se sube a [[Moodle]] como paquete [[ZIP]]."
-              onChange={(e) => setConfig({ text: e.target.value })} />
+              onChange={(e) => setConfig({
+                text: e.target.value,
+                ...(fbOwn ? { blank_distractors: realignBlankLists(fbText, e.target.value, fbOwn) } : {}),
+              })} />
           </label>
           {fbText.trim() !== '' && (
             <>
@@ -607,13 +612,40 @@ export function InteractionConfigEditor({
                 {fbBlanks === 1 ? '1 hueco' : `${fbBlanks} huecos`}
                 {fbTyped
                   ? ' · al corregir no cuentan mayúsculas, tildes ni espacios de más'
-                  : ` · ${distractors.length === 1 ? '1 distractor' : `${distractors.length} distractores`}`}
+                  : ` · ${MAX_BLANK_DISTRACTORS + 1} opciones como mucho en cada uno`}
                 {fbBlanks === 0 && ' — escribe al menos un [[hueco]] para que haya ejercicio.'}
               </p>
             </>
           )}
-          {!fbTyped && <ListEditor
-            title="Distractores (opciones falsas añadidas a los desplegables; opcional)"
+          {!fbTyped && (
+            <label className="ed-field"><span>Opciones de los desplegables</span>
+              <select value={fbOwn ? 'own' : 'common'}
+                onChange={(e) => setConfig({
+                  blank_distractors: e.target.value === 'own' ? blankDistractors(fbText, [], distractors) : undefined,
+                })}>
+                <option value="own">Las escribo para cada hueco</option>
+                <option value="common">Automáticas, a partir de una lista común</option>
+              </select>
+            </label>
+          )}
+          {fbOwn && blankAnswers(fbText).map((answer, i) => (
+            <div className="ed-field" key={i}>
+              <span>Opciones falsas del hueco {i + 1}: <strong>{answer}</strong></span>
+              <div className="ed-row">
+                {Array.from({ length: MAX_BLANK_DISTRACTORS }, (_, k) => (
+                  <input key={k} value={fbOwn[i]?.[k] ?? ''} placeholder="Opción falsa"
+                    aria-label={`Opción falsa ${k + 1} del hueco ${i + 1}`}
+                    onChange={(e) => setConfig({
+                      blank_distractors: blankAnswers(fbText).map((_a, j) =>
+                        Array.from({ length: MAX_BLANK_DISTRACTORS }, (_b, m) =>
+                          j === i && m === k ? e.target.value : fbOwn[j]?.[m] ?? '')),
+                    })} />
+                ))}
+              </div>
+            </div>
+          ))}
+          {!fbTyped && !fbOwn && <ListEditor
+            title="Opciones falsas comunes (cada desplegable toma 3 como mucho, de aquí y de las otras respuestas; opcional)"
             items={distractors.map((t) => ({ text: t }))}
             onChange={(next) => setConfig({ distractors: next.map((d) => d.text) })}
             create={() => ({ text: '' })}

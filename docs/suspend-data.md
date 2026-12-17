@@ -182,6 +182,10 @@ ASCII; sobrestimaba el peor caso real varias veces):
   incorrectas al límite de su `maxlength` (`Math.min(120, Math.max(40,
   respuesta.length + 10))`, nunca por debajo de la propia respuesta
   correcta).
+- **`fill_blanks` en desplegables**: un dígito base36 por hueco, índice en la lista de
+  respuestas + `distractors` + `blank_distractors`. Las propias de cada hueco van al final
+  para que añadirlas no mueva los índices ya guardados; si con ellas la lista pasa de 35,
+  son dos dígitos por hueco.
 - **`fill_blanks` en modo escrito**: solo un bit de acierto por hueco, nunca
   el texto (primer trozo `!` + `1`/`0` por hueco; `!` no es dígito base36, así
   que no se confunde con el formato de desplegables, y si el autor cambia de

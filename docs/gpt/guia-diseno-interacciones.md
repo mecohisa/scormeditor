@@ -574,7 +574,7 @@ rápido para elegir el tipo:
 | Objetivo cognitivo | Interacción sugerida | Evalúa |
 |---|---|---|
 | Recordar/identificar | `single_choice`, `true_false` | Sí |
-| Recordar terminología en contexto | `fill_blanks` (huecos `[[...]]`; `mode: "type"` para escribir sin pista) | Sí |
+| Recordar terminología en contexto | `fill_blanks` (huecos `[[...]]`, máximo 4 opciones por hueco con `blank_distractors`; `mode: "type"` para escribir sin pista) | Sí |
 | Comprender relaciones | `classification`; `match_pairs` con moderación | Sí |
 | Conocer un proceso | `timeline` (presentarlo); `scenario_steps` o `single_choice` (comprobarlo) | No / Sí |
 | Cronología / evolución por fases | `timeline` | No |

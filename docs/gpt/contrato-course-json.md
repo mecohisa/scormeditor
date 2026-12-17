@@ -930,18 +930,22 @@ completa al ver todas. No usa `correct` ni `feedback`:
 
 **`fill_blanks`** — completar huecos (evaluable). `config.text` con cada respuesta
 correcta entre dobles corchetes `[[...]]`; el runtime convierte cada hueco en un
-desplegable cuyas opciones son todas las respuestas + `config.distractors`
-(opcional). El validador exige al menos un hueco y feedback:
+desplegable. **Da a cada hueco sus propias opciones falsas** en
+`config.blank_distractors`: una lista por hueco, en el orden del texto, con **2 o 3**
+opciones cada una (con la correcta, **nunca más de 4**), del mismo tipo que la respuesta
+(cifras con cifras) y claramente falsas en ese hueco. El validador exige al menos un
+hueco y feedback. (Sin `blank_distractors`, el runtime elige 3 de una lista común formada por
+`config.distractors` y las demás respuestas: formato antiguo, no lo uses en contenido nuevo.)
 ```json
 "config": {
   "text": "El paquete SCORM se sube a [[Moodle]] en formato [[ZIP]].",
-  "distractors": ["PDF", "Wordpress"]
+  "blank_distractors": [["WordPress", "Drive"], ["PDF", "DOCX", "MP4"]]
 }
 ```
 **Respuesta escrita** (`config.mode: "type"`): el alumno **escribe** cada hueco en vez
 de elegirlo. Varias respuestas válidas con `|` dentro del hueco (`[[EPI|equipo de
 protección individual]]`); al corregir no cuentan mayúsculas, tildes ni espacios de
-más. **Sin `distractors`** en este modo. Úsalo para términos que el alumno debe
+más. **Sin `blank_distractors` ni `distractors`** en este modo. Úsalo para términos que el alumno debe
 recordar sin pista (no reconocer), con respuestas cortas e inequívocas. Sin `mode`
 (lo habitual) son desplegables y ahí `|` es texto literal:
 ```json

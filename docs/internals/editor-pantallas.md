@@ -603,7 +603,9 @@ tipo actual se marca (`.ed-recipe.is-current`). Lo abren dos caminos del `Screen
 
 ### Vista previa de configuración
 - **`fill_blanks`**: bajo el textarea, preview trivial (`.ed-fb-preview`) que pinta los
-  `[[huecos]]` como chips `<mark>` + contador «N huecos · M distractores».
+  `[[huecos]]` como chips `<mark>` + contador. «Opciones de los desplegables» elige entre
+  escribirlas para cada hueco (3 casillas; al cambiar a este modo se rellenan con las que ya
+  se veían) y automáticas a partir de la lista común.
 - **Descartado por decisión del autor**: la mini-preview de pantalla con el runtime real
   (`ScreenMiniPreview`, curso sintético + iframe) se retiró por redundante con la pestaña
   «Vista estudiante»; y la preview sandbox en vivo de `html_embed` (`EmbedPreview`) se

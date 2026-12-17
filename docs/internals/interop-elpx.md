@@ -63,7 +63,7 @@ el `.elpx` — limitación conocida, sin página raíz natural donde colgarlas.
 |---|---|---|
 | `word_search` | `word-search` | nativo (DataGame cifrado) |
 | `crossword` | `crossword` | nativo (cifrado) |
-| `fill_blanks` | `complete` | nativo (cifrado); huecos `[[x]]` → `@@x|distractores@@` |
+| `fill_blanks` | `complete` | nativo (cifrado); huecos `[[x]]` → `@@x|distractores@@` (3 como mucho, misma regla que la carcasa) |
 | `single_choice`, `true_false`, `scenario_decision` | `quick-questions` | nativo (cifrado); `solution` es 1-based |
 | `match_pairs` | `relate` | nativo (plano); label de `config.groups` ↔ `text` de la opción |
 | `flip_cards`, `flashcards` | `flipcards` | nativo (plano); front→`eText`, back→`eTextBk` |

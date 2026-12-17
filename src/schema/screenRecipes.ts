@@ -402,7 +402,7 @@ export const SCREEN_RECIPES: ScreenRecipe[] = [
     description: 'Completar un texto con las palabras que faltan.',
     group: 'practica',
     type: 'content',
-    extras: () => ({ interaction: makeInteraction('fill_blanks') }),
+    extras: () => ({ interaction: makeInteraction('fill_blanks', { config: { blank_distractors: [] } }) }),
   },
   {
     key: 'scenario',
