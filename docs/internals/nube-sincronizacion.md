@@ -234,10 +234,15 @@ nube con un `.scormproj` local) pantalla a pantalla, emparejando por contenido l
 elementos de las listas para no confundir una inserción con muchos cambios. Sirve para ver
 qué se ha cambiado a mano en la nube sobre un proyecto generado fuera.
 
-Escritura: `crear-carpeta`, `mover-carpeta`, `renombrar-carpeta`, `mover`, `mover-todo` y `subir` (documentos nuevos). Solo
-**simulan** salvo que se añada `--si`, y **no hay ninguna orden que borre**: para sustituir
-un curso, lo anterior se mueve a una subcarpeta «OLD» y después se sube lo nuevo, así
-nunca se pierde una versión ni su historial. No mueven un documento que otra persona tenga
+Escritura: `crear-carpeta`, `mover-carpeta`, `renombrar-carpeta`, `mover`, `mover-todo`, `subir` (documentos nuevos),
+`actualizar` (versión nueva de un documento que ya está) y `limpiar`. Solo **simulan** salvo que
+se añada `--si`. Ninguna borra documentos: un retoque se sube con `actualizar` y, si se sustituye
+un curso entero, lo anterior se mueve antes a una subcarpeta «OLD». `actualizar` exige la versión
+de partida (`--base`) y registra la siguiente con su número exacto, de modo que la clave única
+rechaza la subida si alguien ha guardado entretanto. `limpiar` sí **borra versiones**, sin
+vuelta atrás: cada una es un ZIP completo y el auto-sync crea muchas; deja la última de cada día
+y 7 como máximo (criterio del usuario), y siempre la más reciente. Es manual, carpeta a carpeta.
+ No mueven un documento que otra persona tenga
 bloqueado, y tras cada `subir` se descarga el ZIP y se compara con el local. Un `UPDATE` sin
 permiso no da error con RLS (afecta a 0 filas), por eso se piden las filas de vuelta.
 
@@ -245,7 +250,7 @@ Entra con una cuenta propia por **email + contraseña** (`NUBE_EMAIL`/`NUBE_PASS
 `.env`, sin prefijo `VITE_`), porque el enlace mágico no sirve para un proceso sin buzón.
 Para escribir hace falta además un rol en el equipo, como cualquier persona: «Editor» más
 el acceso a cada carpeta, o «Owner» para llegar a todas. Con «Owner» el servidor sí dejaría
-purgar, así que no borrar depende de que el script no tenga esa orden. La lectura global es
+purgar documentos, así que no hacerlo depende de que el script no tenga esa orden. La lectura global es
 aparte: la cuenta está en `scormeditor.global_readers`, una
 tabla interna que, como `org_creators`, solo se gestiona desde el SQL Editor y no aparece
 en la app. Sus políticas son **solo de SELECT** (organizaciones, membresías, carpetas,

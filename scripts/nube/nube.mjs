@@ -6,8 +6,8 @@
  * Supabase e inscrita en `scormeditor.global_readers` (ver supabase/schema.sql):
  * lee todas las organizaciones sin ser miembro de ninguna. Para ESCRIBIR necesita además que
  * el propietario la añada al equipo (☁ Nube): «Editor» más acceso a cada carpeta, u «Owner».
- * La barrera real es RLS en el servidor. Aquí no hay ninguna orden que borre: lo sustituido se
- * mueve a otra carpeta. Las órdenes de escritura solo SIMULAN salvo que se añada `--si`.
+ * La barrera real es RLS en el servidor. Ningún documento se borra desde aquí; lo único que se
+ * borra son versiones antiguas, con `limpiar`. Las órdenes de escritura solo SIMULAN salvo que se añada `--si`.
  *
  * Credenciales en `.env` (nunca en el chat ni en la línea de órdenes):
  *   VITE_SUPABASE_URL, VITE_SUPABASE_ANON_KEY   (ya existen, las usa el editor)
@@ -31,6 +31,9 @@
  *   node scripts/nube/nube.mjs mover "<título>" "<carpeta destino>" [--de "<carpeta>"] [--si]
  *   node scripts/nube/nube.mjs mover-todo "<carpeta origen>" "<carpeta destino>" [--si]
  *   node scripts/nube/nube.mjs subir "<carpeta>" <fichero.scormproj> [...] [--si]    (documentos nuevos)
+ *   node scripts/nube/nube.mjs actualizar "<carpeta>" --base <nº> <fichero.scormproj> [...] [--si]
+ *        (versión nueva de documentos que ya están; --base = versión de la nube de la que parte el fichero)
+ *   node scripts/nube/nube.mjs limpiar "<carpeta>" [--si]      (BORRA versiones: deja la última de cada día, 7 como máximo)
  *   En versiones, descargar y diff, --de "<carpeta>" distingue títulos repetidos.
  *   Una subcarpeta se indica con su ruta: "CURSO / OLD".
  */
@@ -44,6 +47,7 @@ const RAIZ = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..')
 const CACHE = join(RAIZ, '.nube')
 const SCHEMA = 'scormeditor'
 const BUCKET = 'scormeditor-projects'
+const MAX_VERSIONES = 7 // días de historial que conserva `limpiar`
 
 // ---------------------------------------------------------------- entorno
 function leerEnv() {
@@ -419,15 +423,31 @@ async function moverDoc(sb, d, carpeta) {
   if (filas.length !== 1 || filas[0].folder_id !== carpeta.id) fallo(`Sin permiso para mover «${d.title}» (hace falta «Editor» en las dos carpetas).`)
 }
 
+/** Alguien con el documento abierto seguiría trabajando sobre lo anterior: no se toca. */
+async function exigirLibre(sb, user, ctx, d) {
+  const bloqueo = await q(sb.rpc('get_document_lock', { p_document_id: d.id }))
+  if (bloqueo?.length && bloqueo[0].holder_id !== user.id) fallo(`«${d.title}» lo está editando ${quien(ctx, bloqueo[0].holder_id)}.`)
+}
+
 /** Igual que `createCloudDocument` (src/cloud/documents.ts): fila, ZIP y versión. */
 async function subirNuevo(sb, carpeta, fichero, title, slug) {
-  const datos = readFileSync(fichero)
   const doc = await q(sb.from('documents').insert({ org_id: carpeta.org_id, folder_id: carpeta.id, title, course_slug: slug }).select().single())
+  await subirVersion(sb, carpeta, doc, title, fichero)
+}
+
+/** Con `numero`, la versión se registra con ese número exacto: si alguien ha guardado entretanto,
+ *  la clave única (documento, número) la rechaza y no se pisa nada. */
+async function subirVersion(sb, carpeta, doc, title, fichero, numero) {
+  const datos = readFileSync(fichero)
   const id = crypto.randomUUID()
   const ruta = `${carpeta.org_id}/${doc.id}/${id}.zip`
   const { error } = await sb.storage.from(BUCKET).upload(ruta, datos, { contentType: 'application/zip', upsert: false })
-  if (error) fallo(`«${title}» quedó creado SIN contenido (${doc.id}): ${error.message}`)
-  await q(sb.from('document_versions').insert({ id, document_id: doc.id, storage_path: ruta, size_bytes: datos.length }))
+  if (error) fallo(`«${title}»: no se pudo subir el contenido (${doc.id}): ${error.message}`)
+  const { error: e1 } = await sb.from('document_versions').insert({ id, document_id: doc.id, storage_path: ruta, size_bytes: datos.length, ...(numero ? { version_no: numero } : {}) })
+  if (e1) {
+    await sb.storage.from(BUCKET).remove([ruta]) // el ZIP recién subido, que ninguna versión usa
+    fallo(`«${title}»: no se registró la versión${e1.code === '23505' ? ' porque alguien ha guardado otra entretanto' : ''}: ${e1.message}`)
+  }
   const { data, error: e2 } = await sb.storage.from(BUCKET).download(ruta)
   if (e2 || !Buffer.from(await data.arrayBuffer()).equals(datos)) fallo(`«${title}»: lo subido no coincide con el fichero local.`)
 }
@@ -437,7 +457,8 @@ async function escribir(sb, user, ctx, orden, args) {
   const opcion = (n) => (args.includes(n) ? args[args.indexOf(n) + 1] ?? fallo(`Falta la carpeta tras ${n}.`) : null)
   const de = opcion('--de')
   const en = opcion('--en')
-  const a = args.filter((x, k) => !['--si', '--de', '--en'].includes(x) && !['--de', '--en'].includes(args[k - 1]))
+  const base = Number(opcion('--base'))
+  const a = args.filter((x, k) => !['--si', '--de', '--en', '--base'].includes(x) && !['--de', '--en', '--base'].includes(args[k - 1]))
   const hecho = (t) => console.log(`${si ? '✓' : '(simulación)'} ${t}`)
   if (orden === 'crear-carpeta') {
     if (!a[0]) fallo('Indica el nombre de la carpeta.')
@@ -474,6 +495,50 @@ async function escribir(sb, user, ctx, orden, args) {
     }
     return
   }
+  if (orden === 'actualizar') {
+    const carpeta = buscarCarpeta(ctx, a[0])
+    if (!Number.isInteger(base) || base < 1) fallo('Indica con --base la versión de la nube de la que parten los ficheros.')
+    const plan = []
+    for (const f of a.slice(1)) {
+      if (!existsSync(f)) fallo(`No existe ${f}`)
+      const { course } = await abrirProyecto(f)
+      const docs = ctx.docs.filter((d) => d.folder_id === carpeta.id && norm(d.title) === norm(course.course.title))
+      if (docs.length !== 1 || plan.some((p) => p.d === docs[0])) fallo(`«${course.course.title}»: ${docs.length ? 'está repetido' : 'no está'} en «${carpeta.name}».`)
+      const u = (await versiones(sb, docs[0].id)).at(-1)
+      if (u.version_no !== base) fallo(`«${docs[0].title}» va por la v${u.version_no} (${quien(ctx, u.created_by)}, ${fecha(u.created_at)}), no por la v${base}.`)
+      await exigirLibre(sb, user, ctx, docs[0])
+      plan.push({ f, d: docs[0] })
+    }
+    if (!plan.length) fallo('Indica al menos un fichero .scormproj.')
+    for (const { f, d } of plan) {
+      if (si) await subirVersion(sb, carpeta, d, d.title, f, base + 1)
+      hecho(`«${d.title}»: v${base} → v${base + 1}`)
+    }
+    return
+  }
+  if (orden === 'limpiar') {
+    const carpeta = buscarCarpeta(ctx, a[0])
+    let n = 0, bytes = 0
+    for (const d of ctx.docs.filter((x) => x.folder_id === carpeta.id)) {
+      const vs = await versiones(sb, d.id)
+      const porDia = new Map() // de más antigua a más reciente: queda la última de cada día
+      for (const v of vs) porDia.set(new Date(v.created_at).toLocaleDateString('sv-SE'), v)
+      const quedan = new Set([...porDia.values()].slice(-MAX_VERSIONES))
+      const sobran = vs.filter((v) => !quedan.has(v))
+      if (!quedan.has(vs.at(-1))) fallo(`«${d.title}»: la última versión no puede sobrar.`)
+      if (!sobran.length) continue
+      if (si) {
+        const { data, error } = await sb.storage.from(BUCKET).remove(sobran.map((v) => v.storage_path))
+        if (error || data.length !== sobran.length) fallo(`«${d.title}»: solo se borraron ${data?.length ?? 0} de ${sobran.length} ficheros. ${error?.message ?? ''}`)
+        const filas = await q(sb.from('document_versions').delete().in('id', sobran.map((v) => v.id)).select('id'))
+        if (filas.length !== sobran.length) fallo(`«${d.title}»: solo se quitaron ${filas.length} de ${sobran.length} versiones.`)
+      }
+      n += sobran.length
+      bytes += sobran.reduce((t, v) => t + v.size_bytes, 0)
+      hecho(`«${d.title}»: ${vs.length} versiones → ${quedan.size} (${[...quedan].map((v) => `v${v.version_no} ${new Date(v.created_at).toLocaleDateString('es-ES', { day: 'numeric', month: 'numeric' })}`).join(', ')})`)
+    }
+    return hecho(`${n} versiones borradas en «${rutaCarpeta(ctx, carpeta.id)}», ${kb(bytes)} libres`)
+  }
   const destino = buscarCarpeta(ctx, a[1])
   let docs
   if (orden === 'mover-todo') {
@@ -481,11 +546,7 @@ async function escribir(sb, user, ctx, orden, args) {
     docs = ctx.docs.filter((d) => d.folder_id === origen.id)
   } else docs = [buscarDoc(de ? { ...ctx, docs: ctx.docs.filter((d) => d.folder_id === buscarCarpeta(ctx, de).id) } : ctx, a[0])]
   if (docs.some((d) => d.folder_id === destino.id)) fallo('Origen y destino son la misma carpeta.')
-  for (const d of docs) {
-    // Alguien con el documento abierto seguiría guardando en él: no se mueve.
-    const bloqueo = await q(sb.rpc('get_document_lock', { p_document_id: d.id })).catch(() => [])
-    if (bloqueo?.length && bloqueo[0].holder_id !== user.id) fallo(`«${d.title}» lo está editando ${quien(ctx, bloqueo[0].holder_id)}.`)
-  }
+  for (const d of docs) await exigirLibre(sb, user, ctx, d)
   for (const d of docs) {
     if (si) await moverDoc(sb, d, destino)
     hecho(`mover «${d.title}»: ${rutaCarpeta(ctx, d.folder_id)} → ${destino.name}`)
@@ -525,7 +586,7 @@ async function main() {
 
   const ctx = await contexto(sb)
 
-  if (['crear-carpeta', 'mover-carpeta', 'renombrar-carpeta', 'mover', 'mover-todo', 'subir'].includes(orden)) return escribir(sb, user, ctx, orden, args)
+  if (['crear-carpeta', 'mover-carpeta', 'renombrar-carpeta', 'mover', 'mover-todo', 'subir', 'actualizar', 'limpiar'].includes(orden)) return escribir(sb, user, ctx, orden, args)
 
   if (orden === 'listar') {
     const filtro = norm(args.join(' '))
