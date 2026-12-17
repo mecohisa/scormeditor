@@ -31,8 +31,12 @@ así que un cambio en `schema.sql` no surte efecto hasta que se ejecuta a mano a
   `documents` / `document_versions` / `document_locks`.
 - **Versiones inmutables**: cada subida (`uploadVersion`) es un ZIP completo nuevo en
   Storage (bucket `scormeditor-projects`) + una fila en `document_versions`; nunca se
-  sobrescribe ni se genera un diff. Se conservan todas — el único borrado es manual y
-  en firme (`purgeDocument`, papelera aparte con `documents.deleted_at`). Esta
+  sobrescribe ni se genera un diff. Se conservan todas mientras exista el documento: al
+  eliminarlo pasa a la papelera (`documents.deleted_at`) y a los `TRASH_DAYS` (30) días se
+  borra en firme (`purgeExpiredTrash`), o antes a mano (`purgeDocument`). El vaciado lo hace
+  en segundo plano el editor de un `owner` al abrir ☁ Nube —Postgres no puede borrar los ZIP
+  de Storage—, así que si no entra ningún owner, espera. La caducidad se mide con la hora del
+  servidor (emisión de la sesión), no con el reloj del ordenador. Esta
   inmutabilidad es la razón de que el bloqueo de edición pueda permitirse ser informal
   (ver más abajo): aunque dos personas suban «a la vez», nunca se pierde ningún
   contenido, solo quedan dos versiones en el historial.
@@ -197,6 +201,10 @@ que el `owner` hasta que este concede acceso explícito.
   inalcanzable.
 - **No se borra una carpeta con subcarpetas**: `parent_folder_id` es `on delete cascade`, así
   que el servidor se las llevaría y dejaría sus proyectos sin carpeta. Lo impide el cliente.
+- **Borrar una carpeta con proyectos** los manda a la **papelera** (`trashDocuments`) y luego
+  borra la carpeta, tras un aviso con el número de proyectos recontado en ese momento. Si
+  alguno no se puede marcar, la carpeta no se borra. Al restaurarlos aparecen sin carpeta
+  (la suya ya no existe), así que desde entonces solo los ve el `owner`.
 - **Ciclos**: el servidor no los comprueba; `folderMoveTargets` no ofrece como destino la
   propia carpeta ni nada de lo que contiene.
 - Los desplegables («Mover a…», carpeta de subida) muestran la **ruta completa**, porque un

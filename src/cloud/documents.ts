@@ -138,6 +138,20 @@ export async function trashDocument(documentId: string): Promise<void> {
   if (error) throw error
 }
 
+/** Varios a la papelera de una vez. Si alguno no se pudo marcar (RLS lo omite sin dar error), falla. */
+export async function trashDocuments(documentIds: string[]): Promise<void> {
+  if (!documentIds.length) return
+  const supabase = await requireSupabase()
+  const { data, error } = await supabase
+    .from('documents')
+    .update({ deleted_at: new Date().toISOString() })
+    .in('id', documentIds)
+    .select('id')
+  if (error) throw error
+  if (data.length < documentIds.length)
+    throw new Error('No se han podido eliminar todos los proyectos de la carpeta, así que la carpeta no se ha borrado. Los eliminados están en la papelera.')
+}
+
 /** Documentos en la papelera de una organización, más recientes primero. */
 export async function listTrashedDocuments(orgId: string): Promise<CloudDocument[]> {
   const supabase = await requireSupabase()
@@ -180,4 +194,37 @@ export async function purgeDocument(documentId: string): Promise<void> {
   }
   const { error } = await supabase.from('documents').delete().eq('id', documentId)
   if (error) throw error
+}
+
+/** Días que un proyecto pasa en la papelera antes de borrarse en firme. */
+export const TRASH_DAYS = 30
+
+/** Hora del servidor (la de emisión de la sesión, como mucho una hora atrasada): el
+ *  borrado en firme no puede depender del reloj de este ordenador. */
+async function serverNow(): Promise<number | null> {
+  const supabase = await requireSupabase()
+  const { data } = await supabase.auth.getSession()
+  const payload = data.session?.access_token.split('.')[1]
+  if (!payload) return null
+  const iat = JSON.parse(atob(payload.replace(/-/g, '+').replace(/_/g, '/'))).iat
+  return typeof iat === 'number' ? iat * 1000 : null
+}
+
+/**
+ * Borra en firme lo que lleva más de `TRASH_DAYS` en la papelera. La lanza el editor de
+ * un owner al abrir ☁ Nube: Postgres no puede borrar los ZIP de Storage por su cuenta.
+ * Lo que falle se reintenta la próxima vez.
+ */
+export async function purgeExpiredTrash(orgId: string): Promise<void> {
+  const now = await serverNow()
+  if (now === null) return
+  const limit = now - TRASH_DAYS * 86_400_000
+  for (const d of await listTrashedDocuments(orgId)) {
+    if (!d.deleted_at || Date.parse(d.deleted_at) >= limit) continue
+    try {
+      await purgeDocument(d.id)
+    } catch (e) {
+      console.warn('[nube] No se pudo vaciar de la papelera', d.id, e)
+    }
+  }
 }

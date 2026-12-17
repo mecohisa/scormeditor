@@ -36,8 +36,9 @@ export async function moveFolder(folderId: string, parentId: string | null): Pro
   if (error) throw error
 }
 
-/** Borra la carpeta; sus documentos NO se borran, quedan sin carpeta (ver `documents.folder_id ON DELETE SET NULL`).
- *  Sus subcarpetas SÍ caerían en cascada: quien llama comprueba antes que no tenga. */
+/** Borra solo la carpeta: los documentos que siguieran en ella quedan sin carpeta (`documents.folder_id ON DELETE
+ *  SET NULL`), así que quien llama los manda antes a la papelera (`trashDocuments`). Sus subcarpetas SÍ caerían en
+ *  cascada: quien llama comprueba antes que no tenga. */
 export async function deleteFolder(folderId: string): Promise<void> {
   const supabase = await requireSupabase()
   const { error } = await supabase.from('folders').delete().eq('id', folderId)

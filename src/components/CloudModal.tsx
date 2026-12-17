@@ -11,7 +11,7 @@ import { useCloudSessionStore } from '../cloud/session'
 import { signInWithMagicLink, signOut } from '../cloud/auth'
 import {
   listOrganizations, createOrganization, listDocuments, createCloudDocument,
-  getLatestVersion, downloadVersionBlob, renameDocument, moveDocumentToFolder, trashDocument,
+  getLatestVersion, downloadVersionBlob, renameDocument, moveDocumentToFolder, trashDocument, trashDocuments, purgeExpiredTrash, TRASH_DAYS,
 } from '../cloud/documents'
 import { listFolders, createFolder, renameFolder, moveFolder, deleteFolder, listMyFolderRoles } from '../cloud/folders'
 import { childFolders, folderChain, folderMoveTargets, folderPath, visibleParentId } from '../cloud/folderTree'
@@ -359,6 +359,12 @@ export function CloudModal({ onClose }: { onClose: () => void }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [orgId])
 
+  // Vaciado automático de la papelera (solo un owner puede borrar en firme). En
+  // segundo plano y sin avisar de fallos: se reintenta la próxima vez que se abra.
+  useEffect(() => {
+    if (orgId && isOwner) purgeExpiredTrash(orgId).catch((e) => console.warn('[nube] Papelera:', e))
+  }, [orgId, isOwner])
+
   async function onCreateFolder() {
     if (!orgId || !newFolderName.trim()) return
     setBusy(true)
@@ -407,9 +413,26 @@ export function CloudModal({ onClose }: { onClose: () => void }) {
     }
   }
 
-  async function onDeleteFolder(folderId: string) {
+  async function onDeleteFolder(folder: CloudFolder) {
+    if (!orgId) return
+    const folderId = folder.id
+    let freshFolders: CloudFolder[]
+    let inside: CloudDocument[]
+    setBusy(true)
+    setError(null)
+    try {
+      // Relectura: el aviso debe contar lo que hay ahora, no lo que había al abrir la ventana.
+      const [f, d] = await Promise.all([listFolders(orgId), listDocuments(orgId)])
+      freshFolders = f
+      inside = d.filter((x) => x.folder_id === folderId)
+    } catch (e) {
+      setError(cloudErrorMessage(e))
+      return
+    } finally {
+      setBusy(false)
+    }
     // El servidor borraría las subcarpetas en cascada y dejaría sueltos sus proyectos.
-    if (folders.some((f) => f.parent_folder_id === folderId)) {
+    if (freshFolders.some((f) => f.parent_folder_id === folderId)) {
       await confirmDialog({
         title: 'La carpeta tiene subcarpetas',
         message: 'Mueve o borra antes sus subcarpetas para poder borrarla.',
@@ -420,14 +443,20 @@ export function CloudModal({ onClose }: { onClose: () => void }) {
     }
     const ok = await confirmDialog({
       title: 'Borrar carpeta',
-      message: 'Los proyectos que contiene NO se borran: quedan sin carpeta. ¿Continuar?',
-      confirmLabel: 'Borrar',
+      message: inside.length === 0
+        ? `«${folder.name}» está vacía. ¿Borrarla?`
+        : inside.length === 1
+          ? `Se borrará «${folder.name}» y el proyecto que contiene, que irá a la papelera y se borrará definitivamente a los ${TRASH_DAYS} días. ¿Continuar?`
+          : `Se borrará «${folder.name}» y los ${inside.length} proyectos que contiene, que irán a la papelera y se borrarán definitivamente a los ${TRASH_DAYS} días. ¿Continuar?`,
+      confirmLabel: inside.length === 0 ? 'Borrar' : inside.length === 1 ? 'Borrar carpeta y proyecto' : `Borrar carpeta y ${inside.length} proyectos`,
       danger: true,
     })
-    if (!ok || !orgId) return
+    if (!ok) return
     setBusy(true)
     setError(null)
     try {
+      await trashDocuments(inside.map((d) => d.id))
+      if (inside.some((d) => d.id === cloudDocumentId)) await unlinkOpenDocument()
       await deleteFolder(folderId)
       if (currentFolderId === folderId) setCurrentFolderId(null)
       setFolders(await listFolders(orgId))
@@ -554,10 +583,18 @@ export function CloudModal({ onClose }: { onClose: () => void }) {
     }
   }
 
+  /** Si se elimina el proyecto abierto, se desvincula: seguir «vinculado» a un
+   *  proyecto borrado daría una falsa sensación de sincronización. */
+  async function unlinkOpenDocument() {
+    useCourseStore.getState().setCloudLink(null, null, null)
+    useCourseStore.getState().setProjectDirty(true)
+    await persistToIndexedDb()
+  }
+
   async function onTrashDocument(d: CloudDocument) {
     const ok = await confirmDialog({
       title: 'Eliminar proyecto',
-      message: `«${d.title}» se moverá a la papelera de la organización. ¿Continuar?`,
+      message: `«${d.title}» se moverá a la papelera de la organización y se borrará definitivamente a los ${TRASH_DAYS} días. ¿Continuar?`,
       confirmLabel: 'Eliminar',
       danger: true,
     })
@@ -566,13 +603,7 @@ export function CloudModal({ onClose }: { onClose: () => void }) {
     setError(null)
     try {
       await trashDocument(d.id)
-      // Si era el documento abierto, se desvincula: seguir "vinculado" a un
-      // proyecto borrado daría una falsa sensación de sincronización.
-      if (d.id === cloudDocumentId) {
-        useCourseStore.getState().setCloudLink(null, null, null)
-        useCourseStore.getState().setProjectDirty(true)
-        await persistToIndexedDb()
-      }
+      if (d.id === cloudDocumentId) await unlinkOpenDocument()
       await refreshDocs(orgId)
     } catch (e) {
       setError(cloudErrorMessage(e))
@@ -759,9 +790,9 @@ export function CloudModal({ onClose }: { onClose: () => void }) {
           <Icon name="chevron-right" size={14} />
           {editable && (
             <button className="ed-icobtn ed-icobtn-danger" disabled={busy}
-              onClick={(e) => { e.stopPropagation(); void onDeleteFolder(f.id) }}
+              onClick={(e) => { e.stopPropagation(); void onDeleteFolder(f) }}
               onKeyDown={(e) => e.stopPropagation()}
-              title="Borrar carpeta (los proyectos no se borran, quedan sin carpeta)" aria-label={`Borrar carpeta «${f.name}»`}>
+              title="Borrar carpeta (sus proyectos van a la papelera)" aria-label={`Borrar carpeta «${f.name}»`}>
               <Icon name="trash" size={14} />
             </button>
           )}

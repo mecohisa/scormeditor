@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { SettingsWindow } from './SettingsModal'
 import { Icon } from './Icon'
 import { confirmDialog } from '../store/confirm'
-import { listTrashedDocuments, restoreDocument, purgeDocument } from '../cloud/documents'
+import { listTrashedDocuments, restoreDocument, purgeDocument, TRASH_DAYS } from '../cloud/documents'
 import type { CloudDocument } from '../cloud/types'
 
 function fmtBytes(n: number) {
@@ -13,6 +13,11 @@ function fmtBytes(n: number) {
 
 function fmtDate(iso: string) {
   return new Date(iso).toLocaleString('es-ES', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' })
+}
+
+function daysLeft(deletedAt: string | null) {
+  const days = deletedAt ? Math.ceil(TRASH_DAYS - (Date.now() - Date.parse(deletedAt)) / 86_400_000) : TRASH_DAYS
+  return days <= 0 ? 'se borra en breve' : days === 1 ? 'se borra en 1 día' : `se borra en ${days} días`
 }
 
 /**
@@ -83,8 +88,8 @@ export function CloudTrashModal({ orgId, orgName, isOwner, onClose }: {
     <SettingsWindow title={`Papelera de ${orgName}`} onClose={onClose} wide>
       <div className="ed-form ed-form-wide">
         <p className="ed-hint">
-          Los proyectos eliminados quedan aquí — no ocupan sitio en el explorador, pero siguen consumiendo
-          espacio en Supabase hasta que se restauren o se borren en firme.
+          Los proyectos eliminados quedan aquí {TRASH_DAYS} días, por si hay que restaurarlos. Después se borran
+          definitivamente, con todas sus versiones.
         </p>
         {error && <p className="ed-hint-warn">{error}</p>}
         <div className="ed-cloud-list">
@@ -93,7 +98,7 @@ export function CloudTrashModal({ orgId, orgName, isOwner, onClose }: {
             <div key={d.id} className="ed-cloud-row">
               <div className="ed-cloud-row-info">
                 <strong>{d.title}</strong>
-                <span className="ed-hint">{fmtDate(d.updated_at)} · {fmtBytes(d.size_bytes)}</span>
+                <span className="ed-hint">{fmtDate(d.updated_at)} · {fmtBytes(d.size_bytes)} · {daysLeft(d.deleted_at)}</span>
               </div>
               <div className="ed-cloud-row-actions">
                 <button className="ed-btn-ghost" disabled={busy} onClick={() => void onRestore(d)} title="Restaurar (vuelve a aparecer en el explorador)">
