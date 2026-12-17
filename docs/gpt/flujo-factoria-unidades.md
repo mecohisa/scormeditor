@@ -72,7 +72,7 @@ Para **cada** tema, y **solo** ese tema (ver Regla Nº1 de la guía):
    tipo dos veces seguidas (incluidas las prácticas de varios pasos —
    `scenario_steps`, `decision_tree`, `calculator`— donde el contenido las pida; sin
    `sort_steps`, y `match_pairs` con moderación), cada una **después** de lo que
-   evalúa, titulada «Actividad: …» y con `attempts: 3`. Cierra cada tema con un repaso
+   evalúa, titulada «Actividad: …» y con `attempts: 0`. Cierra cada tema con un repaso
    (`flashcards` o `az_quiz`, `scored: false`) y la «Síntesis del tema»; sopa de letras
    y crucigrama solo si hay vocabulario técnico que fijar.
    Nunca `hotspots`/`before_after`/`hidden_image`/`puzzle`/`video`/`html_embed`
@@ -339,7 +339,7 @@ Si el GPT recibe una orden con esta forma, debe tratar las reglas numeradas como
 >    nunca con un corte mecánico de longitud: los caracteres son solo una alarma.
 > 8. Toda evaluable o pregunta directa en SU PROPIA pantalla titulada «Actividad: …»
 >    (sin teoría en student_text: intro de 2-3 frases con la instrucción de acción
->    final en negrita), DESPUÉS de todo lo que evalúa, con attempts: 3, alternando el
+>    final en negrita), DESPUÉS de todo lo que evalúa, con attempts: 0, alternando el
 >    repertorio (choice, V/F, huecos, clasificar, escenario, caso por decisiones,
 >    conversación, reto numérico si hay cálculo, caso; parejas con moderación y con
 >    la instrucción de cómo responder en móvil; nunca ordenar pasos). Cierre de cada

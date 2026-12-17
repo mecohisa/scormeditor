@@ -427,8 +427,8 @@ El ritmo se fija en el **guion** (ver arriba), no improvisando pantalla a pantal
   la mayoría de las de **memoria pura** (`true_false`, `single_choice` de reconocer,
   `fill_blanks`, `match_pairs`). No las elimines del repertorio: úsalas poco (como
   mucho una por subtema) y nunca como la única actividad de un subtema que admite un
-  caso. Las evaluables llevan **3 intentos**
-  (`"attempts": 3`). Ante la duda, genera un checkpoint **de más**: en
+  caso. Las evaluables llevan **intentos ilimitados**
+  (`"attempts": 0`). Ante la duda, genera un checkpoint **de más**: en
   SCORMEditor retocar o borrar es fácil; crear desde cero, no.
 - **Una sola interacción por pantalla** (contrato): el checkpoint es su propia
   pantalla. Y si una interacción **repite conceptos** ya vistos, llévala a la
@@ -595,7 +595,7 @@ Reglas de oro:
   las `flashcards` y los juegos de repaso (`az_quiz`, `word_search`, `crossword`)
   llevan `scored: false`.
 - Las evaluables llevan respuesta correcta + `feedback` (acierto/error) +
-  `explanation` y **3 intentos** (`"attempts": 3`). Siempre `source_refs` (el objetivo
+  `explanation` y **intentos ilimitados** (`"attempts": 0`). Siempre `source_refs` (el objetivo
   lo pone la pantalla: la interacción no lleva `learning_objective` propio).
 - No abuses de `single_choice`: si puedes pedir **clasificar o decidir**, el
   aprendizaje es más profundo que reconocer una opción.
@@ -750,7 +750,7 @@ que el equipo la desmarca.
 - `quality_checklist` como array → es **objeto** de booleanos.
 - `bibliography` con `reference` → la clave es **`ref`**.
 - Usar `retries` para los intentos: está **en desuso**; los intentos van en
-  `attempts` (`3` en las evaluables; `0` = ilimitados).
+  `attempts` (`0` en las evaluables = ilimitados).
 - Tipos inexistentes: `match_to_category`/`classify` → `classification`;
   `decision` → `scenario_decision`; `reflection_note` → `case_practice` o pantalla
   `reflection`; `*_acknowledgement` → omitir.

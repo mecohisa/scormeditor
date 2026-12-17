@@ -1,5 +1,5 @@
 import type { InteractionType, Screen, ScreenInput, ScreenType } from './course.schema'
-import { Interaction } from './course.schema'
+import { NEW_INTERACTION_ATTEMPTS, Interaction } from './course.schema'
 import { interactionRecipe } from './interactionRecipes'
 import type { IconName } from '../components/Icon'
 import guideVideoUrl from '../assets/instrucciones/instrucciones-uso.mp4?url'
@@ -41,9 +41,9 @@ function newId(prefix: string): string {
   return `${prefix}-${Math.random().toString(36).slice(2, 8)}`
 }
 
-/** Interacción completa vía `Interaction.parse`: los defaults del esquema son la única fuente de verdad. */
+/** Interacción completa vía `Interaction.parse`: los defaults del esquema, salvo los intentos de una actividad nueva. */
 function makeInteraction(type: InteractionType, extra?: Partial<Interaction>): Interaction {
-  return Interaction.parse({ id: newId('i'), type, ...extra })
+  return Interaction.parse({ id: newId('i'), type, attempts: NEW_INTERACTION_ATTEMPTS, ...extra })
 }
 
 /** Interacción con el estado inicial del catálogo (`seed`) y sus textos habituales:

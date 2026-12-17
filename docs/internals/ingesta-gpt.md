@@ -340,7 +340,7 @@ El contenido de los cursos **no se teclea a mano**: lo genera un **GPT de ChatGP
     fase o plazo.
   - **SCORM** (R018): test final y foros en Moodle → `completion_mode: "screens"`,
     `min_score`/`mastery_score` 50, `require_interactions`, `auto_return: true`,
-    `attempts: 3` en las evaluables, `final_test: null`, y `score_source: "unit_tests"`.
+    `attempts: 0` (ilimitados) en las evaluables, `final_test: null`, y `score_source: "unit_tests"`.
     Ojo: `"unit_tests"` significa en `computeScore` (`app.js`) «actividades evaluables
     de las pantallas», no `assessments.unit_tests` (que la carcasa no pinta); por eso es
     el coherente sin test dentro, mientras que `mixed` sin test da

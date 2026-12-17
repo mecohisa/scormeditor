@@ -674,7 +674,7 @@ Con esta forma, trata las reglas numeradas del prompt reforzado (más abajo) com
 >    al final de cada subtema (+1 intercalada si es largo), tipos variados, ninguna pantalla de más de ~800 caracteres sin
 >    revisar (dividir por donde cambia la idea).
 > 8. Toda evaluable o pregunta directa en SU PROPIA pantalla titulada «Actividad: …»,
->    después de todo lo que evalúa, con `attempts: 3`, alternando el repertorio
+>    después de todo lo que evalúa, con `attempts: 0`, alternando el repertorio
 >    (choice, V/F, huecos, clasificar, escenario, caso por decisiones, conversación,
 >    reto numérico si hay cálculo, caso; parejas con moderación; nunca ordenar
 >    pasos). Cierre de cada unidad: tarjetas de repaso o rosco + «Síntesis del tema».

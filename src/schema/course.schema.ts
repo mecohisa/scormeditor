@@ -437,6 +437,26 @@ export const ScormConfig = z.object({
 })
 export type ScormConfig = z.infer<typeof ScormConfig>
 
+/**
+ * Ajustes con los que nace un proyecto NUEVO (el test va en Moodle: el paquete se
+ * completa al recorrerlo). No son los `.default()` de arriba a propósito: esos rellenan
+ * las claves que falten en proyectos antiguos, y cambiarlos alteraría cursos ya hechos.
+ */
+export const NEW_COURSE_RULES = {
+  completion_mode: 'screens',
+  min_required_screens_pct: 100,
+  require_interactions: true,
+  allow_resume: true,
+  auto_return: true,
+  score_source: 'unit_tests',
+  attempts_allowed: 0,
+  navigation: 'mixed',
+} as const satisfies Partial<ScormConfig['rules']>
+
+/** Intentos con los que nace una actividad nueva (0 = ilimitados); el `.default()` de
+ *  `Interaction.attempts` sigue en 1 por el mismo motivo. */
+export const NEW_INTERACTION_ATTEMPTS = 0
+
 // Código de idioma tipo BCP-47 («es», «es-ES», «en»). Se valida porque se
 // interpola en atributos HTML (lang=…) de la carcasa y la previsualización;
 // un valor inválido (proyecto antiguo o manipulado) cae a «es» sin romper la carga.

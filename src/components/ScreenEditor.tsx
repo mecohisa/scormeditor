@@ -1,7 +1,7 @@
 import { useState, useEffect, useMemo, useRef } from 'react'
 import { useCourseStore } from '../store/courseStore'
 import { validateCourse } from '../validation/validators'
-import { ScreenType, InteractionType, Interaction, type Screen } from '../schema/course.schema'
+import { NEW_INTERACTION_ATTEMPTS, ScreenType, InteractionType, Interaction, type Screen } from '../schema/course.schema'
 import { screenTypeLabel, screenTypeIcon, screenTypeColor, interactionTypeLabel, type CoverLevel } from '../schema/labels'
 import { SCREEN_TYPE_UI } from '../schema/screenTypeUI'
 import { interactionRecipe, interactionColor, migrateInteractionData, interactionHasContent } from '../schema/interactionRecipes'
@@ -319,6 +319,7 @@ export function ScreenEditor() {
       type: t,
       scored,
       points: scored ? 1 : 0,
+      attempts: NEW_INTERACTION_ATTEMPTS,
       // Enunciado/instrucciones típicos del tipo (homogeneidad, menos tecleo);
       // el autor los sobrescribe si hace falta. También disponibles después
       // como «Usar texto habitual» junto a los propios campos.

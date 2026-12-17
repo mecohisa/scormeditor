@@ -71,7 +71,7 @@ procedimiento→beneficios). «Enséñame el guion» → entrégalo y espera el 
   campos, solo **negrita**/cursiva/enlaces; `##`/`:::`/listas, solo en `student_text`
   y en `body` de accordion/tabs/timeline.
 - Cada interacción: `prompt`, `instructions`, `feedback`, `source_refs`, `scored`,
-  `points`, `attempts` (**3** si evalúa); sin `learning_objective`.
+  `points`, `attempts` (**0** si evalúa); sin `learning_objective`.
 - Marcas: `{{diapositiva}}` fija el contenido EXACTO de una pantalla (manda sobre la
   estructura); el resto fija el tipo, anidada o no. Suman al ritmo, no lo sustituyen;
   detalle en `marcas-autoria.md`.

@@ -1,6 +1,6 @@
 import { create } from 'zustand'
 import type { Course, Screen, ScreenInput, ScreenType, InteractionType, UnitTest, ScormConfig, ShellConfig, GlossaryTerm, BibliographyEntry, Attachment, Module } from '../schema/course.schema'
-import { Course as CourseSchema, Screen as ScreenSchema, Interaction as InteractionSchema } from '../schema/course.schema'
+import { Course as CourseSchema, Screen as ScreenSchema, Interaction as InteractionSchema, NEW_COURSE_RULES } from '../schema/course.schema'
 import { interactionRecipe, migrateInteractionData } from '../schema/interactionRecipes'
 import { migrate } from '../schema/migrations'
 import { allScreens, INTRO_CONTAINER_ID, OUTRO_CONTAINER_ID, moduleClosingContainerId } from '../schema/traverse'
@@ -425,6 +425,7 @@ export const useCourseStore = create<CourseState>((set, get) => {
     const cover = { id: newId('s'), type: 'cover' as const, title: 'Portada' }
     const course = CourseSchema.parse({
       course: { title: 'Curso nuevo' },
+      scorm: { rules: NEW_COURSE_RULES },
       modules: [{ id: newId('m'), title: 'Módulo 1', units: [{ id: newId('u'), title: 'Unidad 1', screens: [cover] }] }],
     })
     // Mismo motivo que en resetSample: desvincula archivo local y nube previos.
@@ -443,6 +444,7 @@ export const useCourseStore = create<CourseState>((set, get) => {
     const cover = { id: newId('s'), type: 'cover' as const, title: 'Portada' }
     const course = CourseSchema.parse({
       course: { title: 'Curso nuevo' },
+      scorm: { rules: NEW_COURSE_RULES },
       modules: [{ id: newId('m'), title: 'Módulo 1', units: [{ id: newId('u'), title: 'Unidad 1', screens: [cover] }] }],
     })
     set({

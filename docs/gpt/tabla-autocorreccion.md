@@ -173,7 +173,7 @@ editor.
 | Código | Sev | Causa raíz | Corrección canónica | Quién |
 |---|:-:|---|---|:-:|
 | `SCORM_NO_FINAL` | ⛔ | `score_source:"final_test"` sin preguntas en `assessments.final_test` | Por defecto el test va en Moodle: cambia a `score_source:"unit_tests"` (contrato §2). Solo si el usuario pidió el test dentro, genéralo (preguntas `single_choice`/`true_false` con correcta y feedback). **Nunca** como pantalla de texto | GPT |
-| `SCORM_NO_ACTIVITIES` | ⛔ | `score_source:"unit_tests"` sin interacciones `scored` (con `completion_mode:"evaluation"`) | Marca `scored:true` (y `attempts:3`) en las evaluables, o pon `completion_mode:"screens"` (regla por defecto, contrato §2) | GPT |
+| `SCORM_NO_ACTIVITIES` | ⛔ | `score_source:"unit_tests"` sin interacciones `scored` (con `completion_mode:"evaluation"`) | Marca `scored:true` (y `attempts:0`) en las evaluables, o pon `completion_mode:"screens"` (regla por defecto, contrato §2) | GPT |
 | `SCORM_MIXED_EMPTY` | ⛔ | Nota mixta sin test final ni actividades evaluables | Genera ambos bloques | GPT |
 | `SCORM_MIXED_NO_FINAL` | ⚠ | Nota mixta sin test final | Cambia `score_source` a `"unit_tests"` (el test va en Moodle, contrato §2); genera el test final solo si el usuario lo pidió dentro | GPT |
 | `SCORM_MIXED_NO_ACTIVITIES` | ⚠ | Nota mixta sin actividades evaluables | Marca `scored:true` en los checkpoints (o añádelos) | GPT |

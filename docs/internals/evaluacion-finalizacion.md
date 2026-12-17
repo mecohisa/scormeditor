@@ -226,6 +226,14 @@ Resultados (ver `arquitectura-runtime.md`). Añade:
 Ambas se excluyen del postMessage de sync con el editor y no son editables como pantalla
 (el test final se edita en `FinalTestEditor`; ver `editor-pantallas.md`).
 
+## Valores de un proyecto nuevo
+`NEW_COURSE_RULES` y `NEW_INTERACTION_ATTEMPTS` (`course.schema.ts`): por llegar al final
+(100 %), exigir interacciones, reanudar, volver solo a Moodle, nota de las actividades
+evaluables, intentos 0 y navegación mixta. Se aplican **al crear** (proyecto o actividad),
+no en los `.default()` del esquema: esos completan las claves ausentes de proyectos
+antiguos y cambiarlos alteraría cursos hechos. Con intentos 0 y `require_interactions`, el
+alumno no avanza hasta **acertar** la actividad.
+
 ## Dónde se configura
 Todo esto vive en `scorm.rules` + `mastery_score`, editables en **⚙ Ajustes → Curso
 (Finalización)** y, para el GPT, en `scorm.rules` del `course.json` (contrato §2).
