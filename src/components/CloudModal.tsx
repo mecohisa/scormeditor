@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { Fragment, useEffect, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { SettingsWindow } from './SettingsModal'
 import { CloudTeamModal } from './CloudTeamModal'
@@ -13,7 +13,8 @@ import {
   listOrganizations, createOrganization, listDocuments, createCloudDocument,
   getLatestVersion, downloadVersionBlob, renameDocument, moveDocumentToFolder, trashDocument,
 } from '../cloud/documents'
-import { listFolders, createFolder, renameFolder, deleteFolder, listMyFolderRoles } from '../cloud/folders'
+import { listFolders, createFolder, renameFolder, moveFolder, deleteFolder, listMyFolderRoles } from '../cloud/folders'
+import { childFolders, folderChain, folderMoveTargets, folderPath, visibleParentId } from '../cloud/folderTree'
 import { listMyRoles } from '../cloud/members'
 import { saveCurrentProject } from '../cloud/sync'
 import { cloudErrorMessage } from '../cloud/errors'
@@ -84,14 +85,15 @@ function CloudRename({ value, onCommit, title }: { value: string; onCommit: (nex
 
 /** Botón «Mover a…» con desplegable (mismo patrón que los menús Archivo/Ajustes de la Toolbar).
  *  `folders` debe llegar ya filtrada a carpetas donde el usuario tiene acceso de edición — mover
- *  a una carpeta solo de lectura, o quitarle la carpeta («Sin carpeta», exclusivo del owner de
- *  la organización — sin carpeta no hay concesión que comprobar), lo rechazaría el servidor. */
-function MoveMenu({ doc, folders, onMove, disabled, isOwner }: {
-  doc: CloudDocument
-  folders: CloudFolder[]
+ *  a una carpeta solo de lectura lo rechazaría el servidor. `rootLabel` es el destino «fuera de
+ *  toda carpeta», y solo llega si está permitido: un proyecto sin carpeta es exclusivo del owner
+ *  de la organización (sin carpeta no hay concesión que comprobar). */
+function MoveMenu({ currentFolderId, targets: allTargets, rootLabel, onMove, disabled }: {
+  currentFolderId: string | null
+  targets: { id: string; path: string }[]
+  rootLabel: string | null
   onMove: (folderId: string | null) => void
   disabled: boolean
-  isOwner: boolean
 }) {
   const [open, setOpen] = useState(false)
   // Posición en coordenadas de viewport: el desplegable se renderiza con un
@@ -111,8 +113,12 @@ function MoveMenu({ doc, folders, onMove, disabled, isOwner }: {
     }
     // Al desplazarse (el propio explorador, o cualquier contenedor con
     // scroll) la posición calculada quedaría desfasada — más simple cerrar
-    // que recalcular en cada scroll/resize.
-    function onScrollOrResize() { setOpen(false) }
+    // que recalcular en cada scroll/resize. El scroll de la propia lista no cuenta:
+    // con muchas carpetas hay que poder recorrerla.
+    function onScrollOrResize(e: Event) {
+      if (e.target instanceof Node && listRef.current?.contains(e.target)) return
+      setOpen(false)
+    }
     document.addEventListener('mousedown', onDown)
     window.addEventListener('scroll', onScrollOrResize, true)
     window.addEventListener('resize', onScrollOrResize)
@@ -126,12 +132,15 @@ function MoveMenu({ doc, folders, onMove, disabled, isOwner }: {
   function toggle() {
     if (!open && btnRef.current) {
       const r = btnRef.current.getBoundingClientRect()
-      setPos({ top: r.bottom + 4, left: Math.max(8, r.right - 200) })
+      // Se alinea por la derecha del botón y, cerca del borde inferior, sube para dejar sitio a la lista.
+      setPos({ top: Math.max(8, Math.min(r.bottom + 4, window.innerHeight - 280)), left: Math.max(8, r.right - 320) })
     }
     setOpen((o) => !o)
   }
 
-  const targets = folders.filter((f) => f.id !== doc.folder_id)
+  const targets = allTargets.filter((f) => f.id !== currentFolderId)
+  const showRoot = rootLabel !== null && currentFolderId !== null
+  if (!showRoot && targets.length === 0) return null
 
   return (
     <>
@@ -139,12 +148,12 @@ function MoveMenu({ doc, folders, onMove, disabled, isOwner }: {
         <Icon name="folder" size={13} /> Mover a…
       </button>
       {open && pos && createPortal(
-        <div ref={listRef} className="ed-menu-list ed-menu-list-fixed" role="menu" style={{ top: pos.top, left: pos.left }}>
-          {isOwner && doc.folder_id !== null && (
-            <button role="menuitem" onClick={() => { setOpen(false); onMove(null) }}>— Sin carpeta —</button>
+        <div ref={listRef} className="ed-menu-list ed-menu-list-fixed" role="menu" style={{ top: pos.top, left: pos.left, maxHeight: `calc(100vh - ${pos.top}px - 8px)` }}>
+          {showRoot && (
+            <button role="menuitem" onClick={() => { setOpen(false); onMove(null) }}>{rootLabel}</button>
           )}
           {targets.map((f) => (
-            <button key={f.id} role="menuitem" onClick={() => { setOpen(false); onMove(f.id) }}>{f.name}</button>
+            <button key={f.id} role="menuitem" onClick={() => { setOpen(false); onMove(f.id) }}>{f.path}</button>
           ))}
         </div>,
         document.body,
@@ -183,7 +192,7 @@ function slugify(s: string) {
 
 /**
  * Ventana «Nube»: alta/login (enlace mágico), organizaciones, explorador de
- * carpetas/proyectos (un solo nivel, sin subcarpetas) y subir/abrir. La
+ * carpetas/subcarpetas/proyectos y subir/abrir. La
  * gestión de equipo vive aparte (`CloudTeamModal`, botón junto al título).
  * Fase 1 del análisis de arquitectura de nube: sincronización manual
  * («subir»/«abrir»), sin autoguardado continuo ni bloqueos — eso llega en
@@ -215,7 +224,7 @@ export function CloudModal({ onClose }: { onClose: () => void }) {
   const [newFolderName, setNewFolderName] = useState('')
   const [folderSearch, setFolderSearch] = useState('')
   const [sortBy, setSortBy] = useState<SortBy>('updated')
-  // Carpeta que se está explorando ahora mismo (un solo nivel: null = raíz).
+  // Carpeta que se está explorando ahora mismo (null = raíz).
   const [currentFolderId, setCurrentFolderId] = useState<string | null>(null)
   // Carpeta elegida para la PRÓXIMA subida: por defecto sigue a la que se
   // esté explorando (si navegas dentro de una carpeta y subes, cae ahí),
@@ -241,6 +250,10 @@ export function CloudModal({ onClose }: { onClose: () => void }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [folders, myFolderRoles, isOwner],
   )
+  // Con subcarpetas, los desplegables muestran la ruta completa, ordenados por ella.
+  function withPath(list: CloudFolder[]) {
+    return list.map((f) => ({ id: f.id, path: folderPath(folders, f.id) })).sort((a, b) => a.path.localeCompare(b.path, 'es'))
+  }
   const [folderAccessTarget, setFolderAccessTarget] = useState<CloudFolder | null>(null)
   const currentOrg = orgs.find((o) => o.id === orgId)
 
@@ -264,9 +277,10 @@ export function CloudModal({ onClose }: { onClose: () => void }) {
 
   const visibleFolders = useMemo(() => {
     const q = folderSearch.trim().toLowerCase()
-    const filtered = q ? folders.filter((f) => f.name.toLowerCase().includes(q)) : folders
+    // El buscador (solo en la raíz) mira en todos los niveles.
+    const filtered = q && !currentFolderId ? folders.filter((f) => f.name.toLowerCase().includes(q)) : childFolders(folders, currentFolderId)
     return sortByCriteria(filtered, sortBy, (f) => f.name)
-  }, [folders, folderSearch, sortBy])
+  }, [folders, folderSearch, sortBy, currentFolderId])
 
   function sortedDocs(list: CloudDocument[]) {
     return sortByCriteria(list, sortBy, (d) => d.title)
@@ -317,6 +331,8 @@ export function CloudModal({ onClose }: { onClose: () => void }) {
   // libre para cambiarla aparte sin tener que navegar.
   useEffect(() => {
     setUploadFolderId(currentFolderId)
+    setCreatingFolder(false)
+    setNewFolderName('')
   }, [currentFolderId])
 
   // Quien no es owner NO puede subir «Sin carpeta» (el servidor lo rechaza:
@@ -348,7 +364,7 @@ export function CloudModal({ onClose }: { onClose: () => void }) {
     setBusy(true)
     setError(null)
     try {
-      await createFolder(orgId, newFolderName.trim())
+      await createFolder(orgId, newFolderName.trim(), currentFolderId)
       setNewFolderName('')
       setCreatingFolder(false)
       setFolders(await listFolders(orgId))
@@ -377,7 +393,31 @@ export function CloudModal({ onClose }: { onClose: () => void }) {
     }
   }
 
+  async function onMoveFolder(folderId: string, parentId: string | null) {
+    if (!orgId) return
+    setBusy(true)
+    setError(null)
+    try {
+      await moveFolder(folderId, parentId)
+      setFolders(await listFolders(orgId))
+    } catch (e) {
+      setError(cloudErrorMessage(e))
+    } finally {
+      setBusy(false)
+    }
+  }
+
   async function onDeleteFolder(folderId: string) {
+    // El servidor borraría las subcarpetas en cascada y dejaría sueltos sus proyectos.
+    if (folders.some((f) => f.parent_folder_id === folderId)) {
+      await confirmDialog({
+        title: 'La carpeta tiene subcarpetas',
+        message: 'Mueve o borra antes sus subcarpetas para poder borrarla.',
+        confirmLabel: 'Entendido',
+        hideCancel: true,
+      })
+      return
+    }
     const ok = await confirmDialog({
       title: 'Borrar carpeta',
       message: 'Los proyectos que contiene NO se borran: quedan sin carpeta. ¿Continuar?',
@@ -662,8 +702,8 @@ export function CloudModal({ onClose }: { onClose: () => void }) {
           <span className="ed-hint">{fmtDate(d.updated_at)} · {fmtBytes(d.size_bytes)}</span>
         </div>
         <div className="ed-cloud-row-actions">
-          {editable && editableFolders.length > 0 && (
-            <MoveMenu doc={d} folders={editableFolders} isOwner={isOwner} disabled={busy}
+          {editable && (
+            <MoveMenu currentFolderId={d.folder_id} targets={withPath(editableFolders)} rootLabel={isOwner ? '— Sin carpeta —' : null} disabled={busy}
               onMove={(folderId) => void onMoveDocument(d.id, folderId)} />
           )}
           {d.id === cloudDocumentId ? (
@@ -685,6 +725,8 @@ export function CloudModal({ onClose }: { onClose: () => void }) {
     const inside = docsByFolder.get(f.id) ?? []
     const totalSize = inside.reduce((sum, d) => sum + d.size_bytes, 0)
     const editable = canEditFolder(f.id)
+    const subfolders = childFolders(folders, f.id).length
+    const parentId = visibleParentId(folders, f)
     return (
       <div key={f.id} className="ed-cloud-row ed-cloud-folder-tile" onClick={() => setCurrentFolderId(f.id)}
         role="button" tabIndex={0} onKeyDown={(e) => { if (e.key === 'Enter') setCurrentFolderId(f.id) }}>
@@ -697,9 +739,15 @@ export function CloudModal({ onClose }: { onClose: () => void }) {
               <strong>{f.name}</strong>
             )}
           </div>
-          <span className="ed-hint">{inside.length} proyecto(s) · {fmtBytes(totalSize)} · {fmtDate(f.updated_at)}</span>
+          <span className="ed-hint">{parentId !== currentFolderId && <>En {folderPath(folders, parentId)} · </>}{inside.length} proyecto(s){subfolders > 0 && ` · ${subfolders} subcarpeta(s)`} · {fmtBytes(totalSize)} · {fmtDate(f.updated_at)}</span>
         </div>
         <div className="ed-cloud-row-actions">
+          {editable && (
+            <div onClick={(e) => e.stopPropagation()} onKeyDown={(e) => e.stopPropagation()}>
+              <MoveMenu currentFolderId={parentId} targets={withPath(folderMoveTargets(editableFolders, f))} rootLabel="— Primer nivel —" disabled={busy}
+                onMove={(target) => void onMoveFolder(f.id, target)} />
+            </div>
+          )}
           {isOwner && (
             <button className="ed-icobtn" disabled={busy}
               onClick={(e) => { e.stopPropagation(); setFolderAccessTarget(f) }}
@@ -721,6 +769,22 @@ export function CloudModal({ onClose }: { onClose: () => void }) {
       </div>
     )
   }
+
+  const newFolderForm = creatingFolder && (
+    <div className="ed-row">
+      <label className="ed-field">
+        <span>{currentFolderId ? 'Nombre de la subcarpeta' : 'Nombre de la carpeta (curso/proyecto)'}</span>
+        <input autoFocus value={newFolderName} onChange={(e) => setNewFolderName(e.target.value)}
+          placeholder={currentFolderId ? 'OLD' : 'Prevención de Riesgos Laborales'}
+          onKeyDown={(e) => {
+            if (e.key === 'Enter') void onCreateFolder()
+            if (e.key === 'Escape') { setCreatingFolder(false); setNewFolderName('') }
+          }} />
+      </label>
+      <button disabled={busy || !newFolderName.trim()} onClick={() => void onCreateFolder()}>Crear</button>
+      <button onClick={() => { setCreatingFolder(false); setNewFolderName('') }}>Cancelar</button>
+    </div>
+  )
 
   if (!isCloudConfigured()) {
     return (
@@ -852,7 +916,7 @@ export function CloudModal({ onClose }: { onClose: () => void }) {
                           <span>Carpeta</span>
                           <select value={uploadFolderId ?? ''} onChange={(e) => setUploadFolderId(e.target.value || null)}>
                             {isOwner && <option value="">— Sin carpeta —</option>}
-                            {(isOwner ? folders : editableFolders).map((f) => <option key={f.id} value={f.id}>{f.name}</option>)}
+                            {withPath(editableFolders).map((f) => <option key={f.id} value={f.id}>{f.path}</option>)}
                           </select>
                         </label>
                       )}
@@ -872,18 +936,29 @@ export function CloudModal({ onClose }: { onClose: () => void }) {
 
                 {error && <p className="ed-hint-warn" style={{ whiteSpace: 'pre-line' }}>{error}</p>}
 
-                {/* Explorador de carpetas: un solo nivel (sin subcarpetas). */}
+                {/* Explorador: la raíz, o una carpeta con sus subcarpetas y proyectos. */}
                 {currentFolderId ? (
                   <>
                     <div className="ed-cloud-breadcrumb">
                       <button onClick={() => setCurrentFolderId(null)} title="Volver a la raíz">
                         <Icon name="arrow-left" size={14} /> {currentOrg?.name ?? 'Proyectos'}
                       </button>
-                      <Icon name="chevron-right" size={12} />
-                      <strong>{folders.find((f) => f.id === currentFolderId)?.name}</strong>
+                      {folderChain(folders, currentFolderId).map((f) => (
+                        <Fragment key={f.id}>
+                          <Icon name="chevron-right" size={12} />
+                          {f.id === currentFolderId ? <strong>{f.name}</strong> : <button onClick={() => setCurrentFolderId(f.id)}>{f.name}</button>}
+                        </Fragment>
+                      ))}
+                      {canEdit && canEditFolder(currentFolderId) && !creatingFolder && (
+                        <button className="ed-cloud-new-sub" onClick={() => setCreatingFolder(true)}>
+                          <Icon name="plus" size={13} /> Nueva subcarpeta
+                        </button>
+                      )}
                     </div>
+                    {newFolderForm}
                     <div className="ed-cloud-list ed-cloud-scroll">
-                      {(docsByFolder.get(currentFolderId) ?? []).length === 0 && <p className="ed-hint">Esta carpeta está vacía.</p>}
+                      {visibleFolders.map(folderTile)}
+                      {visibleFolders.length === 0 && (docsByFolder.get(currentFolderId) ?? []).length === 0 && <p className="ed-hint">Esta carpeta está vacía.</p>}
                       {sortedDocs(docsByFolder.get(currentFolderId) ?? []).map(docRow)}
                     </div>
                   </>
@@ -911,21 +986,7 @@ export function CloudModal({ onClose }: { onClose: () => void }) {
                       )}
                     </div>
 
-                    {creatingFolder && (
-                      <div className="ed-row">
-                        <label className="ed-field">
-                          <span>Nombre de la carpeta (curso/proyecto)</span>
-                          <input autoFocus value={newFolderName} onChange={(e) => setNewFolderName(e.target.value)}
-                            placeholder="Prevención de Riesgos Laborales"
-                            onKeyDown={(e) => {
-                              if (e.key === 'Enter') void onCreateFolder()
-                              if (e.key === 'Escape') { setCreatingFolder(false); setNewFolderName('') }
-                            }} />
-                        </label>
-                        <button disabled={busy || !newFolderName.trim()} onClick={() => void onCreateFolder()}>Crear</button>
-                        <button onClick={() => { setCreatingFolder(false); setNewFolderName('') }}>Cancelar</button>
-                      </div>
-                    )}
+                    {newFolderForm}
 
                     <div className="ed-cloud-list ed-cloud-scroll">
                       {visibleFolders.map(folderTile)}

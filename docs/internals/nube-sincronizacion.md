@@ -187,6 +187,21 @@ que el `owner` hasta que este concede acceso explícito.
   `document_role()`, ver más arriba) — es quien gobierna «Actualizar en la nube» y
   «Tomar el control» sobre ese documento en concreto.
 
+### Subcarpetas
+`folders.parent_folder_id` anida carpetas sin límite de niveles; el árbol lo arma el cliente
+(`src/cloud/folderTree.ts`) sobre la lista plana que deja ver RLS.
+
+- **El acceso no se hereda**: cada subcarpeta tiene sus propias concesiones. Una «OLD»
+  creada por el `owner` solo la ve él hasta que conceda acceso. Si alguien ve una
+  subcarpeta pero no la que la contiene, le aparece en el primer nivel, para que nunca quede
+  inalcanzable.
+- **No se borra una carpeta con subcarpetas**: `parent_folder_id` es `on delete cascade`, así
+  que el servidor se las llevaría y dejaría sus proyectos sin carpeta. Lo impide el cliente.
+- **Ciclos**: el servidor no los comprueba; `folderMoveTargets` no ofrece como destino la
+  propia carpeta ni nada de lo que contiene.
+- Los desplegables («Mover a…», carpeta de subida) muestran la **ruta completa**, porque un
+  nombre como «OLD» se repite de un curso a otro. El buscador de la raíz mira en todos los niveles.
+
 **Migración de datos existentes**: los documentos/carpetas creados ANTES de esta
 migración no tienen ninguna fila en `folder_access` (no existía la tabla) y su
 `created_by` está a `null` (nunca se rellenaba) — tras aplicarla, solo el `owner` los ve
@@ -211,9 +226,9 @@ nube con un `.scormproj` local) pantalla a pantalla, emparejando por contenido l
 elementos de las listas para no confundir una inserción con muchos cambios. Sirve para ver
 qué se ha cambiado a mano en la nube sobre un proyecto generado fuera.
 
-Escritura: `crear-carpeta`, `mover`, `mover-todo` y `subir` (documentos nuevos). Solo
+Escritura: `crear-carpeta`, `mover-carpeta`, `renombrar-carpeta`, `mover`, `mover-todo` y `subir` (documentos nuevos). Solo
 **simulan** salvo que se añada `--si`, y **no hay ninguna orden que borre**: para sustituir
-un curso, lo anterior se mueve a una carpeta «… - OLD» y después se sube lo nuevo, así
+un curso, lo anterior se mueve a una subcarpeta «OLD» y después se sube lo nuevo, así
 nunca se pierde una versión ni su historial. No mueven un documento que otra persona tenga
 bloqueado, y tras cada `subir` se descarga el ZIP y se compara con el local. Un `UPDATE` sin
 permiso no da error con RLS (afecta a 0 filas), por eso se piden las filas de vuelta.

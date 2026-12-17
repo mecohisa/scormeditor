@@ -691,10 +691,11 @@ button.ed-pill.info:hover:not(:disabled) { background: #e8f0fe; }
 .ed-cloud-current-eyebrow { margin: 0; font-size: .72rem; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--c-cloud); }
 
 /* Migas de pan al entrar en una carpeta. */
-.ed-cloud-breadcrumb { display: flex; align-items: center; gap: .4rem; font-size: .85rem; color: var(--c-muted); }
+.ed-cloud-breadcrumb { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem; font-size: .85rem; color: var(--c-muted); }
 .ed-cloud-breadcrumb button { border: none; background: none; padding: .1rem .2rem; color: var(--c-primary); font-weight: 600; }
 .ed-cloud-breadcrumb button:hover:not(:disabled) { text-decoration: underline; background: none; }
 .ed-cloud-breadcrumb strong { color: var(--c-text); }
+.ed-cloud-breadcrumb .ed-cloud-new-sub { margin-left: auto; }
 
 /* Cabecera del modal Nube: selector de organización, acceso a Equipo y
    cuenta (sesión + cerrar sesión), agrupados junto al título («Nube de

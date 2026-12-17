@@ -8,7 +8,7 @@ function requireSupabase() {
   })
 }
 
-/** Carpetas de una organización (sin anidar por ahora: agrupan `.scormproj` de un mismo curso/proyecto). */
+/** Todas las carpetas visibles de una organización, en lista plana (el árbol lo arma `folderTree.ts`). */
 export async function listFolders(orgId: string): Promise<CloudFolder[]> {
   const supabase = await requireSupabase()
   const { data, error } = await supabase.from('folders').select('*').eq('org_id', orgId).order('name')
@@ -16,9 +16,9 @@ export async function listFolders(orgId: string): Promise<CloudFolder[]> {
   return data
 }
 
-export async function createFolder(orgId: string, name: string): Promise<CloudFolder> {
+export async function createFolder(orgId: string, name: string, parentId: string | null = null): Promise<CloudFolder> {
   const supabase = await requireSupabase()
-  const { data, error } = await supabase.from('folders').insert({ org_id: orgId, name }).select().single()
+  const { data, error } = await supabase.from('folders').insert({ org_id: orgId, name, parent_folder_id: parentId }).select().single()
   if (error) throw error
   return data
 }
@@ -29,7 +29,15 @@ export async function renameFolder(folderId: string, name: string): Promise<void
   if (error) throw error
 }
 
-/** Borra la carpeta; sus documentos NO se borran, quedan sin carpeta (ver `documents.folder_id ON DELETE SET NULL`). */
+/** Mete la carpeta dentro de otra (o la devuelve al primer nivel con `null`). Los ciclos los evita `folderMoveTargets`. */
+export async function moveFolder(folderId: string, parentId: string | null): Promise<void> {
+  const supabase = await requireSupabase()
+  const { error } = await supabase.from('folders').update({ parent_folder_id: parentId }).eq('id', folderId)
+  if (error) throw error
+}
+
+/** Borra la carpeta; sus documentos NO se borran, quedan sin carpeta (ver `documents.folder_id ON DELETE SET NULL`).
+ *  Sus subcarpetas SÍ caerían en cascada: quien llama comprueba antes que no tenga. */
 export async function deleteFolder(folderId: string): Promise<void> {
   const supabase = await requireSupabase()
   const { error } = await supabase.from('folders').delete().eq('id', folderId)

@@ -25,10 +25,13 @@
  *        (qué cambia la versión de la nube respecto a un .scormproj local)
  *
  *   Escritura (simulan; con --si se ejecutan):
- *   node scripts/nube/nube.mjs crear-carpeta "<nombre>" [--si]
+ *   node scripts/nube/nube.mjs crear-carpeta "<nombre>" [--en "<carpeta>"] [--si]
+ *   node scripts/nube/nube.mjs mover-carpeta "<carpeta>" "<carpeta destino>" [--si]          («/» = primer nivel)
+ *   node scripts/nube/nube.mjs renombrar-carpeta "<carpeta>" "<nombre>" [--si]
  *   node scripts/nube/nube.mjs mover "<título>" "<carpeta destino>" [--de "<carpeta>"] [--si]
  *   node scripts/nube/nube.mjs mover-todo "<carpeta origen>" "<carpeta destino>" [--si]
  *   node scripts/nube/nube.mjs subir "<carpeta>" <fichero.scormproj> [...] [--si]    (documentos nuevos)
+ *   Una subcarpeta se indica con su ruta: "CURSO / OLD".
  */
 import { createClient } from '@supabase/supabase-js'
 import JSZip from 'jszip'
@@ -401,9 +404,11 @@ function informeDiff(A, B, etiquetaA, etiquetaB) {
 
 // ---------------------------------------------------------------- escritura
 function buscarCarpeta(ctx, nombre) {
-  const hits = ctx.carpetas.filter((c) => norm(c.name) === norm(nombre))
+  // Por ruta completa; el nombre suelto vale si no se repite.
+  const ruta = ctx.carpetas.filter((c) => norm(rutaCarpeta(ctx, c.id)) === norm(nombre))
+  const hits = ruta.length ? ruta : ctx.carpetas.filter((c) => norm(c.name) === norm(nombre))
   if (!nombre || !hits.length) fallo(`No existe la carpeta «${nombre ?? ''}».`)
-  if (hits.length > 1) fallo(`Hay ${hits.length} carpetas llamadas «${nombre}».`)
+  if (hits.length > 1) fallo(`Hay ${hits.length} carpetas llamadas «${nombre}»: indica la ruta completa («CURSO / ${nombre}»).`)
   return hits[0]
 }
 
@@ -428,16 +433,28 @@ async function subirNuevo(sb, carpeta, fichero, title, slug) {
 
 async function escribir(sb, user, ctx, orden, args) {
   const si = args.includes('--si')
-  const kDe = args.indexOf('--de')
-  const de = kDe >= 0 ? args[kDe + 1] : null
-  const a = args.filter((x, k) => x !== '--si' && (kDe < 0 || (k !== kDe && k !== kDe + 1)))
+  const opcion = (n) => (args.includes(n) ? args[args.indexOf(n) + 1] ?? fallo(`Falta la carpeta tras ${n}.`) : null)
+  const de = opcion('--de')
+  const en = opcion('--en')
+  const a = args.filter((x, k) => !['--si', '--de', '--en'].includes(x) && !['--de', '--en'].includes(args[k - 1]))
   const hecho = (t) => console.log(`${si ? '✓' : '(simulación)'} ${t}`)
   if (orden === 'crear-carpeta') {
     if (!a[0]) fallo('Indica el nombre de la carpeta.')
-    if (ctx.carpetas.some((c) => norm(c.name) === norm(a[0]))) fallo(`Ya existe la carpeta «${a[0]}».`)
+    const padre = en ? buscarCarpeta(ctx, en) : null
+    if (ctx.carpetas.some((c) => c.parent_folder_id === (padre?.id ?? null) && norm(c.name) === norm(a[0]))) fallo(`Ya existe la carpeta «${a[0]}» ahí.`)
     if (ctx.orgs.length !== 1) fallo('Hay varias organizaciones: crea la carpeta desde el editor.')
-    if (si) await q(sb.from('folders').insert({ org_id: ctx.orgs[0].id, name: a[0] }).select().single())
-    return hecho(`carpeta «${a[0]}» en ${ctx.orgs[0].name}`)
+    if (si) await q(sb.from('folders').insert({ org_id: ctx.orgs[0].id, name: a[0], parent_folder_id: padre?.id ?? null }).select().single())
+    return hecho(`carpeta «${a[0]}» en ${padre ? rutaCarpeta(ctx, padre.id) : ctx.orgs[0].name}`)
+  }
+  if (orden === 'mover-carpeta' || orden === 'renombrar-carpeta') {
+    const carpeta = buscarCarpeta(ctx, a[0])
+    if (!a[1]) fallo('Falta el destino o el nombre nuevo.')
+    const mover = orden === 'mover-carpeta'
+    const padre = mover && a[1] !== '/' ? buscarCarpeta(ctx, a[1]) : null
+    for (let p = padre; p; p = ctx.carpetas.find((c) => c.id === p.parent_folder_id)) if (p.id === carpeta.id) fallo('Una carpeta no puede ir dentro de sí misma.')
+    const cambio = mover ? { parent_folder_id: padre?.id ?? null } : { name: a[1] }
+    if (si && (await q(sb.from('folders').update(cambio).eq('id', carpeta.id).select('id'))).length !== 1) fallo('Sin permiso para cambiar esa carpeta.')
+    return hecho(`${mover ? 'mover' : 'renombrar'} carpeta «${rutaCarpeta(ctx, carpeta.id)}» → ${a[1]}`)
   }
   if (orden === 'subir') {
     const carpeta = buscarCarpeta(ctx, a[0])
@@ -507,7 +524,7 @@ async function main() {
 
   const ctx = await contexto(sb)
 
-  if (['crear-carpeta', 'mover', 'mover-todo', 'subir'].includes(orden)) return escribir(sb, user, ctx, orden, args)
+  if (['crear-carpeta', 'mover-carpeta', 'renombrar-carpeta', 'mover', 'mover-todo', 'subir'].includes(orden)) return escribir(sb, user, ctx, orden, args)
 
   if (orden === 'listar') {
     const filtro = norm(args.join(' '))

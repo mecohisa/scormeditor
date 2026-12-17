@@ -124,7 +124,7 @@ export function FolderAccessModal({
         <p className="ed-hint ed-hint-lead">
           Solo quien administra toda la organización ve todas las carpetas. El resto solo ve/edita las carpetas
           que le concedas aquí — independiente de su rol de organización (un «viewer» puede ser «editor» justo
-          en esta carpeta).
+          en esta carpeta). Cada subcarpeta tiene su propio acceso: no lo hereda de esta.
         </p>
         {error && <p className="ed-hint-warn">{error}</p>}
 
