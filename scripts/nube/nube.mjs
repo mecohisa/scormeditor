@@ -31,6 +31,7 @@
  *   node scripts/nube/nube.mjs mover "<título>" "<carpeta destino>" [--de "<carpeta>"] [--si]
  *   node scripts/nube/nube.mjs mover-todo "<carpeta origen>" "<carpeta destino>" [--si]
  *   node scripts/nube/nube.mjs subir "<carpeta>" <fichero.scormproj> [...] [--si]    (documentos nuevos)
+ *   En versiones, descargar y diff, --de "<carpeta>" distingue títulos repetidos.
  *   Una subcarpeta se indica con su ruta: "CURSO / OLD".
  */
 import { createClient } from '@supabase/supabase-js'
@@ -585,7 +586,10 @@ async function main() {
     return
   }
 
-  const doc = buscarDoc(ctx, args[0])
+  // --de "<carpeta>": el mismo título puede estar también en una subcarpeta OLD.
+  const iDe = args.indexOf('--de')
+  const [, deCarpeta] = iDe >= 0 ? args.splice(iDe, 2) : []
+  const doc = buscarDoc(deCarpeta ? { ...ctx, docs: ctx.docs.filter((d) => d.folder_id === buscarCarpeta(ctx, deCarpeta).id) } : ctx, args[0])
   const vs = await versiones(sb, doc.id)
   if (!vs.length) fallo('El documento no tiene versiones.')
   const porNumero = (n) => vs.find((v) => v.version_no === Number(n)) ?? fallo(`No existe la versión ${n} (hay ${vs[0].version_no}–${vs.at(-1).version_no}).`)
