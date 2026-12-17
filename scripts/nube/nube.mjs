@@ -1,13 +1,13 @@
 #!/usr/bin/env node
 /**
- * Consulta de la nube de SCORMEditor desde la terminal — SOLO LECTURA.
+ * Consulta y organización de la nube de SCORMEditor desde la terminal.
  *
  * Entra con una cuenta propia (email + contraseña) dada de alta a mano en
  * Supabase e inscrita en `scormeditor.global_readers` (ver supabase/schema.sql):
- * lee todas las organizaciones sin ser miembro de ninguna. La barrera real es
- * RLS en el servidor: esa inscripción solo concede SELECT, así que aunque este
- * script tuviera un fallo no podría subir ni borrar nada. Además, el script no
- * contiene ninguna llamada de escritura (ni insert/update/delete ni upload).
+ * lee todas las organizaciones sin ser miembro de ninguna. Para ESCRIBIR necesita además que
+ * el propietario la añada al equipo (☁ Nube): «Editor» más acceso a cada carpeta, u «Owner».
+ * La barrera real es RLS en el servidor. Aquí no hay ninguna orden que borre: lo sustituido se
+ * mueve a otra carpeta. Las órdenes de escritura solo SIMULAN salvo que se añada `--si`.
  *
  * Credenciales en `.env` (nunca en el chat ni en la línea de órdenes):
  *   VITE_SUPABASE_URL, VITE_SUPABASE_ANON_KEY   (ya existen, las usa el editor)
@@ -23,6 +23,12 @@
  *   node scripts/nube/nube.mjs diff "<título>" [vA] [vB]        (por defecto: penúltima → última)
  *   node scripts/nube/nube.mjs diff "<título>" --local <fichero.scormproj> [vB]
  *        (qué cambia la versión de la nube respecto a un .scormproj local)
+ *
+ *   Escritura (simulan; con --si se ejecutan):
+ *   node scripts/nube/nube.mjs crear-carpeta "<nombre>" [--si]
+ *   node scripts/nube/nube.mjs mover "<título>" "<carpeta destino>" [--de "<carpeta>"] [--si]
+ *   node scripts/nube/nube.mjs mover-todo "<carpeta origen>" "<carpeta destino>" [--si]
+ *   node scripts/nube/nube.mjs subir "<carpeta>" <fichero.scormproj> [...] [--si]    (documentos nuevos)
  */
 import { createClient } from '@supabase/supabase-js'
 import JSZip from 'jszip'
@@ -393,6 +399,81 @@ function informeDiff(A, B, etiquetaA, etiquetaB) {
   if (!cambios) console.log('Sin diferencias de contenido.')
 }
 
+// ---------------------------------------------------------------- escritura
+function buscarCarpeta(ctx, nombre) {
+  const hits = ctx.carpetas.filter((c) => norm(c.name) === norm(nombre))
+  if (!nombre || !hits.length) fallo(`No existe la carpeta «${nombre ?? ''}».`)
+  if (hits.length > 1) fallo(`Hay ${hits.length} carpetas llamadas «${nombre}».`)
+  return hits[0]
+}
+
+/** Con RLS, un UPDATE sin permiso no da error: afecta a 0 filas. Por eso se piden de vuelta. */
+async function moverDoc(sb, d, carpeta) {
+  const filas = await q(sb.from('documents').update({ folder_id: carpeta.id }).eq('id', d.id).select('id, folder_id'))
+  if (filas.length !== 1 || filas[0].folder_id !== carpeta.id) fallo(`Sin permiso para mover «${d.title}» (hace falta «Editor» en las dos carpetas).`)
+}
+
+/** Igual que `createCloudDocument` (src/cloud/documents.ts): fila, ZIP y versión. */
+async function subirNuevo(sb, carpeta, fichero, title, slug) {
+  const datos = readFileSync(fichero)
+  const doc = await q(sb.from('documents').insert({ org_id: carpeta.org_id, folder_id: carpeta.id, title, course_slug: slug }).select().single())
+  const id = crypto.randomUUID()
+  const ruta = `${carpeta.org_id}/${doc.id}/${id}.zip`
+  const { error } = await sb.storage.from(BUCKET).upload(ruta, datos, { contentType: 'application/zip', upsert: false })
+  if (error) fallo(`«${title}» quedó creado SIN contenido (${doc.id}): ${error.message}`)
+  await q(sb.from('document_versions').insert({ id, document_id: doc.id, storage_path: ruta, size_bytes: datos.length }))
+  const { data, error: e2 } = await sb.storage.from(BUCKET).download(ruta)
+  if (e2 || !Buffer.from(await data.arrayBuffer()).equals(datos)) fallo(`«${title}»: lo subido no coincide con el fichero local.`)
+}
+
+async function escribir(sb, user, ctx, orden, args) {
+  const si = args.includes('--si')
+  const kDe = args.indexOf('--de')
+  const de = kDe >= 0 ? args[kDe + 1] : null
+  const a = args.filter((x, k) => x !== '--si' && (kDe < 0 || (k !== kDe && k !== kDe + 1)))
+  const hecho = (t) => console.log(`${si ? '✓' : '(simulación)'} ${t}`)
+  if (orden === 'crear-carpeta') {
+    if (!a[0]) fallo('Indica el nombre de la carpeta.')
+    if (ctx.carpetas.some((c) => norm(c.name) === norm(a[0]))) fallo(`Ya existe la carpeta «${a[0]}».`)
+    if (ctx.orgs.length !== 1) fallo('Hay varias organizaciones: crea la carpeta desde el editor.')
+    if (si) await q(sb.from('folders').insert({ org_id: ctx.orgs[0].id, name: a[0] }).select().single())
+    return hecho(`carpeta «${a[0]}» en ${ctx.orgs[0].name}`)
+  }
+  if (orden === 'subir') {
+    const carpeta = buscarCarpeta(ctx, a[0])
+    const plan = []
+    for (const f of a.slice(1)) {
+      if (!existsSync(f)) fallo(`No existe ${f}`)
+      const { course } = await abrirProyecto(f)
+      const t = course.course.title
+      if (ctx.docs.some((d) => d.folder_id === carpeta.id && norm(d.title) === norm(t)) || plan.some((p) => norm(p.t) === norm(t))) fallo(`«${t}» ya está en «${carpeta.name}»: mueve antes el anterior.`)
+      plan.push({ f, t, slug: course.course.id })
+    }
+    if (!plan.length) fallo('Indica al menos un fichero .scormproj.')
+    for (const p of plan) {
+      if (si) await subirNuevo(sb, carpeta, p.f, p.t, p.slug)
+      hecho(`subir «${p.t}» a «${carpeta.name}»`)
+    }
+    return
+  }
+  const destino = buscarCarpeta(ctx, a[1])
+  let docs
+  if (orden === 'mover-todo') {
+    const origen = buscarCarpeta(ctx, a[0])
+    docs = ctx.docs.filter((d) => d.folder_id === origen.id)
+  } else docs = [buscarDoc(de ? { ...ctx, docs: ctx.docs.filter((d) => d.folder_id === buscarCarpeta(ctx, de).id) } : ctx, a[0])]
+  if (docs.some((d) => d.folder_id === destino.id)) fallo('Origen y destino son la misma carpeta.')
+  for (const d of docs) {
+    // Alguien con el documento abierto seguiría guardando en él: no se mueve.
+    const bloqueo = await q(sb.rpc('get_document_lock', { p_document_id: d.id })).catch(() => [])
+    if (bloqueo?.length && bloqueo[0].holder_id !== user.id) fallo(`«${d.title}» lo está editando ${quien(ctx, bloqueo[0].holder_id)}.`)
+  }
+  for (const d of docs) {
+    if (si) await moverDoc(sb, d, destino)
+    hecho(`mover «${d.title}»: ${rutaCarpeta(ctx, d.folder_id)} → ${destino.name}`)
+  }
+}
+
 // ---------------------------------------------------------------- órdenes
 const [orden, ...args] = process.argv.slice(2)
 
@@ -419,12 +500,14 @@ async function main() {
     const acc = await q(sb.from('folder_access').select('folder_id, role').eq('user_id', user.id))
     const carpetas = await q(sb.from('folders').select('id, name'))
     for (const a of acc) console.log(`  carpeta «${carpetas.find((c) => c.id === a.folder_id)?.name ?? a.folder_id}»: ${a.role}`)
-    if (!mem.length && orgs.length) console.log(`  lector global: ve ${orgs.length} organizaciones y ${carpetas.length} carpetas (solo lectura)`)
+    if (!mem.length && orgs.length) console.log(`  lector global: ve ${orgs.length} organizaciones y ${carpetas.length} carpetas (solo lectura: para escribir, el propietario debe añadirla al equipo)`)
     else if (!mem.length) console.log('  (no ve ninguna organización: falta darla de alta en scormeditor.global_readers)')
     return
   }
 
   const ctx = await contexto(sb)
+
+  if (['crear-carpeta', 'mover', 'mover-todo', 'subir'].includes(orden)) return escribir(sb, user, ctx, orden, args)
 
   if (orden === 'listar') {
     const filtro = norm(args.join(' '))

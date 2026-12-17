@@ -204,16 +204,26 @@ un proyecto Supabase nuevo (pegar entero) y documenta inline el porqué de las v
 «`_direct`» de `folder_role`/`document_role` (un bug real de RLS + `RETURNING` sobre la
 propia tabla, ya corregido — ver los comentarios de la sección 3 del fichero).
 
-## Consulta desde la terminal (`scripts/nube/nube.mjs`) y lectores globales
-Herramienta de **solo lectura** para consultar la nube sin abrir el editor: listar
+## La nube desde la terminal (`scripts/nube/nube.mjs`) y lectores globales
+Herramienta para consultar y organizar la nube sin abrir el editor. Consulta: listar
 documentos y versiones, descargar una versión y comparar dos versiones (o una versión de la
 nube con un `.scormproj` local) pantalla a pantalla, emparejando por contenido los
 elementos de las listas para no confundir una inserción con muchos cambios. Sirve para ver
 qué se ha cambiado a mano en la nube sobre un proyecto generado fuera.
 
+Escritura: `crear-carpeta`, `mover`, `mover-todo` y `subir` (documentos nuevos). Solo
+**simulan** salvo que se añada `--si`, y **no hay ninguna orden que borre**: para sustituir
+un curso, lo anterior se mueve a una carpeta «… - OLD» y después se sube lo nuevo, así
+nunca se pierde una versión ni su historial. No mueven un documento que otra persona tenga
+bloqueado, y tras cada `subir` se descarga el ZIP y se compara con el local. Un `UPDATE` sin
+permiso no da error con RLS (afecta a 0 filas), por eso se piden las filas de vuelta.
+
 Entra con una cuenta propia por **email + contraseña** (`NUBE_EMAIL`/`NUBE_PASSWORD` en
 `.env`, sin prefijo `VITE_`), porque el enlace mágico no sirve para un proceso sin buzón.
-Esa cuenta no es miembro de ninguna organización: está en `scormeditor.global_readers`, una
+Para escribir hace falta además un rol en el equipo, como cualquier persona: «Editor» más
+el acceso a cada carpeta, o «Owner» para llegar a todas. Con «Owner» el servidor sí dejaría
+purgar, así que no borrar depende de que el script no tenga esa orden. La lectura global es
+aparte: la cuenta está en `scormeditor.global_readers`, una
 tabla interna que, como `org_creators`, solo se gestiona desde el SQL Editor y no aparece
 en la app. Sus políticas son **solo de SELECT** (organizaciones, membresías, carpetas,
 documentos, versiones y ZIP del bucket). Como las políticas permisivas se suman con OR, no
