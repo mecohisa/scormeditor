@@ -192,7 +192,8 @@ const SECTIONS: Section[] = [
         </p>
         <p>
           Los documentos borrados van a una <strong>papelera</strong> aparte, no desaparecen
-          sin más; purgarlos en firme es una acción explícita del Propietario.
+          sin más: se pueden restaurar durante 30 días y después se borran para siempre. El
+          Propietario puede adelantarlo, uno a uno o con «Vaciar papelera».
         </p>
       </>
     ),

@@ -196,6 +196,28 @@ export async function purgeDocument(documentId: string): Promise<void> {
   if (error) throw error
 }
 
+/**
+ * Vacía la papelera: borra en firme los documentos `ids` (los que la persona ha visto y
+ * confirmado). Relee cada uno justo antes, para no borrar lo que otro acabe de restaurar.
+ * Uno que falle no detiene al resto; devuelve cuántos han fallado.
+ */
+export async function emptyTrash(ids: string[], onProgress?: (done: number) => void): Promise<number> {
+  const supabase = await requireSupabase()
+  let failed = 0
+  for (const [i, id] of ids.entries()) {
+    onProgress?.(i)
+    try {
+      const { data, error } = await supabase.from('documents').select('deleted_at').eq('id', id).maybeSingle()
+      if (error) throw error
+      if (data?.deleted_at) await purgeDocument(id)
+    } catch (e) {
+      failed++
+      console.warn('[nube] No se pudo vaciar de la papelera', id, e)
+    }
+  }
+  return failed
+}
+
 /** Días que un proyecto pasa en la papelera antes de borrarse en firme. */
 export const TRASH_DAYS = 30
 

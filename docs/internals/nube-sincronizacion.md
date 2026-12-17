@@ -33,7 +33,8 @@ así que un cambio en `schema.sql` no surte efecto hasta que se ejecuta a mano a
   Storage (bucket `scormeditor-projects`) + una fila en `document_versions`; nunca se
   sobrescribe ni se genera un diff. Se conservan todas mientras exista el documento: al
   eliminarlo pasa a la papelera (`documents.deleted_at`) y a los `TRASH_DAYS` (30) días se
-  borra en firme (`purgeExpiredTrash`), o antes a mano (`purgeDocument`). El vaciado lo hace
+  borra en firme (`purgeExpiredTrash`), o antes a mano: uno (`purgeDocument`) o todos con «Vaciar papelera» (`emptyTrash`, solo
+  los listados al confirmar y que sigan en la papelera). El vaciado por caducidad lo hace
   en segundo plano el editor de un `owner` al abrir ☁ Nube —Postgres no puede borrar los ZIP
   de Storage—, así que si no entra ningún owner, espera. La caducidad se mide con la hora del
   servidor (emisión de la sesión), no con el reloj del ordenador. Esta

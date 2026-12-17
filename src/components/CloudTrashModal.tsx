@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { SettingsWindow } from './SettingsModal'
 import { Icon } from './Icon'
 import { confirmDialog } from '../store/confirm'
-import { listTrashedDocuments, restoreDocument, purgeDocument, TRASH_DAYS } from '../cloud/documents'
+import { listTrashedDocuments, restoreDocument, purgeDocument, emptyTrash, TRASH_DAYS } from '../cloud/documents'
 import type { CloudDocument } from '../cloud/types'
 
 function fmtBytes(n: number) {
@@ -35,6 +35,7 @@ export function CloudTrashModal({ orgId, orgName, isOwner, onClose }: {
   const [docs, setDocs] = useState<CloudDocument[]>([])
   const [busy, setBusy] = useState(true)
   const [error, setError] = useState<string | null>(null)
+  const [progress, setProgress] = useState<string | null>(null)
 
   async function refresh() {
     setBusy(true)
@@ -84,6 +85,25 @@ export function CloudTrashModal({ orgId, orgName, isOwner, onClose }: {
     }
   }
 
+  async function onEmpty() {
+    const n = docs.length
+    const what = n === 1 ? 'el proyecto' : `los ${n} proyectos`
+    const ok = await confirmDialog({
+      title: 'Vaciar papelera',
+      message: `Se ${n === 1 ? 'borrará' : 'borrarán'} para siempre ${what} de la papelera, con todas sus versiones. No se puede deshacer. ¿Continuar?`,
+      confirmLabel: 'Vaciar papelera',
+      danger: true,
+    })
+    if (!ok) return
+    setBusy(true)
+    setError(null)
+    const failed = await emptyTrash(docs.map((d) => d.id), (i) => setProgress(`Borrando ${i + 1} de ${n}…`))
+      .catch(() => n)
+    setProgress(null)
+    await refresh()
+    if (failed) setError(`No se ${failed === 1 ? 'ha podido borrar 1 proyecto' : `han podido borrar ${failed} proyectos`}. Vuelve a intentarlo.`)
+  }
+
   return (
     <SettingsWindow title={`Papelera de ${orgName}`} onClose={onClose} wide>
       <div className="ed-form ed-form-wide">
@@ -91,6 +111,14 @@ export function CloudTrashModal({ orgId, orgName, isOwner, onClose }: {
           Los proyectos eliminados quedan aquí {TRASH_DAYS} días, por si hay que restaurarlos. Después se borran
           definitivamente, con todas sus versiones.
         </p>
+        {isOwner && docs.length > 0 && (
+          <div className="ed-cloud-row-actions">
+            <button className="ed-btn-ghost" disabled={busy} onClick={() => void onEmpty()}>
+              <Icon name="trash" size={13} /> Vaciar papelera
+            </button>
+            {progress && <span className="ed-hint" role="status">{progress}</span>}
+          </div>
+        )}
         {error && <p className="ed-hint-warn">{error}</p>}
         <div className="ed-cloud-list">
           {!busy && docs.length === 0 && <p className="ed-hint">La papelera está vacía.</p>}
