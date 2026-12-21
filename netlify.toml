@@ -1,5 +1,7 @@
 # Configuración de despliegue en Netlify.
-# SCORMEditor es una SPA estática (Vite + React), sin backend.
+# SCORMEditor es una SPA estática (Vite + React). Única pieza de servidor: la
+# función `tts-edge` (netlify/functions/), intermediario de las voces gratuitas
+# de Microsoft Edge para la narración — ver netlify/lib/edge-tts.mjs.
 
 [build]
   command = "npm run build"   # tsc -b && vite build
@@ -10,6 +12,12 @@
 
 [build.environment]
   NODE_VERSION = "22"         # Vite 7 requiere Node ^20.19 o >=22.12
+  # Las funciones también corren en Node 22: tts-edge usa su WebSocket nativo.
+  AWS_LAMBDA_JS_RUNTIME = "nodejs22.x"
+
+[functions]
+  directory = "netlify/functions"
+  node_bundler = "esbuild"
 
 # La app es de una sola página: sirve index.html para cualquier ruta.
 [[redirects]]

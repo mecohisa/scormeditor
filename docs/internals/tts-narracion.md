@@ -348,7 +348,7 @@ informa de `busy` para que la ventana no se cierre mientras genera.
   `voicesFor`/`modelsFor`/`providerDefaults`.
 - **Por pantalla**: `generateForScreen(id)` sintetiza el audio **desde la `transcript`**
   y lo guarda en `audio_src`. Disparador en `ScreenEditor` (botón «Generar audio»);
-  requiere clave de API configurada.
+  requiere clave de API configurada (salvo con Edge, que no la usa).
 - **Masivo**: `generateAll` (con `onlyMissing`) genera el audio de todas las pantallas
   con transcripción de una vez; `generateAllItems` hace lo mismo por ítem (ver
   «Narración por ítem»). `TtsPanel.tsx` (`onGenerate`) encadena ambas bajo un único botón
@@ -419,6 +419,30 @@ informa de `busy` para que la ventana no se cierre mientras genera.
   Netlify la expondría a cualquiera. Lo configurado en el editor **siempre manda**: la
   clave del navegador sobre la del `.env` (`keyFor`), la voz del proyecto sobre la del
   `.env`.
+
+- **Microsoft Edge** (`edgeChunk`, proveedor `edge`): las voces neuronales del «Leer en voz
+  alta» del navegador Edge — **gratis y sin clave**, pero servicio **no oficial** (Microsoft
+  puede limitarlo o cortarlo sin aviso; el panel lo advierte). Solo están las tres de
+  España que ofrece el servicio gratuito (`EDGE_VOICES`: Álvaro, Elvira, Ximena; Vera y
+  otras son solo de Azure, de pago). Sin modelos (`EDGE_MODELS` = `edge-neural`, valor fijo
+  para que `model` siga siendo válido), sin «Vibe»; `speed` 0,5–2 → `prosody rate`
+  −50 %…+100 %. Siempre MP3 mono 24 kHz/96 kbps. `needsKey()`/`canSynthesize()` sustituyen a
+  «hay clave» en todas las comprobaciones (`hasApiKey()` conserva el nombre).
+  **Es el único proveedor que no va directo desde el navegador**: Edge solo acepta el
+  WebSocket si llega con el `Origin`/`User-Agent` de su extensión de lectura, y una página
+  no puede fijar esas cabeceras (comprobado: falla desde Chrome, funciona desde Node con
+  ellas). Por eso pasa por un intermediario, `POST /.netlify/functions/tts-edge`
+  (`{text, voice, rate}` → `audio/mpeg`), con un único código en `netlify/lib/edge-tts.mjs`
+  (sin dependencias: `WebSocket` nativo de Node ≥ 22) que usan la función de Netlify
+  (`netlify/functions/tts-edge.mjs`, Node 22 fijado en `netlify.toml`) y un middleware de
+  Vite en desarrollo (`ttsEdgeDev` en `vite.config.ts`); `vite preview` no lo tiene. El
+  intermediario valida voz, longitud (≤ 2.500) y velocidad, y rechaza otro `Origin` para no
+  ser un proxy abierto. Límites que marcan el diseño: la función de Netlify corta a los
+  10 s → el editor trocea a **2.000 caracteres** (`EDGE_MAX_CHARS`, ~3,5 s cada uno); Edge
+  devuelve 429 si se le piden muchas conexiones seguidas → **1,2 s mínimo entre llamadas**
+  (`EDGE_GAP_MS`) y, ante 429/502/503/504, reintentos a los 4, 10 y 20 s
+  (`EDGE_RETRY_MS`; el servidor además reintenta una vez si la conexión se rechaza de
+  entrada). Coste: tarifa `gratis` en `ttsCost.ts`.
 
 - **Muestras guardadas** (`src/tts/sampleCache.ts`): «Probar voz» guarda el audio de la
   frase de prueba en la Cache API del navegador (persistente; en memoria si no hay

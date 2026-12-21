@@ -10,7 +10,7 @@ import {
   generateAll,
   generateAllItems,
   getTtsConfig,
-  keyFor,
+  canSynthesize,
   listElevenLabsVoices,
   listNarratable,
   listNarratableItems,
@@ -160,6 +160,7 @@ export function NarrationSection({ onBusyChange }: { onBusyChange?: (busy: boole
     if (coste.creditos != null) partes.push(`${coste.creditos.toLocaleString('es-ES')} créditos de ElevenLabs`)
     const dinero = coste.usd == null
       ? 'sin tarifa conocida para este modelo'
+      : cfg.provider === 'edge' ? 'gratis'
       : `≈ ${formatoUsd(coste.usd)}${coste.gratisPosible ? ' (0 $ si cabe en la capa gratuita)' : ''}`
     return `${partes.join(' · ')} → ${dinero}`
   }
@@ -245,7 +246,7 @@ export function NarrationSection({ onBusyChange }: { onBusyChange?: (busy: boole
 
   async function onTest() {
     setTestMsg(null)
-    if (!keyFor(cfg)) { setTestMsg('Introduce primero la clave de API.'); return }
+    if (!canSynthesize(cfg)) { setTestMsg('Introduce primero la clave de API.'); return }
     setBusy(true)
     try {
       // La muestra se guarda (sampleCache): repetir la prueba con la misma
@@ -322,6 +323,7 @@ export function NarrationSection({ onBusyChange }: { onBusyChange?: (busy: boole
   const isGemini = cfg.provider === 'gemini'
   const isEL = cfg.provider === 'elevenlabs'
   const isOpenAI = cfg.provider === 'openai'
+  const isEdge = cfg.provider === 'edge'
   // El estilo por texto lo admiten Gemini (todas) y OpenAI gpt-4o-mini-tts.
   const showInstructions = isGemini || (isOpenAI && cfg.model === 'gpt-4o-mini-tts')
   // Opciones del selector de voz de ElevenLabs: conocidas + cargadas de la
@@ -334,7 +336,7 @@ export function NarrationSection({ onBusyChange }: { onBusyChange?: (busy: boole
     if (cfg.voice && !map.has(cfg.voice)) map.set(cfg.voice, cfg.voice)
     return [...map].map(([id, name]) => ({ id, name }))
   }, [elVoices, cfg.voice])
-  const providerName = isGemini ? 'Google Gemini' : isEL ? 'ElevenLabs' : 'OpenAI'
+  const providerName = isGemini ? 'Google Gemini' : isEL ? 'ElevenLabs' : isEdge ? 'Microsoft Edge' : 'OpenAI'
 
   return (
     <>
@@ -360,6 +362,14 @@ export function NarrationSection({ onBusyChange }: { onBusyChange?: (busy: boole
                 {PROVIDERS.map((p) => <option key={p.value} value={p.value}>{p.label}</option>)}
               </select>
             </label>
+            {isEdge ? (
+              <p className="ed-hint">
+                Voces neuronales de Microsoft Edge: <strong>gratis y sin clave</strong>. Es el servicio de «Leer en voz alta»
+                del navegador Edge, que <strong>no es oficial</strong>: Microsoft puede limitarlo o cortarlo sin aviso. Si le
+                pides mucho seguido, frena (la generación en bloque va más despacio y reintenta sola). Funciona en el
+                sitio publicado y con <code>npm run dev</code>, no en <code>vite preview</code>.
+              </p>
+            ) : <>
             <label className="ed-field">
               <span>Clave de API de {providerName} (se guarda por proveedor, solo en este navegador; nunca en el proyecto)</span>
               <input type="password" autoComplete="off" value={cfg.keys[cfg.provider] || ''}
@@ -386,6 +396,7 @@ export function NarrationSection({ onBusyChange }: { onBusyChange?: (busy: boole
                 <input value={cfg.baseUrl} onChange={(e) => update({ baseUrl: e.target.value })} />
               </label>
             )}
+            </>}
           </fieldset>
 
           <fieldset className="ed-group">
@@ -396,7 +407,7 @@ export function NarrationSection({ onBusyChange }: { onBusyChange?: (busy: boole
               excepción (arriba), por quedarse solo en este navegador.
             </p>
             <div className="ed-row">
-              <label className="ed-field">
+              {!isEdge && <label className="ed-field">
                 <span>Modelo</span>
                 <select value={cfg.model} onChange={(e) => {
                   const model = e.target.value
@@ -407,7 +418,7 @@ export function NarrationSection({ onBusyChange }: { onBusyChange?: (busy: boole
                 }}>
                   {modelsFor(cfg.provider).map((m) => <option key={m} value={m}>{m}</option>)}
                 </select>
-              </label>
+              </label>}
               <label className="ed-field">
                 <span>Voz</span>
                 <select value={cfg.voice} onChange={(e) => update({ voice: e.target.value })}>
@@ -420,6 +431,13 @@ export function NarrationSection({ onBusyChange }: { onBusyChange?: (busy: boole
                 <label className="ed-field ed-field-narrow">
                   <span>Velocidad (0,7–1,2)</span>
                   <input type="number" min={0.7} max={1.2} step={0.05} value={cfg.speed}
+                    onChange={(e) => update({ speed: Number(e.target.value) })} />
+                </label>
+              )}
+              {isEdge && (
+                <label className="ed-field ed-field-narrow">
+                  <span>Velocidad (0,5–2)</span>
+                  <input type="number" min={0.5} max={2} step={0.05} value={cfg.speed}
                     onChange={(e) => update({ speed: Number(e.target.value) })} />
                 </label>
               )}
@@ -632,6 +650,7 @@ export function NarrationSection({ onBusyChange }: { onBusyChange?: (busy: boole
                   Orientativo: tarifas públicas de {TARIFAS_FECHA} y ~900 caracteres por minuto de locución.
                   {isEL ? ' ElevenLabs cobra en créditos de tu plan (1 por carácter; la mitad con los modelos flash/turbo); el importe depende de lo que pagues por ellos.' : ''}
                   {isGemini ? ' Gemini tiene capa gratuita con límite de peticiones diarias; el importe es lo que costaría en la capa de pago.' : ''}
+                  {isEdge ? ' Las voces de Edge son gratuitas: no hay coste.' : ''}
                 </p>
               </div>
             )}

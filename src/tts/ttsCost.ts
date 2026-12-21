@@ -21,6 +21,7 @@ type Tarifa =
   | { tipo: 'minuto'; usdPorMinuto: number; usdPorMTokensTexto: number }
   | { tipo: 'caracter'; usdPorMChars: number }
   | { tipo: 'creditos'; creditosPorChar: number }
+  | { tipo: 'gratis' }
 
 const TARIFAS: Record<string, Tarifa> = {
   // OpenAI: texto de entrada + audio de salida (~0,015 $/min según OpenAI).
@@ -36,6 +37,8 @@ const TARIFAS: Record<string, Tarifa> = {
   'elevenlabs:eleven_v3': { tipo: 'creditos', creditosPorChar: 1 },
   'elevenlabs:eleven_turbo_v2_5': { tipo: 'creditos', creditosPorChar: 0.5 },
   'elevenlabs:eleven_flash_v2_5': { tipo: 'creditos', creditosPorChar: 0.5 },
+  // Edge: servicio gratuito (no oficial) de las voces de Microsoft Edge.
+  'edge:edge-neural': { tipo: 'gratis' },
 }
 
 /** Precio por defecto de 1.000 créditos de ElevenLabs (plan Creator: 22 $ / 100.000). */
@@ -58,6 +61,7 @@ export function estimarCoste(cfg: Pick<TtsConfig, 'provider' | 'model' | 'speed'
   const minutos = chars / CHARS_POR_MINUTO / velocidad
   const t = TARIFAS[`${cfg.provider}:${cfg.model}`]
   if (!t) return { chars, minutos, usd: null }
+  if (t.tipo === 'gratis') return { chars, minutos, usd: 0 }
   if (t.tipo === 'caracter') return { chars, minutos, usd: (chars / 1e6) * t.usdPorMChars }
   if (t.tipo === 'creditos') {
     const creditos = Math.ceil(chars * t.creditosPorChar)

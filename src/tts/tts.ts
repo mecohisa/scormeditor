@@ -7,7 +7,7 @@ import { buildTranscript, contentHash, itemsOf, itemsKeyOf, skipsItemNarration, 
  * Narración por voz (TTS) integrada en el editor.
  *
  * SCORMEditor es una SPA sin backend: las llamadas van DIRECTAS desde el
- * navegador al proveedor de TTS. La CLAVE de API se guarda solo en el
+ * navegador al proveedor de TTS (salvo Edge, que necesita un intermediario; ver abajo). La CLAVE de API se guarda solo en el
  * `localStorage` del navegador del autor y nunca sale del equipo ni viaja en
  * el `.scormproj` (ver `keys`/`LS_KEY` más abajo) — pero el resto de la config
  * (proveedor, modelo, voz, formato, velocidad, tono/«Vibe») sí viaja en el
@@ -25,13 +25,18 @@ import { buildTranscript, contentHash, itemsOf, itemsKeyOf, skipsItemNarration, 
  *    ID (de la cuenta, clonada o de la biblioteca). Clave, voz y modelo por
  *    defecto pueden venir del `.env` (`__ELEVENLABS_ENV__`, ver vite.config.ts);
  *    lo configurado en el editor siempre tiene prioridad.
+ *  - `edge`: voces neuronales de Microsoft Edge («Leer en voz alta»), gratis y
+ *    sin clave, pero servicio NO oficial. Es la única que no va directa: pasa
+ *    por el intermediario `/.netlify/functions/tts-edge` (Edge solo acepta
+ *    conexiones que se presentan como el navegador Edge, cosa que una página no
+ *    puede hacer; ver netlify/lib/edge-tts.mjs). Devuelve MP3.
  *
  * El audio generado se guarda como asset (`assets/media/<id>_narracion.<ext>`),
  * igual que un audio subido a mano, y se referencia en `screen.audio_src`, de
  * modo que viaja en el ZIP del proyecto y del SCORM.
  */
 
-export type TtsProvider = 'openai' | 'gemini' | 'elevenlabs'
+export type TtsProvider = 'openai' | 'gemini' | 'elevenlabs' | 'edge'
 
 export interface TtsConfig {
   provider: TtsProvider
@@ -55,6 +60,7 @@ export const PROVIDERS: { value: TtsProvider; label: string }[] = [
   { value: 'openai', label: 'OpenAI (pago por uso, céntimos)' },
   { value: 'gemini', label: 'Google Gemini (gratis)' },
   { value: 'elevenlabs', label: 'ElevenLabs (voces más naturales; plan con cuota)' },
+  { value: 'edge', label: 'Microsoft Edge (gratis, sin clave; servicio no oficial)' },
 ]
 
 export const OPENAI_MODELS = ['gpt-4o-mini-tts', 'tts-1', 'tts-1-hd'] as const
@@ -102,18 +108,30 @@ export const ELEVENLABS_VOICES: { id: string; name: string }[] = [
   { id: 'SDVJaMLoJa7wc3s2sn7d', name: 'Lydia - Warm, Energetic and Confident' },
   { id: 'KHCvMklQZZo0O30ERnVn', name: 'Sara Martin - Gentle and Layered' },
 ]
+/** Edge no tiene modelos que elegir: un único valor fijo, para que `model`
+ *  siga siendo válido en el proyecto y en las tarifas (`ttsCost.ts`). */
+export const EDGE_MODELS = ['edge-neural'] as const
+/** Voces de Edge en español de España (las únicas que ofrece el servicio
+ *  gratuito; Vera y otras de Azure no están). */
+export const EDGE_VOICES: { id: string; name: string }[] = [
+  { id: 'es-ES-AlvaroNeural', name: 'Álvaro (hombre)' },
+  { id: 'es-ES-ElviraNeural', name: 'Elvira (mujer)' },
+  { id: 'es-ES-XimenaNeural', name: 'Ximena (mujer)' },
+]
 const ENV_EL = typeof __ELEVENLABS_ENV__ !== 'undefined' ? __ELEVENLABS_ENV__ : { key: '', voice: '', model: '' }
 const EL_DEFAULT_VOICE = ENV_EL.voice || ELEVENLABS_VOICES[0].id
 const EL_DEFAULT_MODEL = (ELEVENLABS_MODELS as readonly string[]).includes(ENV_EL.model) ? ENV_EL.model : ELEVENLABS_MODELS[0]
 
 export function modelsFor(provider: TtsProvider): readonly string[] {
   if (provider === 'elevenlabs') return ELEVENLABS_MODELS
+  if (provider === 'edge') return EDGE_MODELS
   return provider === 'gemini' ? GEMINI_MODELS : OPENAI_MODELS
 }
 /** Voces disponibles; en OpenAI depende también del modelo (tts-1/tts-1-hd
  *  soportan menos que gpt-4o-mini-tts). */
 export function voicesFor(provider: TtsProvider, model?: string): readonly string[] {
   if (provider === 'gemini') return GEMINI_VOICES
+  if (provider === 'edge') return EDGE_VOICES.map((v) => v.id)
   if (provider === 'elevenlabs') {
     const ids = ELEVENLABS_VOICES.map((v) => v.id)
     return ids.includes(EL_DEFAULT_VOICE) ? ids : [EL_DEFAULT_VOICE, ...ids]
@@ -125,6 +143,7 @@ export function voicesFor(provider: TtsProvider, model?: string): readonly strin
  *  paréntesis cuando hay consenso de comunidad suficiente (ver OPENAI_VOICE_GENDER). */
 export function voiceLabel(provider: TtsProvider, voice: string): string {
   if (provider === 'elevenlabs') return ELEVENLABS_VOICES.find((v) => v.id === voice)?.name ?? voice
+  if (provider === 'edge') return EDGE_VOICES.find((v) => v.id === voice)?.name ?? voice
   if (provider !== 'openai') return voice
   const g = OPENAI_VOICE_GENDER[voice as (typeof OPENAI_VOICES)[number]]
   return g ? `${voice} (${g === 'm' ? 'hombre' : g === 'f' ? 'mujer' : 'neutra'})` : voice
@@ -159,7 +178,7 @@ Pauses: Short, natural pauses at sentences and commas. Longer, deliberate pauses
 
 const DEFAULTS: TtsConfig = {
   provider: 'openai',
-  keys: { openai: '', gemini: '', elevenlabs: '' },
+  keys: { openai: '', gemini: '', elevenlabs: '', edge: '' },
   baseUrl: 'https://api.openai.com/v1',
   model: 'gpt-4o-mini-tts',
   voice: 'marin',
@@ -253,6 +272,14 @@ export function keyFor(cfg: TtsConfig): string {
   return own || (cfg.provider === 'elevenlabs' ? ENV_EL.key : '')
 }
 
+/** ¿El proveedor necesita clave de API? Edge es el único que no. */
+export const needsKey = (provider: TtsProvider): boolean => provider !== 'edge'
+
+/** ¿Se puede locutar con esta config? (clave presente, o proveedor sin clave). */
+export function canSynthesize(cfg: TtsConfig): boolean {
+  return !needsKey(cfg.provider) || keyFor(cfg).length > 0
+}
+
 /** ¿Hay clave de ElevenLabs disponible desde el `.env`? (para el panel). */
 export const elevenLabsEnvKey = (): boolean => !!ENV_EL.key
 
@@ -261,13 +288,14 @@ export function setProviderKey(provider: TtsProvider, key: string): TtsConfig {
   return setTtsConfig({ keys: { [provider]: key } as Record<TtsProvider, string> })
 }
 
+/** ¿Se puede generar ya? (nombre histórico: con Edge no hace falta clave). */
 export function hasApiKey(): boolean {
-  return keyFor(getTtsConfig()).length > 0
+  return canSynthesize(getTtsConfig())
 }
 
 /** Extensión del archivo de salida según el proveedor/formato. */
 function outputExt(cfg: TtsConfig): string {
-  if (cfg.provider === 'elevenlabs') return 'mp3'
+  if (cfg.provider === 'elevenlabs' || cfg.provider === 'edge') return 'mp3'
   return cfg.provider === 'gemini' ? 'wav' : cfg.format
 }
 
@@ -282,18 +310,18 @@ function mimeFor(format: TtsConfig['format']): string {
   }
 }
 
-/** Trocea un texto largo en fragmentos <= MAX_CHARS respetando frases. */
-function splitText(text: string): string[] {
+/** Trocea un texto largo en fragmentos <= `max` respetando frases. */
+function splitText(text: string, max = MAX_CHARS): string[] {
   const clean = text.trim()
-  if (clean.length <= MAX_CHARS) return clean ? [clean] : []
+  if (clean.length <= max) return clean ? [clean] : []
   const sentences = clean.split(/(?<=[.!?…])\s+/)
   const chunks: string[] = []
   let cur = ''
   for (const s of sentences) {
-    if ((cur ? cur.length + 1 : 0) + s.length > MAX_CHARS) {
+    if ((cur ? cur.length + 1 : 0) + s.length > max) {
       if (cur) { chunks.push(cur); cur = '' }
-      if (s.length > MAX_CHARS) {
-        for (let i = 0; i < s.length; i += MAX_CHARS) chunks.push(s.slice(i, i + MAX_CHARS))
+      if (s.length > max) {
+        for (let i = 0; i < s.length; i += max) chunks.push(s.slice(i, i + max))
       } else {
         cur = s
       }
@@ -570,6 +598,62 @@ export async function elevenLabsCredits(): Promise<ElevenLabsCreditos> {
   }
 }
 
+// ---- Microsoft Edge (gratis, vía intermediario) -----------------------------
+
+const EDGE_URL = '/.netlify/functions/tts-edge'
+/** Trozos más cortos que en el resto: cada uno es una llamada a la función de
+ *  Netlify, que corta a los 10 s (2.000 caracteres tardan ~3,5 s). */
+const EDGE_MAX_CHARS = 2000
+/** Pausa mínima entre llamadas: Edge corta (429) si se le piden muchas seguidas. */
+const EDGE_GAP_MS = 1200
+/** Esperas antes de cada reintento cuando el servicio rechaza o se satura. */
+const EDGE_RETRY_MS = [4000, 10000, 20000]
+let edgeLastCall = 0
+
+/** Espera `ms` salvo que se cancele (rechaza con el `AbortError` del llamante). */
+function sleep(ms: number, signal?: AbortSignal): Promise<void> {
+  return new Promise((resolve, reject) => {
+    if (signal?.aborted) { reject(signal.reason ?? new DOMException('Cancelado', 'AbortError')); return }
+    const t = setTimeout(() => { signal?.removeEventListener('abort', onAbort); resolve() }, ms)
+    const onAbort = () => { clearTimeout(t); reject(signal!.reason ?? new DOMException('Cancelado', 'AbortError')) }
+    signal?.addEventListener('abort', onAbort, { once: true })
+  })
+}
+
+/** Sintetiza un fragmento con Edge a través del intermediario. La velocidad
+ *  (0,5–2) se pasa como porcentaje de `prosody rate` (−50 % … +100 %). */
+async function edgeChunk(text: string, cfg: TtsConfig, signal?: AbortSignal): Promise<Blob> {
+  const rate = Math.round((Math.min(2, Math.max(0.5, cfg.speed || 1)) - 1) * 100)
+  for (let intento = 0; ; intento++) {
+    const wait = edgeLastCall + EDGE_GAP_MS - Date.now()
+    if (wait > 0) await sleep(wait, signal)
+    edgeLastCall = Date.now()
+    const { signal: fetchSignal, cleanup } = withTimeout(signal, FETCH_TIMEOUT_MS)
+    let res: Response
+    try {
+      res = await fetch(EDGE_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ text, voice: cfg.voice, rate }),
+        signal: fetchSignal,
+      })
+      if (res.ok) {
+        const blob = await res.blob()
+        return blob.type ? blob : new Blob([blob], { type: 'audio/mpeg' })
+      }
+    } finally {
+      cleanup()
+    }
+    // 503 = Edge rechazó o se cortó (suele ser el límite); 429/502/504, la plataforma.
+    if ([429, 502, 503, 504].includes(res.status) && intento < EDGE_RETRY_MS.length) {
+      await sleep(EDGE_RETRY_MS[intento], signal)
+      continue
+    }
+    if (res.status === 404) throw new Error('No se encuentra el servicio de voces de Edge (/.netlify/functions/tts-edge): solo existe en el sitio publicado en Netlify y con «npm run dev».')
+    throw await errorFromResponse(res)
+  }
+}
+
 // ---- Síntesis (multi-proveedor, con troceado) -------------------------------
 
 /**
@@ -583,8 +667,8 @@ export async function synthesize(
   signal?: AbortSignal,
 ): Promise<Blob> {
   const cfg = { ...getTtsConfig(), ...cfgOverride }
-  if (!keyFor(cfg)) throw new Error('Falta la clave de API. Configúrala en «Narración por voz».')
-  const chunks = splitText(text)
+  if (!canSynthesize(cfg)) throw new Error('Falta la clave de API. Configúrala en «Narración por voz».')
+  const chunks = splitText(text, cfg.provider === 'edge' ? EDGE_MAX_CHARS : MAX_CHARS)
   if (chunks.length === 0) throw new Error('No hay texto que locutar.')
 
   if (cfg.provider === 'gemini') {
@@ -599,10 +683,14 @@ export async function synthesize(
   }
 
   const parts: Blob[] = []
-  const el = cfg.provider === 'elevenlabs'
-  for (const chunk of chunks) parts.push(await (el ? elevenlabsChunk(chunk, cfg, signal) : openaiChunk(chunk, cfg, signal)))
+  const mp3 = cfg.provider === 'elevenlabs' || cfg.provider === 'edge'
+  for (const chunk of chunks) {
+    parts.push(await (cfg.provider === 'elevenlabs' ? elevenlabsChunk(chunk, cfg, signal)
+      : cfg.provider === 'edge' ? edgeChunk(chunk, cfg, signal)
+      : openaiChunk(chunk, cfg, signal)))
+  }
   if (parts.length === 1) return parts[0]
-  return new Blob(parts, { type: parts[0].type || (el ? 'audio/mpeg' : mimeFor(cfg.format)) })
+  return new Blob(parts, { type: parts[0].type || (mp3 ? 'audio/mpeg' : mimeFor(cfg.format)) })
 }
 
 // ---- Aplicación al curso ----------------------------------------------------
@@ -823,7 +911,7 @@ export interface BulkOptions {
 /** Genera el audio de todas las pantallas con transcripción (secuencial). */
 export async function generateAll(opts: BulkOptions): Promise<BulkResult> {
   const cfg = getTtsConfig()
-  if (!keyFor(cfg)) throw new Error('Falta la clave de API. Configúrala en «Narración por voz».')
+  if (!canSynthesize(cfg)) throw new Error('Falta la clave de API. Configúrala en «Narración por voz».')
 
   const targets = eachScreen().filter((s) => s.transcript.trim().length > 0 && !skipsScreenNarration(s))
   const result: BulkResult = { done: 0, skipped: 0, errors: [] }
@@ -851,7 +939,7 @@ export async function generateAll(opts: BulkOptions): Promise<BulkResult> {
  *  por pantalla. */
 export async function generateAllItems(opts: BulkOptions): Promise<BulkResult> {
   const cfg = getTtsConfig()
-  if (!keyFor(cfg)) throw new Error('Falta la clave de API. Configúrala en «Narración por voz».')
+  if (!canSynthesize(cfg)) throw new Error('Falta la clave de API. Configúrala en «Narración por voz».')
 
   // Primero, sanear ids que falten (ver `ensureItemIds`): si no, el audio de
   // esos ítems se generaría y se perdería en silencio, sin quedar nunca
