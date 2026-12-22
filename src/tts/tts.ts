@@ -27,7 +27,7 @@ import { buildTranscript, contentHash, itemsOf, itemsKeyOf, skipsItemNarration, 
  *    lo configurado en el editor siempre tiene prioridad.
  *  - `edge`: voces neuronales de Microsoft Edge («Leer en voz alta»), gratis y
  *    sin clave, pero servicio NO oficial. Es la única que no va directa: pasa
- *    por el intermediario `/.netlify/functions/tts-edge` (Edge solo acepta
+ *    por el intermediario `/api/tts-edge` (Edge solo acepta
  *    conexiones que se presentan como el navegador Edge, cosa que una página no
  *    puede hacer; ver netlify/lib/edge-tts.mjs). Devuelve MP3.
  *
@@ -600,9 +600,11 @@ export async function elevenLabsCredits(): Promise<ElevenLabsCreditos> {
 
 // ---- Microsoft Edge (gratis, vía intermediario) -----------------------------
 
-const EDGE_URL = '/.netlify/functions/tts-edge'
-/** Trozos más cortos que en el resto: cada uno es una llamada a la función de
- *  Netlify, que corta a los 10 s (2.000 caracteres tardan ~3,5 s). */
+/** Función de Vercel en producción (`api/tts-edge.mjs`); Netlify la redirige a la
+ *  suya y `npm run dev` la atiende con un middleware de Vite. */
+const EDGE_URL = '/api/tts-edge'
+/** Trozos más cortos que en el resto: cada uno es una llamada a la función del
+ *  servidor, que puede cortar a los 10 s (2.000 caracteres tardan ~3,5 s). */
 const EDGE_MAX_CHARS = 2000
 /** Pausa mínima entre llamadas: Edge corta (429) si se le piden muchas seguidas. */
 const EDGE_GAP_MS = 1200
@@ -649,7 +651,7 @@ async function edgeChunk(text: string, cfg: TtsConfig, signal?: AbortSignal): Pr
       await sleep(EDGE_RETRY_MS[intento], signal)
       continue
     }
-    if (res.status === 404) throw new Error('No se encuentra el servicio de voces de Edge (/.netlify/functions/tts-edge): solo existe en el sitio publicado en Netlify y con «npm run dev».')
+    if (res.status === 404) throw new Error('No se encuentra el servicio de voces de Edge (/api/tts-edge): solo existe en el editor publicado y con «npm run dev».')
     throw await errorFromResponse(res)
   }
 }

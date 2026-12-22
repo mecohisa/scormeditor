@@ -20,6 +20,13 @@
   node_bundler = "esbuild"
 
 # La app es de una sola página: sirve index.html para cualquier ruta.
+# El editor llama a /api/tts-edge (la URL de la función de Vercel, donde está
+# producción); en Netlify se sirve con su función. Debe ir antes del fallback SPA.
+[[redirects]]
+  from = "/api/tts-edge"
+  to = "/.netlify/functions/tts-edge"
+  status = 200
+
 [[redirects]]
   from = "/*"
   to = "/index.html"

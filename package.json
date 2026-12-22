@@ -3,6 +3,9 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
+  "engines": {
+    "node": "22.x"
+  },
   "description": "SCORMEditor — Generador de paquetes SCORM 1.2 reutilizables a partir de course.json (editor + carcasa fija)",
   "scripts": {
     "dev": "vite",

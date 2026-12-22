@@ -1,6 +1,6 @@
 # SCORMEditor
 
-**App en producción: <https://scormeditor.netlify.app/>** (Netlify, despliegue continuo
+**App en producción: <https://scormeditor.vercel.app/>** (Vercel, despliegue continuo
 desde `main`).
 
 Editor y generador de paquetes **SCORM 1.2** para Moodle a partir de un curso
@@ -49,13 +49,14 @@ npm run preview     # servir build local
 npm run scorm:build # empaqueta el curso de ejemplo a SCORM por CLI (scripts/build-scorm.mjs)
 ```
 
-## Despliegue (Netlify)
+## Despliegue (Vercel)
 
-Publicado en **<https://scormeditor.netlify.app/>** con **despliegue continuo**: cada
-`push` a `main` dispara `npm run build` y publica `dist/`; cada Pull Request genera un
-Deploy Preview. La configuración (comando, carpeta, Node y fallback SPA) está en
-**`netlify.toml`**, así que Netlify no necesita ajustes manuales. Si el build falla (p. ej.
-error de `tsc`), no se publica y la versión anterior sigue online. No hay backend ni
+Publicado en **<https://scormeditor.vercel.app/>** con **despliegue continuo**: cada
+`push` a `main` dispara `npm run build` y publica `dist/` (preset Vite de Vercel), más la
+función `api/tts-edge.mjs` (intermediario de las voces gratuitas de Edge; Node 22 por
+`engines` en `package.json`). Si el build falla (p. ej. error de `tsc`), no se publica y la
+versión anterior sigue online. `netlify.toml` y `netlify/functions/` se conservan para poder
+desplegar también en Netlify con la misma configuración. No hay backend ni
 secretos en el build; las claves de la narración TTS son de cada usuario (localStorage).
 
 ## Guardar y abrir proyectos
