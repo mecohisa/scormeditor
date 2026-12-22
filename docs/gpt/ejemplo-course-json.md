@@ -143,7 +143,7 @@ desarrollo compartirán el mismo `objective`.
                 "feedback": { "correct": "Correcto: la ACP organiza los apoyos desde la persona, no desde la rutina del servicio.", "incorrect": "Revisa la definición de ACP.", "explanation": "La ACP parte de la persona, no del servicio." },
                 "scored": true,
                 "points": 1,
-                "attempts": 0,
+                "attempts": 3,
                 "source_refs": [ { "doc": "Curso ACP T.1.pdf", "locator": "p.5" } ]
               },
               "required": true,
@@ -201,7 +201,7 @@ desarrollo compartirán el mismo `objective`.
                 "feedback": { "correct": "Correcto: has distinguido las actuaciones que respetan la autonomía, la individualización y la participación.", "incorrect": "Revisa qué actuaciones parten de la persona y cuáles de la rutina del servicio.", "explanation": "Preguntar y contar con la familia aplican la autonomía y la participación; uniformar horarios o decidir por la persona los contradicen." },
                 "scored": true,
                 "points": 1,
-                "attempts": 0,
+                "attempts": 3,
                 "source_refs": [ { "doc": "Curso ACP T.1.pdf", "locator": "p.7" } ]
               },
               "required": true,
@@ -316,7 +316,7 @@ desarrollo compartirán el mismo `objective`.
   para qué, con la **instrucción de acción al final en negrita**. En la clasificación
   (s07) la instrucción explica también cómo se responde en el móvil, y los dos grupos
   de una clasificación «sí/no» se llaman «Correcto»/«Incorrecto».
-- **`attempts: 0`** (ilimitados) en las evaluables con Comprobar (s05, s07). `scenario_decision`
+- **`attempts: 3`** en las evaluables con Comprobar (s05, s07). `scenario_decision`
   (s08) no usa intentos. `retries` está en desuso: no lo emitas.
 - **Marcas de revisión** (s02, s07): lo que no sale del documento va con `review` y
   una nota concreta. Esas pantallas se ven en la Vista estudiante pero no se exportan

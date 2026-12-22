@@ -229,10 +229,13 @@ Ambas se excluyen del postMessage de sync con el editor y no son editables como 
 ## Valores de un proyecto nuevo
 `NEW_COURSE_RULES` y `NEW_INTERACTION_ATTEMPTS` (`course.schema.ts`): por llegar al final
 (100 %), exigir interacciones, reanudar, volver solo a Moodle, nota de las actividades
-evaluables, intentos 0 y navegación mixta. Se aplican **al crear** (proyecto o actividad),
-no en los `.default()` del esquema: esos completan las claves ausentes de proyectos
-antiguos y cambiarlos alteraría cursos hechos. Con intentos 0 y `require_interactions`, el
-alumno no avanza hasta **acertar** la actividad.
+evaluables, navegación mixta y **3 intentos** en cada actividad nueva (se cambian en la
+propia actividad o de golpe con «Aplicar a todas las pantallas evaluables» de Ajustes del
+curso, que propone ese mismo 3). Se aplican **al crear** (proyecto o actividad), no en los
+`.default()` del esquema: esos completan las claves ausentes de proyectos antiguos y
+cambiarlos alteraría cursos hechos. Agotar los intentos **resuelve** la actividad, así que
+con `require_interactions` el alumno avanza igualmente (con 0 = ilimitados no avanzaría
+hasta acertar).
 
 ## Dónde se configura
 Todo esto vive en `scorm.rules` + `mastery_score`, editables en **⚙ Ajustes → Curso

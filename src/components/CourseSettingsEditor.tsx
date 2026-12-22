@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { useCourseStore } from '../store/courseStore'
 import { confirmDialog } from '../store/confirm'
-import type { ScormConfig } from '../schema/course.schema'
+import { NEW_INTERACTION_ATTEMPTS, type ScormConfig } from '../schema/course.schema'
 import { allScreens } from '../schema/traverse'
 import { SegIcons } from './SegIcons'
 import { Icon } from './Icon'
@@ -205,7 +205,7 @@ export function CourseSettingsSection() {
   const setAllAttempts = useCourseStore((s) => s.setAllAttempts)
   // Tiempo/intentos a aplicar en lote (no se persisten: son una herramienta, no un ajuste).
   const [bulkTime, setBulkTime] = useState(0)
-  const [bulkAttempts, setBulkAttempts] = useState(0)
+  const [bulkAttempts, setBulkAttempts] = useState(NEW_INTERACTION_ATTEMPTS)
 
   const setRule = (p: Partial<ScormConfig['rules']>) => updateScorm({ rules: { ...scorm.rules, ...p } })
   const r = scorm.rules

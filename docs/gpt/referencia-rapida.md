@@ -36,7 +36,7 @@ síntesis no anuncian test ni dan duración estimada.
   "screens"`, `min_score 50` (`mastery_score 50`), `require_interactions true`,
   `auto_return true`, `score_source "unit_tests"` (= nota de las actividades
   evaluables de las pantallas, no de `assessments.unit_tests`), `final_test null`;
-  **`attempts: 0`** (ilimitados) en cada interacción evaluable. Con test dentro (solo si se pide):
+  **`attempts: 3`** en cada interacción evaluable. Con test dentro (solo si se pide):
   `mixed` si los checkpoints puntúan, `final_test` si van todos `scored: false`.
 - SCORM `1.2`; navegación `mixed`; `attempts_allowed 0`; `allow_resume true`;
   `min_required_screens_pct 100`.
@@ -85,7 +85,7 @@ Cada tema es SCO independiente: indícalo solo en campos internos (`subtitle`,
   `source_refs`.
 - Reglas SCORM por defecto (test en Moodle: `final_test null`, `score_source
   unit_tests`, `completion_mode screens`, `min_score 50`, `auto_return true`,
-  `attempts: 0` en las evaluables); `glossary`/`bibliography` no vacíos;
+  `attempts: 3` en las evaluables); `glossary`/`bibliography` no vacíos;
   `quality_checklist` es objeto de booleanos.
 - Imágenes con `alt`; audio/vídeo con `transcript` y subtítulos; `scorm.identifier` no
   vacío. **Imagen de contenido debajo del texto** (`layout "bottom"`, `media_align

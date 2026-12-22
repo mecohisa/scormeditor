@@ -453,9 +453,10 @@ export const NEW_COURSE_RULES = {
   navigation: 'mixed',
 } as const satisfies Partial<ScormConfig['rules']>
 
-/** Intentos con los que nace una actividad nueva (0 = ilimitados); el `.default()` de
+/** Intentos con los que nace una actividad nueva (3; se cambian por actividad o con «Aplicar a
+ *  todas las pantallas evaluables» de Ajustes del curso); el `.default()` de
  *  `Interaction.attempts` sigue en 1 por el mismo motivo. */
-export const NEW_INTERACTION_ATTEMPTS = 0
+export const NEW_INTERACTION_ATTEMPTS = 3
 
 // Código de idioma tipo BCP-47 («es», «es-ES», «en»). Se valida porque se
 // interpola en atributos HTML (lang=…) de la carcasa y la previsualización;

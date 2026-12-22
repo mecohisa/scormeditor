@@ -117,7 +117,7 @@ y la evaluación calificable la hace el cuestionario de Moodle. Por eso, salvo q
 usuario pida expresamente el test dentro del paquete: `completion_mode: "screens"`,
 `min_score: 50` (y `mastery_score: 50`), `require_interactions: true`,
 `auto_return: true`, `score_source: "unit_tests"`, `assessments.final_test: null` y
-`assessments.unit_tests: []`; y **intentos ilimitados** (`attempts: 0`) en cada interacción
+`assessments.unit_tests: []`; y **3 intentos** (`attempts: 3`) en cada interacción
 evaluable (§6); `attempts_allowed: 0`, `allow_resume: true` y
 `min_time_seconds: 0` en todas las pantallas.
 
@@ -651,7 +651,7 @@ Estructura común a TODAS:
   "feedback": { "correct": "Texto de acierto.", "incorrect": "Texto de error.", "explanation": "Explicación pedagógica." },
   "scored": true,
   "points": 1,
-  "attempts": 0,
+  "attempts": 3,
   "source_refs": []
 }
 ```
@@ -692,7 +692,7 @@ Estructura común a TODAS:
   caso), `body` de `accordion`/`tabs`/hitos de `timeline` y
   `text` de `image_cards`.
 - `attempts`: intentos para comprobar la respuesta (def. `1`; `0` = ilimitados). Pon
-  **`0`** en toda interacción evaluable que use intentos (`single_choice`,
+  **`3`** en toda interacción evaluable que use intentos (`single_choice`,
   `true_false`, `match_pairs`, `classification`, `fill_blanks`, `crossword`,
   `sort_steps`); en las informativas y en las que no tienen Comprobar, omítelo. `retries`
   está en desuso: no lo emitas.
@@ -1260,7 +1260,7 @@ preguntas.
 - [ ] Cada interacción usa el `config`/`options` correcto de su tipo (§6).
 - [ ] Reglas SCORM por defecto (§2): test y foros en Moodle (`final_test: null`),
       `completion_mode: "screens"`, `min_score: 50`, `score_source: "unit_tests"`,
-      `auto_return: true`; `attempts: 0` en las evaluables. Test dentro solo si se
+      `auto_return: true`; `attempts: 3` en las evaluables. Test dentro solo si se
       pide, y entonces en `assessments.final_test`.
 - [ ] `bibliography` usa `ref`; `quality_checklist` es objeto de booleanos.
 - [ ] Sin afirmaciones de homologación SEPE; nota normativa como "pendiente de
