@@ -1009,9 +1009,10 @@ markdown ligero:
 ] }, "scored": false
 ```
 **`force_complete`** (opcional, solo en `match_pairs`, `classification` y `crossword`,
-dentro de `config`): ausente o `true` = el botón Comprobar solo se activa cuando el
-alumno ha colocado/rellenado todo (comportamiento clásico). `false` = se puede
-comprobar con respuestas parciales. No lo pongas: lo decide el editor humano.
+dentro de `config`). En `match_pairs` y `classification`, solo `true` obliga a colocarlo
+todo antes de comprobar; ausente o `false` = Comprobar funciona aunque no se haya
+colocado nada. En `crossword`, ausente o `true` = Comprobar solo con todo rellenado;
+`false` = con respuestas parciales. No lo pongas: lo decide el editor humano.
 
 `config.show_cover_image` (opcional, por defecto `true`): con `false` la tarjeta solo
 muestra el `title` (aspecto de tarjeta giratoria) y la imagen se ve únicamente en la

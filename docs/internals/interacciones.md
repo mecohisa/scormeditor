@@ -38,12 +38,16 @@ ese contrato; no conoce el tipo concreto.
   cualquier punto de la zona también coloca; el botón «Colocar aquí» es el objetivo
   explícito (y el único accesible por teclado).
 - **Forzar completado** (`config.force_complete`, solo `match_pairs`, `classification`
-  y `crossword`): con la clave **ausente o `true`** (proyectos antiguos) Comprobar solo se
-  activa con todo colocado/rellenado, como siempre. Con **`false`** se activa en cuanto
-  hay algo (una pieza, una letra) y lo que falte cuenta como fallo al comprobar — el
-  alumno sigue teniendo que pulsar Comprobar. Las interacciones **nuevas** nacen con
-  `false` (`seed` del catálogo y recetas de pantalla); las antiguas no se tocan. El
-  default «ausente = forzado» es lo que garantiza la retrocompatibilidad: no invertirlo.
+  y `crossword`). El alumno siempre tiene que pulsar Comprobar, y lo que falte cuenta
+  como fallo.
+  - **Relacionar y clasificar:** solo `true` fuerza (Comprobar se activa con todo
+    colocado). Ausente o `false` (lo normal, también en proyectos antiguos) → Comprobar
+    está activo **aunque no se haya colocado nada**: a algunas personas les cuesta
+    arrastrar o tocar, sobre todo en el móvil, y así, al agotar los intentos, la
+    actividad se cierra y pueden avanzar. Decisión del usuario, aplicada también a lo ya
+    hecho.
+  - **Crucigrama:** ausente o `true` fuerza (todo rellenado), como siempre; `false` → basta
+    una letra. Los nuevos nacen con `false`.
   `sort_steps` ya se comprueba tras el primer movimiento y el resto de juegos
   (sopa de letras, puzzle, rosco) no tienen Comprobar, así que no llevan la opción. No
   confundir con «Obligatoria» (`screen.required`), que decide si la pantalla bloquea el

@@ -979,11 +979,14 @@
     var attempts = (ctx.state && ctx.state.attempts) || 0;
     var maxAtt = attemptsOf(data);
     var updateAttempts = attemptsHint(el, maxAtt);
-    // config.force_complete: ausente o true (proyectos antiguos) → Comprobar solo
-    // se activa con TODO colocado; false → basta con haber colocado algo (lo que
-    // falte cuenta como fallo al comprobar). Sigue siendo necesario pulsar Comprobar.
-    var force = (data.config || {}).force_complete !== false;
-    var ready = function () { return force ? allAssigned() : anyAssigned(); };
+    // Sin «Forzar completado» (config.force_complete distinto de true, también en
+    // proyectos antiguos sin la clave) Comprobar está activo aunque no se haya
+    // colocado nada: arrastrar o tocar cuesta a algunas personas (sobre todo en el
+    // móvil) y así, al agotar los intentos, la actividad se cierra y se puede
+    // avanzar. Lo que falte cuenta como fallo. Con force_complete: true, solo con
+    // todo colocado.
+    var force = (data.config || {}).force_complete === true;
+    var ready = function () { return force ? allAssigned() : true; };
     var refreshCheck = wireCheck(el, ready);
 
     // Construye los chips y los coloca en su zona inicial
@@ -1137,11 +1140,7 @@
     function anyAssigned() { return opts.some(function (o) { return !!assign[o.id]; }); }
     function check() {
       if (done) return { resolved: true, correct: correct };
-      // Comprobar es enfocable aunque esté aria-disabled: si falta respuesta, se dice qué falta.
-      if (!ready()) {
-        ctx.announce(force ? 'Coloca todos los elementos antes de comprobar.' : 'Coloca al menos un elemento antes de comprobar.');
-        return { resolved: false, correct: false };
-      }
+      if (!ready()) { ctx.announce('Coloca todos los elementos antes de comprobar.'); return { resolved: false, correct: false }; }
       var all = true;
       opts.forEach(function (o) { if (!assign[o.id] || assign[o.id] !== o.group) all = false; });
       correct = all; attempts++;
@@ -1159,7 +1158,7 @@
     return {
       result: function () { return { completed: done, scored: !!data.scored, correct: correct, score: correct ? (data.points || 1) : 0, maxScore: data.points || 1 }; },
       check: check,
-      hasAnswer: ready,
+      hasAnswer: anyAssigned,
     };
   }
   register('match_pairs', dragAssignFactory);
