@@ -21,7 +21,8 @@ todos los tipos de interacción).
 
 Los **documentos PDF adjuntos** del curso (`attachments`, Materiales → Documentos) no se
 exportan: eXe no tiene un equivalente directo de ese bloque de materiales, y el autor
-puede añadirlos allí como recurso si los necesita.
+puede añadirlos allí como recurso si los necesita. Por lo mismo, un enlace a uno de esos
+documentos en el texto (`[texto](assets/docs/….pdf)`) se exporta como su texto, sin enlace.
 
 ## Formato ODE 2.0 (lo esencial)
 - Raíz `<!DOCTYPE ode SYSTEM "content.dtd">` + `<ode

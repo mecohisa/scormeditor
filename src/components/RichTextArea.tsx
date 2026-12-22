@@ -129,6 +129,9 @@ function RichTextAreaBody({ editor, rows }: { editor: Editor; rows: number }) {
   const [presets, setPresets] = useState<CustomBlockPreset[]>(() => loadPresets())
   const [draft, setDraft] = useState<CustomBlockDraft>({ title: '', icon: '', color: PALETTE[0].value })
   const [linkEdit, setLinkEdit] = useState<LinkEdit | null>(null)
+  // Documentos del curso (Materiales → Documentos), enlazables desde cualquier texto.
+  const docs = useCourseStore((s) => s.course.attachments)
+  const docName = (d: { title: string; src: string }) => d.title.trim() || d.src.replace(/^assets\/docs\//, '')
   const [imgBusy, setImgBusy] = useState(false)
   const [videoEdit, setVideoEdit] = useState<VideoEdit | null>(null)
 
@@ -373,6 +376,17 @@ function RichTextAreaBody({ editor, rows }: { editor: Editor; rows: number }) {
             onChange={(e) => setLinkEdit({ ...linkEdit, text: e.target.value })} />
           <input className="ed-rta-linkurl" value={linkEdit.url} placeholder="https://… o mailto:…"
             onChange={(e) => setLinkEdit({ ...linkEdit, url: e.target.value })} />
+          {docs.length > 0 && (
+            <select className="ed-rta-linkdoc" title="Enlazar un documento subido en Materiales → Documentos"
+              value={docs.some((d) => d.src === linkEdit.url) ? linkEdit.url : ''}
+              onChange={(e) => {
+                const d = docs.find((x) => x.src === e.target.value)
+                if (d) setLinkEdit({ ...linkEdit, url: d.src, text: linkEdit.text.trim() ? linkEdit.text : docName(d) })
+              }}>
+              <option value="">o un documento del curso…</option>
+              {docs.map((d) => <option key={d.src} value={d.src}>{docName(d)}</option>)}
+            </select>
+          )}
           <button type="button" onClick={() => setLinkEdit(null)}>Cancelar</button>
           {active.link && <button type="button" onClick={removeLink} title="Quitar el enlace y dejar solo el texto">Quitar</button>}
           <button type="button" className="ed-primary" onClick={saveLink}>{active.link ? 'Guardar' : 'Insertar'}</button>

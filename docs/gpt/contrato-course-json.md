@@ -415,7 +415,9 @@ Antes de escribirlo, decide su función:
 editor SCORMEditor lo renderiza. Sintaxis admitida:
 
 - `## ` y `### ` encabezados (el `#`/H1 se reserva al título de pantalla).
-- `**negrita**`, `*cursiva*`, `[texto](url)` (http(s) o mailto).
+- `**negrita**`, `*cursiva*`, `[texto](url)` (http(s) o mailto). El editor permite además
+  enlazar un PDF de Materiales → Documentos (`[texto](assets/docs/….pdf)`); no lo generes
+  tú: esos PDF los sube y enlaza el autor.
 - `- ` listas con viñetas; `1. ` listas numeradas. **Sublistas**: el ítem hijo va en su
   propia línea con **2 espacios** delante por cada nivel (`- Padre
   - Hijo`); se pueden

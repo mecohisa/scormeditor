@@ -78,7 +78,8 @@ Reglas por pantalla / unidad / curso, p. ej.:
     `![ |50](…)` en renglón propio sin alt, en `student_text`, transcripción y cualquier
     texto de la interacción salvo el código de `html_embed`; con URL de YouTube es un
     vídeo y el alt es su título), `HS_NO_LABEL` (zona de hotspots sin etiqueta: la
-    carcasa la llamaría «Zona N»), `VIDEO_NO_TRANSCRIPT`, `AUDIO_NO_TRANSCRIPT`,
+    carcasa la llamaría «Zona N»), `DOC_LINK_MISSING` (enlace `[texto](assets/docs/…)`
+    a un PDF que ya no está en Materiales → Documentos), `VIDEO_NO_TRANSCRIPT`, `AUDIO_NO_TRANSCRIPT`,
     `TRANSCRIPT_HIDDEN_VIDEO` (pantalla con vídeo y `transcript_hidden` sin
     `config.transcript` de la interacción `video`, que sí se muestra), `MEDIA_NO_SUBS`
     (recurso visual con `has_voice`, o interacción `video` con archivo y

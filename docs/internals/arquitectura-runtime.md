@@ -102,6 +102,12 @@ Sintaxis soportada:
   títulos que el origen trae en negrita en vez de con `##`).
 - `**negrita**`, `*cursiva*`, `[texto](url)` (http(s) o mailto). Los enlaces se abren en
   otra pestaña (`target="_blank" rel="noopener noreferrer"`, ver `rich()`).
+- **Enlace a un documento del curso**: `[texto](assets/docs/….pdf)`, la misma ruta con la
+  que el PDF vive en `attachments` (Materiales → Documentos). `rich()` la resuelve con
+  `assetUrl()` (blob en la Vista estudiante, ruta relativa en el paquete) y la marca con
+  `.me-doc-link`. **Por qué la ruta y no un id**: es la identidad estable del documento,
+  no añade campos al esquema (retrocompatible) y funciona igual en cualquier texto. Si el
+  PDF se quita, `DOC_LINK_MISSING` lo avisa.
 - `- ` listas con viñetas (también acepta `*`, `•`, `·`, `–`, `—` al inicio de línea,
   porque los PDF/DOC suelen usarlos); `1. ` / `1) ` listas numeradas (honra el número
   escrito con `<ol start>`/`<li value>` cuando no van consecutivos).

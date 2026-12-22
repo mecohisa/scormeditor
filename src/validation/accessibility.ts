@@ -139,7 +139,14 @@ const MD_IMAGE_LINE = /^\s*!\[([^\]|]*)(?:\|(\d{1,3}))?\]\((assets\/[^\s)]+|http
 /** Misma detección de YouTube que la carcasa (`youtubeId` de renderer.js). */
 const YT_RE = /(?:youtube(?:-nocookie)?\.com\/(?:watch\?(?:.*&)?v=|embed\/|shorts\/)|youtu\.be\/)([A-Za-z0-9_-]{6,15})/
 /** Mismo patrón de enlace que `rich()` (interactions.js). */
-const MD_LINK = /\[([^\]]+)\]\((https?:\/\/[^\s)]+|mailto:[^\s)]+)\)/g
+const MD_LINK = /\[([^\]]+)\]\((https?:\/\/[^\s)]+|mailto:[^\s)]+|assets\/docs\/[^\s)]+)\)/g
+
+/** Rutas de los documentos del curso enlazados en el texto (`[texto](assets/docs/….pdf)`). */
+export function docLinks(text: string): string[] {
+  const out: string[] = []
+  for (const m of String(text || '').matchAll(MD_LINK)) if (m[2].startsWith('assets/')) out.push(m[2])
+  return out
+}
 
 export interface MdImage { alt: string; src: string; isYoutube: boolean }
 

@@ -47,6 +47,9 @@ export function rich(s: string): string {
     /\[([^\]]+)\]\((https?:\/\/[^\s)]+|mailto:[^\s)]+)\)/g,
     (_m, t, url) => `<a href="${url}" target="_blank" rel="noopener noreferrer">${t}</a>`,
   )
+  // Enlace a un documento del curso (Materiales → Documentos): el .elpx no lleva
+  // esos PDF, así que se conserva solo el texto del enlace.
+  out = out.replace(/\[([^\]]+)\]\(assets\/docs\/[^\s)]+\)/g, '$1')
   out = out
     .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')
     .replace(/\*([^*]+)\*/g, '<em>$1</em>')

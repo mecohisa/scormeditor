@@ -6,7 +6,7 @@ import { countFlaggedForReview } from '../schema/review'
 import { MAX_ATTACHMENTS, MAX_ATTACHMENT_BYTES, MAX_ATTACHMENTS_TOTAL_BYTES, fmtBytes } from '../schema/attachments'
 import { getStateCodec } from '../scorm/stateCodec'
 import { CALC_ID_RE, CALC_RESERVED, computeResults, type CalcResult, type CalcVariable } from '../calc/formula'
-import { MIN_TEXT_CONTRAST, contrastRatio, fmtRatio, headingSkip, interactionTexts, mdImages, poorAlt, vagueLinks } from './accessibility'
+import { MIN_TEXT_CONTRAST, contrastRatio, fmtRatio, docLinks, headingSkip, interactionTexts, mdImages, poorAlt, vagueLinks } from './accessibility'
 
 export type Severity = 'error' | 'warning' | 'info'
 
@@ -397,6 +397,12 @@ function checkScreenA11y(ctx: Ctx, s: Screen, add: (code: string, severity: Seve
   // Enlaces cuyo texto no dice adónde llevan.
   texts.flatMap((t) => vagueLinks(t)).forEach((t) =>
     add('LINK_TEXT_VAGUE', 'warning', `Enlace con texto poco descriptivo («${t}»): el texto del enlace debe decir adónde lleva, p. ej. [Guía de prevención del Ministerio](https://…) (WCAG 2.4.4).`))
+
+  // Enlaces a documentos del curso que ya no están en Materiales → Documentos
+  // (se borró o se sustituyó el PDF): en el SCORM el enlace no abriría nada.
+  const docSrcs = new Set(ctx.course.attachments.map((d) => d.src))
+  ;[...new Set(texts.flatMap((t) => docLinks(t)))].filter((src) => !docSrcs.has(src)).forEach((src) =>
+    add('DOC_LINK_MISSING', 'error', `Enlace a un documento que ya no está en Materiales → Documentos (${src.replace(/^assets\/docs\//, '')}): vuelve a subirlo o cambia el enlace.`))
 
   // Estructura de encabezados del cuerpo.
   const skipped = headingSkip(s.student_text)

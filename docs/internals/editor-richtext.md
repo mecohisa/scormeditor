@@ -43,7 +43,9 @@ silenciosa en lo que ve el alumno.
 ## Esquema del editor (`EXTENSIONS` en `RichTextArea.tsx`)
 `StarterKit` de TipTap **recortado** a lo que el dialecto soporta: encabezados solo
 `level: 2 | 3` (`##`/`###`), `link` sin autolink (se inserta siempre por el editor de
-enlace, nunca detectando URLs sueltas), y **desactivados** `strike`, `code`, `codeBlock`,
+enlace, nunca detectando URLs sueltas; la barra de enlace añade un desplegable «o un
+documento del curso…» con los PDF de Materiales → Documentos —elegir uno pone su ruta
+`assets/docs/…` como destino y, si el texto está vacío, su título—), y **desactivados** `strike`, `code`, `codeBlock`,
 `blockquote`, `horizontalRule`, `underline` — no existen en el dialecto ni los renderiza
 la carcasa; dejarlos activos permitiría crear contenido que luego no se ve igual. Dos
 nodos propios en `src/components/tiptap/`:

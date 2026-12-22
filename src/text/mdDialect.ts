@@ -43,7 +43,8 @@ const RE_UL_ITEM = /^\s*[-*•·–—]\s+(.*)$/
 // igual que el pie de un recurso visual).
 export const RE_IMG_LINE =
   /^\s*!\[([^\]|]*)(?:\|(\d{1,3}))?\]\((assets\/[^\s)]+|https?:\/\/[^\s)]+)(?:\s+"([^"]*)")?\)\s*$/
-const RE_LINK = /\[([^\]]+)\]\((https?:\/\/[^\s)]+|mailto:[^\s)]+)\)/g
+// Enlaces externos y a documentos del curso (`assets/docs/….pdf`, Materiales → Documentos).
+const RE_LINK = /\[([^\]]+)\]\((https?:\/\/[^\s)]+|mailto:[^\s)]+|assets\/docs\/[^\s)]+)\)/g
 const RE_STRONG = /\*\*([^*]+)\*\*/g
 const RE_EM = /\*([^*]+)\*/g
 

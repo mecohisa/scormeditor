@@ -26,7 +26,11 @@
   // Primero escapa todo (anti-XSS) y luego aplica el formato controlado.
   function rich(s) {
     var out = esc(s);
-    out = out.replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+|mailto:[^\s)]+)\)/g, function (m, t, url) {
+    // Enlaces externos (http/https/mailto) y a documentos del curso (Materiales →
+    // Documentos: `assets/docs/….pdf`, resuelto con assetUrl — blob en la Vista
+    // estudiante, ruta relativa dentro del paquete).
+    out = out.replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+|mailto:[^\s)]+|assets\/docs\/[^\s)]+)\)/g, function (m, t, url) {
+      if (/^assets\//.test(url)) return '<a class="me-doc-link" href="' + assetUrl(url) + '" target="_blank" rel="noopener">' + t + '</a>';
       return '<a href="' + url + '" target="_blank" rel="noopener noreferrer">' + t + '</a>';
     });
     out = out.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>').replace(/\*([^*]+)\*/g, '<em>$1</em>');
