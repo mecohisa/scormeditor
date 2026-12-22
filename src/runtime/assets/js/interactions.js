@@ -3359,14 +3359,13 @@
     var inputs = [].slice.call(el.querySelectorAll('.me-cw-cell'));
     var attempts = 0, done = false, correct = false;
     var updateAttempts = attemptsHint(el, maxAtt);
-    // config.force_complete: ausente o true (proyectos antiguos) → Comprobar solo
-    // se activa con TODAS las casillas rellenas; false → basta con una letra (las
-    // palabras incompletas cuentan como fallo). Hay que pulsar Comprobar igualmente.
-    var force = (data.config || {}).force_complete !== false;
+    // config.force_complete: solo true → Comprobar se activa con TODAS las casillas
+    // rellenas. Ausente o false (también en proyectos antiguos) → activo aunque esté
+    // vacío, como en relacionar y clasificar: quien no sepa resolverlo gasta los
+    // intentos y puede avanzar. Las palabras incompletas cuentan como fallo.
+    var force = (data.config || {}).force_complete === true;
     var refreshCheck = wireCheck(el, function () {
-      return force
-        ? inputs.every(function (inp) { return normLetters(inp.value).length === 1; })
-        : inputs.some(function (inp) { return normLetters(inp.value).length === 1; });
+      return force ? inputs.every(function (inp) { return normLetters(inp.value).length === 1; }) : true;
     });
 
     // Autoavance: al escribir una letra, el foco salta solo a la siguiente
@@ -3519,10 +3518,9 @@
     function hasAnswer() { return inputs.some(function (inp) { return !!inp.value; }); }
     function check() {
       if (done) return { resolved: true, correct: correct };
-      // Con force_complete (por defecto en proyectos antiguos) exige todo relleno;
-      // sin él, solo que haya al menos una letra.
-      if (force ? inputs.some(function (inp) { return !inp.value; }) : !hasAnswer()) {
-        ctx.announce(force ? 'Rellena todas las casillas.' : 'Escribe alguna letra antes de comprobar.');
+      // Con force_complete: true exige todo relleno; sin él, se comprueba aunque esté vacío.
+      if (force && inputs.some(function (inp) { return !inp.value; })) {
+        ctx.announce('Rellena todas las casillas.');
         return { resolved: false, correct: false };
       }
       attempts++;

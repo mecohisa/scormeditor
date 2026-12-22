@@ -128,17 +128,17 @@ export function InteractionConfigEditor({
 }) {
   const cfg: Record<string, any> = it.config || {}
   const setConfig = (patch: Record<string, any>) => onChange({ ...it, config: { ...cfg, ...patch } })
-  // «Forzar completado»: marcada = Comprobar solo se activa con todo hecho;
-  // desmarcada = se puede comprobar con lo que haya (lo que falte cuenta como
-  // fallo). Sin la clave, el crucigrama la entiende marcada (proyectos antiguos) y
-  // relacionar/clasificar desmarcada, incluso sin nada colocado: así nadie se
-  // queda atascado si no consigue arrastrar (ver interacciones.md).
-  const forceCompleteToggle = (todo: string, absentForces: boolean) => {
-    const on = absentForces ? cfg.force_complete !== false : cfg.force_complete === true
+  // «Forzar completado» (relacionar, clasificar, crucigrama): marcada
+  // (force_complete: true) = Comprobar solo se activa con todo hecho; desmarcada
+  // (lo normal, también en proyectos antiguos sin la clave) = se puede comprobar
+  // aunque esté vacío y lo que falte cuenta como fallo: así nadie se queda atascado
+  // si no sabe usar la actividad (ver interacciones.md).
+  const forceCompleteToggle = (todo: string) => {
+    const on = cfg.force_complete === true
     return (
     <label className="ed-check" title="Si la dejas desmarcada, el alumno puede pulsar Comprobar sin haber completado la actividad: lo que falte cuenta como fallo. Siempre tiene que pulsar Comprobar.">
       <input type="checkbox" checked={on}
-        onChange={(e) => setConfig({ force_complete: absentForces ? (e.target.checked ? undefined : false) : (e.target.checked ? true : undefined) })} />
+        onChange={(e) => setConfig({ force_complete: e.target.checked ? true : undefined })} />
       <span>Forzar completado (Comprobar solo se activa cuando se ha {todo})</span>
     </label>
     )
@@ -288,7 +288,7 @@ export function InteractionConfigEditor({
       const groups: { id: string; label: string }[] = cfg.groups || []
       return (
         <>
-          {forceCompleteToggle('colocado todo', false)}
+          {forceCompleteToggle('colocado todo')}
           <ListEditor
             title="Categorías / grupos"
             items={groups}
@@ -837,7 +837,7 @@ export function InteractionConfigEditor({
       const entries: { word: string; clue: string }[] = cfg.entries || []
       return (
         <>
-          {forceCompleteToggle('rellenado todas las casillas', true)}
+          {forceCompleteToggle('rellenado todas las casillas')}
           <ListEditor
             title="Palabras y pistas (3–12 letras; el crucigrama se monta solo con los cruces posibles)"
             items={entries}

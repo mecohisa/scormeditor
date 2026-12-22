@@ -40,14 +40,12 @@ ese contrato; no conoce el tipo concreto.
 - **Forzar completado** (`config.force_complete`, solo `match_pairs`, `classification`
   y `crossword`). El alumno siempre tiene que pulsar Comprobar, y lo que falte cuenta
   como fallo.
-  - **Relacionar y clasificar:** solo `true` fuerza (Comprobar se activa con todo
-    colocado). Ausente o `false` (lo normal, también en proyectos antiguos) → Comprobar
-    está activo **aunque no se haya colocado nada**: a algunas personas les cuesta
-    arrastrar o tocar, sobre todo en el móvil, y así, al agotar los intentos, la
-    actividad se cierra y pueden avanzar. Decisión del usuario, aplicada también a lo ya
-    hecho.
-  - **Crucigrama:** ausente o `true` fuerza (todo rellenado), como siempre; `false` → basta
-    una letra. Los nuevos nacen con `false`.
+  Solo `true` fuerza (Comprobar se activa con todo colocado/rellenado). Ausente o
+  `false` (lo normal, también en proyectos antiguos) → Comprobar está activo **aunque no
+  se haya respondido nada**: a algunas personas les cuesta arrastrar, tocar o resolver,
+  sobre todo en el móvil, y así, al agotar los intentos, la actividad se cierra y pueden
+  avanzar. Decisión del usuario, aplicada también a lo ya hecho. (Ordenar pasos no lleva
+  casilla: siempre hay un orden que comprobar y Comprobar está activo desde el inicio.)
   `sort_steps` ya se comprueba tras el primer movimiento y el resto de juegos
   (sopa de letras, puzzle, rosco) no tienen Comprobar, así que no llevan la opción. No
   confundir con «Obligatoria» (`screen.required`), que decide si la pantalla bloquea el
