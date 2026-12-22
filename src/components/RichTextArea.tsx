@@ -374,16 +374,21 @@ function RichTextAreaBody({ editor, rows }: { editor: Editor; rows: number }) {
           <span className="ed-rta-blocklbl"><Icon name="link" size={13} /> Enlace:</span>
           <input className="ed-rta-linktext" value={linkEdit.text} placeholder="Texto visible"
             onChange={(e) => setLinkEdit({ ...linkEdit, text: e.target.value })} />
-          <input className="ed-rta-linkurl" value={linkEdit.url} placeholder="https://… o mailto:…"
-            onChange={(e) => setLinkEdit({ ...linkEdit, url: e.target.value })} />
+          {/* Con un documento del curso elegido, la ruta interna (assets/docs/…) no se
+              enseña: el desplegable ya muestra su título. */}
+          {!docs.some((d) => d.src === linkEdit.url) && (
+            <input className="ed-rta-linkurl" value={linkEdit.url} placeholder="https://… o mailto:…"
+              onChange={(e) => setLinkEdit({ ...linkEdit, url: e.target.value })} />
+          )}
           {docs.length > 0 && (
             <select className="ed-rta-linkdoc" title="Enlazar un documento subido en Materiales → Documentos"
               value={docs.some((d) => d.src === linkEdit.url) ? linkEdit.url : ''}
               onChange={(e) => {
                 const d = docs.find((x) => x.src === e.target.value)
                 if (d) setLinkEdit({ ...linkEdit, url: d.src, text: linkEdit.text.trim() ? linkEdit.text : docName(d) })
+                else setLinkEdit({ ...linkEdit, url: 'https://' })
               }}>
-              <option value="">o un documento del curso…</option>
+              <option value="">{docs.some((d) => d.src === linkEdit.url) ? 'Dirección web…' : 'o un documento del curso…'}</option>
               {docs.map((d) => <option key={d.src} value={d.src}>{docName(d)}</option>)}
             </select>
           )}

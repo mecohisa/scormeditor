@@ -45,7 +45,7 @@ silenciosa en lo que ve el alumno.
 `level: 2 | 3` (`##`/`###`), `link` sin autolink (se inserta siempre por el editor de
 enlace, nunca detectando URLs sueltas; la barra de enlace añade un desplegable «o un
 documento del curso…» con los PDF de Materiales → Documentos —elegir uno pone su ruta
-`assets/docs/…` como destino y, si el texto está vacío, su título—), y **desactivados** `strike`, `code`, `codeBlock`,
+`assets/docs/…` como destino (la caja de dirección se oculta: esa ruta interna no se enseña, el desplegable ya muestra el título) y, si el texto está vacío, su título—), y **desactivados** `strike`, `code`, `codeBlock`,
 `blockquote`, `horizontalRule`, `underline` — no existen en el dialecto ni los renderiza
 la carcasa; dejarlos activos permitiría crear contenido que luego no se ve igual. Dos
 nodos propios en `src/components/tiptap/`:
