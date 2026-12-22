@@ -47,7 +47,14 @@ export async function synthesizeEdge (text, voice, ratePct = 0) {
   let size = 0
   return await new Promise((resolve, reject) => {
     let opened = false
-    const fail = (msg) => { clearTimeout(timer); try { ws.close() } catch { /* ya cerrado */ } reject(Object.assign(new Error(msg), { opened })) }
+    // Se quitan los manejadores antes de cerrar: si no, close() vuelve a disparar
+    // onerror/onclose → fail() otra vez, en bucle (desbordaba la pila).
+    const fail = (msg) => {
+      clearTimeout(timer)
+      ws.onerror = ws.onclose = ws.onmessage = null
+      try { ws.close() } catch { /* ya cerrado */ }
+      reject(Object.assign(new Error(msg), { opened }))
+    }
     const timer = setTimeout(() => fail('El servicio de voces de Edge no respondió a tiempo.'), 9000)
     ws.onerror = () => fail(opened ? 'Se cortó la conexión con el servicio de voces de Edge.' : 'El servicio de voces de Edge rechazó la conexión (puede estar saturado o haber cambiado).')
     ws.onclose = () => fail('El servicio de voces de Edge cerró la conexión antes de terminar.')
