@@ -73,7 +73,14 @@ const EXTENSIONS = [
   TextAlignExtension,
 ]
 
-type LinkEdit = { range: { from: number; to: number } | null; text: string; url: string }
+type LinkEdit = {
+  range: { from: number; to: number } | null
+  text: string
+  url: string
+  /** Destino elegido en la barra: dirección web o documento del curso. Sin fijar, se
+   *  deduce de la url (documento si es la ruta de uno de Materiales → Documentos). */
+  kind?: 'web' | 'doc'
+}
 type VideoEdit = { url: string; error: boolean }
 
 /**
@@ -132,6 +139,8 @@ function RichTextAreaBody({ editor, rows }: { editor: Editor; rows: number }) {
   // Documentos del curso (Materiales → Documentos), enlazables desde cualquier texto.
   const docs = useCourseStore((s) => s.course.attachments)
   const docName = (d: { title: string; src: string }) => d.title.trim() || d.src.replace(/^assets\/docs\//, '')
+  const isDocUrl = !!linkEdit && docs.some((d) => d.src === linkEdit.url)
+  const linkKind: 'web' | 'doc' = docs.length === 0 ? 'web' : (linkEdit?.kind ?? (isDocUrl ? 'doc' : 'web'))
   const [imgBusy, setImgBusy] = useState(false)
   const [videoEdit, setVideoEdit] = useState<VideoEdit | null>(null)
 
@@ -374,21 +383,29 @@ function RichTextAreaBody({ editor, rows }: { editor: Editor; rows: number }) {
           <span className="ed-rta-blocklbl"><Icon name="link" size={13} /> Enlace:</span>
           <input className="ed-rta-linktext" value={linkEdit.text} placeholder="Texto visible"
             onChange={(e) => setLinkEdit({ ...linkEdit, text: e.target.value })} />
-          {/* Con un documento del curso elegido, la ruta interna (assets/docs/…) no se
-              enseña: el desplegable ya muestra su título. */}
-          {!docs.some((d) => d.src === linkEdit.url) && (
+          {/* Destino: dirección web O documento del curso (Materiales → Documentos), nunca
+              los dos controles a la vez. El selector de tipo solo aparece si hay documentos. */}
+          {docs.length > 0 && (
+            <select className="ed-rta-linkkind" aria-label="Tipo de enlace" value={linkKind}
+              onChange={(e) => {
+                const kind = e.target.value as 'web' | 'doc'
+                if (kind === 'web') setLinkEdit({ ...linkEdit, kind, url: isDocUrl ? 'https://' : linkEdit.url })
+                else setLinkEdit({ ...linkEdit, kind, url: isDocUrl ? linkEdit.url : '' })
+              }}>
+              <option value="web">Web</option>
+              <option value="doc">Documento</option>
+            </select>
+          )}
+          {linkKind === 'web' ? (
             <input className="ed-rta-linkurl" value={linkEdit.url} placeholder="https://… o mailto:…"
               onChange={(e) => setLinkEdit({ ...linkEdit, url: e.target.value })} />
-          )}
-          {docs.length > 0 && (
-            <select className="ed-rta-linkdoc" title="Enlazar un documento subido en Materiales → Documentos"
-              value={docs.some((d) => d.src === linkEdit.url) ? linkEdit.url : ''}
+          ) : (
+            <select className="ed-rta-linkdoc" aria-label="Documento del curso" value={isDocUrl ? linkEdit.url : ''}
               onChange={(e) => {
                 const d = docs.find((x) => x.src === e.target.value)
                 if (d) setLinkEdit({ ...linkEdit, url: d.src, text: linkEdit.text.trim() ? linkEdit.text : docName(d) })
-                else setLinkEdit({ ...linkEdit, url: 'https://' })
               }}>
-              <option value="">{docs.some((d) => d.src === linkEdit.url) ? 'Dirección web…' : 'o un documento del curso…'}</option>
+              <option value="" disabled>Elige un documento…</option>
               {docs.map((d) => <option key={d.src} value={d.src}>{docName(d)}</option>)}
             </select>
           )}
